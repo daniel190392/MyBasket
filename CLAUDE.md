@@ -30,6 +30,7 @@ modules/
     auth-flow/           Login flow, session state and backend contract (mock + swappable provider)
   platform/              Device capabilities exposed to React Native (native code inside)
     secure-storage/      Encrypted key-value storage (Android Keystore, iOS Keychain later)
+    product-scanner/     Native camera view that reads product barcodes (CameraX + ML Kit)
   data/                  Access to the backend (TypeScript only, no native code)
     api-client/          HTTP client: Bearer token, typed errors
   feature/               Business features
@@ -71,6 +72,14 @@ React Native TurboModule with native code inside (`android/` in Kotlin; `ios/` w
 - The host links it by depending on it (autolinking registers the package); it needs no Gradle change.
 - Keys are shared by every module that uses the store, so they carry a module prefix (`auth.session`).
 - `auth-flow` does not import it: it declares a `KeyValueStore` port, and the host passes `secureStorage` to `new SecureSessionStorage(...)`.
+- Build: `npm run build` inside the module.
+
+### `modules/platform/product-scanner`
+
+React Native Fabric component with native code inside (`android/` in Kotlin; `ios/` will be added with the iOS host). `ProductScannerView` shows a live camera preview (CameraX) and emits `onBarcodeScanned` for EAN-13/EAN-8/UPC-A/UPC-E read with the bundled ML Kit model. Text recognition (expiration dates) comes later as a second analyzer. It is generic: it does not depend on `feature-home`, and the caller requests the camera permission.
+
+- `src/ProductScannerViewNativeComponent.ts` is the contract that codegen turns into the native view manager interface.
+- The host links it by depending on it; it needs no Gradle change.
 - Build: `npm run build` inside the module.
 
 ### `modules/feature/feature-side-menu`
