@@ -2,8 +2,8 @@ import type {
   MeasureUnit,
   Packaging,
   ProductCategory,
-} from '../domain/product';
-import type { ProductErrorCode } from '../domain/ProductRepositoryError';
+} from '../domain/product/product';
+import type { ProductErrorCode } from '../domain/repository/ProductRepositoryError';
 
 export const homeStrings = {
   productsTab: 'Productos',

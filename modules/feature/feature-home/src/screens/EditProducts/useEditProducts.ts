@@ -7,12 +7,12 @@ import {
   toRequests,
   toggleRemoval,
   withoutCounts,
-} from '../domain/editChanges';
-import { productErrorCode } from '../domain/ProductRepositoryError';
-import { useProducts } from '../state/ProductsProvider';
+} from '../../domain/actions/editChanges';
+import { productErrorCode } from '../../domain/repository/ProductRepositoryError';
+import { useProducts } from '../../state/ProductsProvider';
 
-import type { Product } from '../domain/product';
-import type { ProductErrorCode } from '../domain/ProductRepositoryError';
+import type { Product } from '../../domain/product/product';
+import type { ProductErrorCode } from '../../domain/repository/ProductRepositoryError';
 
 export function useEditProducts() {
   const { updateQuantities, removeProducts } = useProducts();

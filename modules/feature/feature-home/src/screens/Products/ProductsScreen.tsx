@@ -25,26 +25,26 @@ import {
   typography,
 } from 'ui-components';
 
-import { LoadMoreFooter } from '../components/LoadMoreFooter';
-import { ProductRow } from '../components/ProductRow';
-import { SectionHeader } from '../components/SectionHeader';
-import { groupByExpiration, isFilterActive } from '../domain/productList';
-import { useProducts } from '../state/ProductsProvider';
+import { LoadMoreFooter } from '../../components/LoadMoreFooter';
+import { ProductRow } from '../../components/ProductRow';
+import { SectionHeader } from '../../components/SectionHeader';
+import { groupByExpiration, isFilterActive } from '../../domain/actions/productList';
+import { useProducts } from '../../state/ProductsProvider';
 import { useDebouncedValue } from './useDebouncedValue';
 import {
   expirationBadgeVariant,
   expirationLabel,
   quantityLabel,
-} from './productLabels';
+} from '../productLabels';
 import {
   categoryLabels,
   editProductsStrings,
   homeStrings,
   loadErrorMessage,
   productCountLabel,
-} from './strings';
+} from '../strings';
 
-import type { Product, ProductCategory } from '../domain/product';
+import type { Product, ProductCategory } from '../../domain/product/product';
 
 type ProductsScreenProps = {
   onAddProductPress: () => void;

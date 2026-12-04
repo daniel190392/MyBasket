@@ -1,4 +1,4 @@
-import type { Product, ProductCategory, ProductDraft } from './product';
+import type { Product, ProductCategory, ProductDraft } from '../product/product';
 
 export interface QuantityUpdate {
   productId: string;

@@ -1,4 +1,4 @@
-import { buildProduct } from '../../domain/__tests__/fixtures';
+import { buildProduct } from '../../domain/product/__tests__/fixtures';
 import { InMemoryProductRepository } from '../InMemoryProductRepository';
 
 const products = [

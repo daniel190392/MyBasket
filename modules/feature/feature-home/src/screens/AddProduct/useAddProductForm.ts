@@ -1,16 +1,17 @@
 import { useState } from 'react';
 
-import { validateProductForm } from '../domain/productForm';
-import { productErrorCode } from '../domain/ProductRepositoryError';
-import { useProducts } from '../state/ProductsProvider';
+import { validateProductForm } from '../../domain/actions/productForm';
+import { productErrorCode } from '../../domain/repository/ProductRepositoryError';
+import { useProducts } from '../../state/ProductsProvider';
 
-import type { ProductErrorCode } from '../domain/ProductRepositoryError';
+import type { ProductErrorCode } from '../../domain/repository/ProductRepositoryError';
 import type {
   ProductFormErrors,
   ProductFormValues,
-} from '../domain/productForm';
+} from '../../domain/actions/productForm';
 
 const INITIAL_VALUES: ProductFormValues = {
+  barcode: null,
   name: '',
   category: 'food',
   countText: '',

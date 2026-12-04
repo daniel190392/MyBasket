@@ -8,6 +8,7 @@ import {
 import type { ProductFormValues } from '../productForm';
 
 const validValues: ProductFormValues = {
+  barcode: null,
   name: 'Arroz integral',
   category: 'food',
   countText: '2',
@@ -76,6 +77,24 @@ describe('parseContentSize', () => {
 });
 
 describe('validateProductForm', () => {
+  it('keeps the scanned barcode in the draft', () => {
+    const result = validateProductForm({
+      ...validValues,
+      barcode: '4006381333931',
+    });
+
+    expect(result).toMatchObject({
+      isValid: true,
+      draft: { barcode: '4006381333931' },
+    });
+  });
+
+  it('leaves the barcode out when none was scanned', () => {
+    const result = validateProductForm(validValues);
+
+    expect(result.isValid && 'barcode' in result.draft).toBe(false);
+  });
+
   it('builds a draft with only a count when nothing else is chosen', () => {
     expect(validateProductForm(validValues)).toEqual({
       isValid: true,

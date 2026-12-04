@@ -1,5 +1,5 @@
-import type { Product } from './product';
-import type { QuantityUpdate } from './ProductRepository';
+import type { Product } from '../product/product';
+import type { QuantityUpdate } from '../repository/ProductRepository';
 
 // The edits the user has made in the edit mode and has not saved yet.
 export interface EditChanges {

@@ -44,7 +44,7 @@ The rule is built on real references, grouped by the question each one answers. 
 1. **A feature is one entry point.** `src/index.ts` exports one root component (for example `HomeNavigator`) plus its props and event types as soon as it has any; do not declare a prop or an event nobody uses yet. The host registers it under a module name and opens it; the feature does not know the host, the native screens or other features.
 2. **Initial data comes in as props.** Props are typed (`<Feature>Props`) and serializable, because they cross the native boundary as a `Bundle` or a dictionary: ids, flags and configuration, never functions or entities. The same props carry a deep link target when the host decides the feature must open on a given screen; the feature does not register URL schemes.
 3. **Leaving the feature is an event.** The feature declares a typed set of outgoing events (`onExit`, `onAddToCart`, ...) as callback props. It never navigates to another module or to a native screen, and never calls a native navigation module itself: the host (or the registration code next to it) turns an event into native navigation. Upgrade to a generated navigation contract only when the number of native destinations makes events unwieldy.
-4. **Native capabilities are ports the host injects.** Storage, camera, notifications and the backend are interfaces defined by the feature (in `domain/`); the host provides the adapter. The feature never imports a platform module directly.
+4. **Native capabilities are ports the host injects.** Storage, camera, notifications and the backend are interfaces defined by the feature (in `domain/` or `ports/`, see *Structure inside the feature*); the host provides the adapter. The feature never imports a platform module directly. A port asks only for the capability, not for a whole screen: see `.claude/rules/host-boundary.md`.
 5. **No exclusive ownership of the React Native instance.** Several features can share one runtime: no module-level singletons that assume one active feature, and every listener or subscription is cleaned up on unmount.
 
 ## Navigation inside the feature
@@ -63,23 +63,33 @@ React Navigation (`@react-navigation/native`, `native-stack`, `bottom-tabs`) is 
 
 ## Structure inside the feature
 
-Start flat and add a folder only when it has content; none of them is mandatory.
+Add a folder only when it has content; none of them is mandatory. Inside `screens/` and `domain/`, group files as below instead of leaving them side by side.
 
 ```
 src/
   index.ts          public API: root component, props and event types
   navigation/       <Name>Navigator.tsx, param lists, typed hooks
-  screens/          <Screen>.tsx and strings.ts; a screen gets its own <Screen>/ folder when it grows a hook or components used only by it
+  screens/
+    <Screen>/       one folder per screen: <Screen>Screen.tsx and what only it uses (hooks, components, helpers)
+    strings.ts      shared by the screens, like any other file that several screens use
   components/       components shared by several screens of the feature
   state/            providers, hooks and reducers, only for state shared across screens
-  domain/           types, pure rules, validation, errors and the ports
+  ports/            what the host provides for device capabilities, as types only
+  domain/
+    <entity>/       the entity types and the rules about the entity itself (e.g. product/)
+    repository/     the data port and its errors
+    actions/        pure rules of what the user does: listing, adding, editing
   api/              adapters of the ports (remote, persistent)
   testing/          in-memory adapters (not exported, not built)
 example/            App.tsx, index.ts, metro.config.js, app.json, package.json, package-lock.json, assets/
 ```
 
-- **Tests sit next to the code** in a `__tests__/` folder; `builder-bob` already excludes them from the build.
-- **Dependencies flow one way**: `screens` and `components` use `state` and `domain`; `state` uses `domain`; `api` implements the ports of `domain`; `domain` imports nothing from the other folders and nothing from `react` or `react-native`. No folder imports from `screens`.
+- **Place a file by who uses it.** Used by one screen: inside that screen's folder. Used by several: at the root of `screens/`, or in `components/` if it is a component. Move it when the second user appears.
+- **Group a screen's files by functionality.** When several files of a screen belong to the same functionality, they go in a subfolder of that screen with their own `strings.ts` and tests (e.g. `screens/AddProduct/Barcode/`).
+- **Where a port is declared.** A data port whose types the domain rules use stays in `domain/` (e.g. `domain/repository/`). A port for a device capability, such as the camera, goes in `ports/`: it may use React types, which `domain/` cannot.
+- **Presentation helpers are not domain.** Formatting that only serves the UI (labels, accessibility text) lives with the screen that uses it, even when it is a pure function.
+- **Tests sit next to the code** in a `__tests__/` folder inside the same folder as the file; `builder-bob` already excludes them from the build.
+- **Dependencies flow one way**: `screens` and `components` use `state`, `domain` and `ports`; `testing` may use `ports` and `domain`; `state` uses `domain`; `api` implements the ports of `domain`; `ports` holds only types and imports nothing from the other folders; `domain` imports nothing from the other folders and nothing from `react` or `react-native`. No folder imports from `screens`.
 - **No barrels inside the feature**: import files directly. Only `src/index.ts` is a public surface.
 - **Do not add layers up front.** A service class, a reducer or an injected clock appear when a screen needs them, not because the structure has a place for them.
 - **Do not add a state library or a form library** without explicit approval. Server-state libraries such as TanStack Query (used by Bluesky) are a decision to take with the first real data source.

@@ -1,7 +1,7 @@
-import { expirationStatus } from './expiration';
+import { expirationStatus } from '../product/expiration';
 
-import type { Product, ProductCategory } from './product';
-import type { ProductListRequest } from './ProductRepository';
+import type { Product, ProductCategory } from '../product/product';
+import type { ProductListRequest } from '../repository/ProductRepository';
 
 export interface ProductFilter {
   query: string;

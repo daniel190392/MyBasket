@@ -8,6 +8,7 @@ import { AuthSessionRoot } from '../auth/AuthSessionRoot';
 import { CenteredMessage } from '../components/CenteredMessage';
 import { CenteredSpinner } from '../components/CenteredSpinner';
 import { useReportHostEvent } from '../native/useReportHostEvent';
+import { barcodeScanner } from '../scanner/barcodeScanner';
 import { getProductRepositorySetup } from './sharedProductRepository';
 
 import type {
@@ -49,6 +50,7 @@ function HomeGate({ setup }: { setup: ProductRepositorySetup }) {
     <>
       <HomeNavigator
         productRepository={setup.repository}
+        barcodeScanner={barcodeScanner}
         onMenuPress={() => setIsMenuOpen(true)}
       />
       <SideMenu

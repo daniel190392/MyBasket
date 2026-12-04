@@ -1,5 +1,12 @@
-import React from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import React, { useState } from 'react';
+import {
+  AccessibilityInfo,
+  Keyboard,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import {
   PButton,
   PChip,
@@ -10,23 +17,29 @@ import {
   typography,
 } from 'ui-components';
 
+import { BarcodeField } from './Barcode/BarcodeField';
+import { BarcodeScannerModal } from './Barcode/BarcodeScannerModal';
 import {
   addErrorMessage,
   addProductStrings,
   categoryLabels,
   contentUnitLabels,
   packagingLabels,
-} from './strings';
+} from '../strings';
+import { barcodeStrings } from './Barcode/strings';
 import { useAddProductForm } from './useAddProductForm';
 
+import type { BarcodeScanner } from '../../ports/BarcodeScanner';
 import type {
   MeasureUnit,
   Packaging,
   ProductCategory,
-} from '../domain/product';
+} from '../../domain/product/product';
 
 type AddProductScreenProps = {
   onProductAdded: () => void;
+  // Without one (no camera on this host) the form offers no scan button.
+  barcodeScanner?: BarcodeScanner;
 };
 
 const CATEGORIES = Object.keys(categoryLabels) as ProductCategory[];
@@ -35,9 +48,24 @@ const CONTENT_UNITS = Object.keys(contentUnitLabels) as MeasureUnit[];
 // Keeps the submit button clear of the screen edge when the form scrolls.
 const BOTTOM_CLEARANCE = spacing.xxl * 2;
 
-export function AddProductScreen({ onProductAdded }: AddProductScreenProps) {
+export function AddProductScreen({
+  onProductAdded,
+  barcodeScanner,
+}: AddProductScreenProps) {
   const { values, errors, isSubmitting, submitErrorCode, setValue, submit } =
     useAddProductForm(onProductAdded);
+  const [isScanning, setIsScanning] = useState(false);
+
+  const handleScanPress = () => {
+    Keyboard.dismiss();
+    setIsScanning(true);
+  };
+
+  const handleBarcodeScanned = (barcode: string) => {
+    setValue('barcode', barcode);
+    setIsScanning(false);
+    AccessibilityInfo.announceForAccessibility(barcodeStrings.scanned);
+  };
 
   return (
     <ScrollView
@@ -45,6 +73,21 @@ export function AddProductScreen({ onProductAdded }: AddProductScreenProps) {
       contentContainerStyle={styles.content}
       keyboardShouldPersistTaps="handled"
     >
+      {barcodeScanner && (
+        <BarcodeField
+          barcode={values.barcode}
+          onScanPress={handleScanPress}
+          onRemovePress={() => setValue('barcode', null)}
+        />
+      )}
+      {barcodeScanner && isScanning && (
+        <BarcodeScannerModal
+          scanner={barcodeScanner}
+          onBarcodeScanned={handleBarcodeScanned}
+          onCancel={() => setIsScanning(false)}
+        />
+      )}
+
       <Text style={styles.sectionLabel}>{addProductStrings.categoryLabel}</Text>
       <View style={styles.chips}>
         {CATEGORIES.map((category) => (

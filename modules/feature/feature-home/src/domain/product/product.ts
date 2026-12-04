@@ -30,4 +30,7 @@ export interface Product {
 
 // What the user enters to add a product: the repository assigns the id and a
 // new product is never a favorite.
-export type ProductDraft = Omit<Product, 'id' | 'isFavorite'>;
+// The barcode is optional and not part of `Product`: no source returns it yet.
+export type ProductDraft = Omit<Product, 'id' | 'isFavorite'> & {
+  barcode?: string;
+};

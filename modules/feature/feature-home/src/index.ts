@@ -1,12 +1,18 @@
 export { HomeNavigator } from './navigation/HomeNavigator';
 export type { HomeNavigatorProps } from './navigation/HomeNavigator';
-export type { Product, ProductDraft } from './domain/product';
+export type {
+  BarcodeCameraProps,
+  BarcodeScanner,
+  CameraAccess,
+  CameraPermission,
+} from './ports/BarcodeScanner';
+export type { Product, ProductDraft } from './domain/product/product';
 export type {
   ProductErrorCode,
   ProductRepositoryError,
-} from './domain/ProductRepositoryError';
+} from './domain/repository/ProductRepositoryError';
 export type {
   ProductListRequest,
   ProductPage,
   ProductRepository,
-} from './domain/ProductRepository';
+} from './domain/repository/ProductRepository';

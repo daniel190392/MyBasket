@@ -4,27 +4,27 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, usePreventRemove } from '@react-navigation/native';
 import { PButton, colors, spacing, textPresets } from 'ui-components';
 
-import { LoadMoreFooter } from '../components/LoadMoreFooter';
-import { EditableProductRow } from '../components/EditableProductRow';
-import { SectionHeader } from '../components/SectionHeader';
-import { currentCount, isCountChanged, isRemoved } from '../domain/editChanges';
-import { groupByExpiration } from '../domain/productList';
-import { useProducts } from '../state/ProductsProvider';
+import { LoadMoreFooter } from '../../components/LoadMoreFooter';
+import { EditableProductRow } from '../../components/EditableProductRow';
+import { SectionHeader } from '../../components/SectionHeader';
+import { currentCount, isCountChanged, isRemoved } from '../../domain/actions/editChanges';
+import { groupByExpiration } from '../../domain/actions/productList';
+import { useProducts } from '../../state/ProductsProvider';
 import {
   expirationBadgeVariant,
   expirationLabel,
   quantityLabel,
   quantityUnitLabel,
-} from './productLabels';
+} from '../productLabels';
 import {
   editProductsStrings,
   homeStrings,
   productCountLabel,
   saveErrorMessage,
-} from './strings';
+} from '../strings';
 import { useEditProducts } from './useEditProducts';
 
-import type { Product } from '../domain/product';
+import type { Product } from '../../domain/product/product';
 
 // The next page is requested when the end is this many screens away.
 const END_REACHED_THRESHOLD = 0.5;

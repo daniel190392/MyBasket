@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import { StatusBar } from 'react-native';
 
 import { HomeNavigator } from '../src';
+import { fakeBarcodeScanner } from '../src/testing/FakeBarcodeScanner';
 import { InMemoryProductRepository } from '../src/testing/InMemoryProductRepository';
 
 // Smaller than the sample list, so the example shows loading more.
@@ -16,7 +17,10 @@ export default function App() {
   return (
     <>
       <StatusBar barStyle="dark-content" />
-      <HomeNavigator productRepository={productRepository} />
+      <HomeNavigator
+        productRepository={productRepository}
+        barcodeScanner={fakeBarcodeScanner}
+      />
     </>
   );
 }

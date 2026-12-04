@@ -2,7 +2,7 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { colors, spacing, textPresets } from 'ui-components';
 
-import { homeStrings } from './strings';
+import { homeStrings } from '../strings';
 
 type ScreenPlaceholderProps = {
   title: string;

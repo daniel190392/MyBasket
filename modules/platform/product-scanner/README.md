@@ -7,20 +7,26 @@ It is a **native view** (Fabric component): TypeScript on the React Native side,
 ## Usage
 
 ```tsx
-import { ProductScannerView } from 'product-scanner';
+import { ProductScannerView, useCameraAccess } from 'product-scanner';
 
-<ProductScannerView
-  style={StyleSheet.absoluteFill}
-  isActive={isFocused}
-  onBarcodeScanned={({ value, format }) => lookUp(value)}
-  onError={({ code }) => showMessage(code)}
-/>;
+const { access, requestAccess, openSettings } = useCameraAccess();
+
+// Mounted only with the permission held.
+access === 'granted' && (
+  <ProductScannerView
+    style={StyleSheet.absoluteFill}
+    isActive={isFocused}
+    onBarcodeScanned={({ value, format }) => lookUp(value)}
+    onFailure={() => showFailure()}
+  />
+);
 ```
 
 - `isActive` starts and stops the camera. Turn it off when the screen is not visible.
 - `onBarcodeScanned` fires for EAN-13, EAN-8, UPC-A and UPC-E. The same code seen again within 2 seconds is not reported twice.
 - `onError` reports `permission-denied`, `no-activity`, `camera-failed` or `analysis-failed`.
-- **The caller asks for the camera permission** (`PermissionsAndroid` in React Native) before activating the view. The module only declares it in its manifest and reports `permission-denied` if it is missing.
+- `onFailure` fires only for the errors that stop the scanning (all but `analysis-failed`).
+- `useCameraAccess` handles the camera permission: it asks when mounted, looks again when the app returns to the foreground and reports `requesting`, `granted`, `denied` or `blocked` (only the settings can grant it: `openSettings`). Mount the view only once it is `granted`.
 
 ## How it is built
 
@@ -28,6 +34,8 @@ import { ProductScannerView } from 'product-scanner';
 src/
   ProductScannerViewNativeComponent.ts   The contract: props and events (read by codegen)
   ProductScannerView.tsx                 Public component; unwraps `nativeEvent`
+  useCameraAccess.ts                     Camera permission (Android today)
+  cameraAccess.ts, scannerFailure.ts     Pure rules: permission results and blocking errors
   index.ts                               Public exports
 android/src/main/java/com/mybasket/productscanner/
   ScannerViewManager.kt      Creates the view and turns its callbacks into events
@@ -47,3 +55,10 @@ Add `"product-scanner": "^1.0.0"` to the host `package.json` and run `npm instal
 ## Testing
 
 The module needs the native runtime, so it has no unit tests or example app; it is checked in a host. Not verified yet on a device.
+
+### Pending checks when a host uses the view
+
+Found by reading `ScannerView.bindCamera()`; neither has been reproduced yet.
+
+- [ ] **Permission granted late.** With `isActive` already `true` and no permission, the view reports `permission-denied`. Granting the permission afterwards does not call `refreshCamera()` again. Check whether the preview starts; expected: it stays off until `isActive` is toggled or the view is reattached. `feature-home` avoids the case by mounting the view only once the permission is held (checked on an emulator, also granting it from the settings); the view itself is still unchecked.
+- [ ] **Double binding.** Toggle `isActive` `true` → `false` → `true` while the camera provider is still loading (most likely on the first activation). Both pending listeners see `isCameraBound == true`, so `bindUseCases` may run twice and leave the first `BarcodeAnalyzer` unclosed.

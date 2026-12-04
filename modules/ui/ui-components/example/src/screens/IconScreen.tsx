@@ -24,6 +24,7 @@ const ICON_NAMES: IconName[] = [
   'edit',
   'trash',
   'star',
+  'barcode',
   'store',
 ];
 

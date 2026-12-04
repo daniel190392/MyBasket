@@ -4,10 +4,12 @@ import type {
   PackageContent,
   ProductCategory,
   ProductDraft,
-} from './product';
+} from '../product/product';
 
 // The raw text of the form: validation turns it into a draft.
 export interface ProductFormValues {
+  // Read with the camera, never typed. Optional.
+  barcode: string | null;
   name: string;
   category: ProductCategory;
   // How many packages.
@@ -107,6 +109,7 @@ export function validateProductForm(
   return {
     isValid: true,
     draft: {
+      ...(values.barcode && { barcode: values.barcode }),
       name,
       category: values.category,
       quantity: {

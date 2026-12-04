@@ -11,7 +11,7 @@ import {
   withoutCounts,
   withoutProducts,
 } from '../editChanges';
-import { buildProduct } from './fixtures';
+import { buildProduct } from '../../product/__tests__/fixtures';
 
 const milk = buildProduct({ id: 'milk', quantity: { count: 2 } });
 const rice = buildProduct({ id: 'rice', quantity: { count: 1 } });

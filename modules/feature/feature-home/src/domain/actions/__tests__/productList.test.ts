@@ -5,7 +5,7 @@ import {
   isFilterActive,
   toListRequest,
 } from '../productList';
-import { buildProduct, NOW } from './fixtures';
+import { buildProduct, NOW } from '../../product/__tests__/fixtures';
 
 const yogurt = buildProduct({ id: 'yogurt', expirationDate: '2026-10-16' });
 const chicken = buildProduct({
