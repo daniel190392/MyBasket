@@ -19,7 +19,7 @@ MyBasket is a **personal engineering project** built to explore how a mobile pro
 | Networking           | A typed API client over `fetch` that attaches the access token, maps every failure to a stable error code and talks to a real serverless backend |
 | Security             | Encrypted session storage, https-only backend, no cleartext in release, backup exclusions, password policy                                       |
 | Quality              | More than 300 Jest unit and contract tests, typed errors, strict TypeScript, Prettier, written clean-code rules                                  |
-| AI-assisted workflow | Claude Code with project rules, reusable skills and a read-only security-audit subagent, all versioned in the repo                               |
+| AI-assisted workflow | Claude Code with project rules and reusable skills versioned in the repo, plus a read-only security-audit subagent                               |
 
 ## What the app does
 
@@ -109,7 +109,7 @@ AI is treated as a team member that has to follow the project's engineering stan
   - `create-auth-module` scaffolds a new auth module that follows the architecture.
   - `create-design-system-module` scaffolds a new UI library.
   - `upgrade-react-native` bumps React Native across the monorepo and verifies the Android host with a script.
-- **Specialized subagent** (`.claude/agents/security-reviewer`): an independent, read-only security auditor that checks the whole repository against the project's security rules and OWASP MASVS and reports unmet controls with `path:line` evidence. It never edits files; its findings drive the hardening commits.
+- **Specialized subagent**: an independent, read-only security auditor that checks the whole repository against the project's security rules and OWASP MASVS and reports unmet controls with `path:line` evidence. It never edits files; its findings drive the hardening commits. It is kept outside this repository.
 - **Guardrails.** The assistant must ask for explicit authorization before every `git push`, scan every commit for secrets, and cannot write credentials into code or configuration.
 
 The result is that the assistant accelerates the work while architecture, security and review decisions remain deliberate and verifiable. Using it well for a multi-module, multi-language codebase is part of what this project is meant to practice.
