@@ -1,0 +1,9 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.CAMERA" />
+
+    <!-- Not required: devices without a camera can still install the app and add products by hand. -->
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
+</manifest>

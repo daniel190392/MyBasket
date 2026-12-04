@@ -1,8 +1,8 @@
-import { expirationStatus } from '../domain/expiration';
+import { expirationStatus } from '../domain/product/expiration';
 import { expirationLabels, packagingWord, unitsWord } from './strings';
 
-import type { ExpirationLevel } from '../domain/expiration';
-import type { Product, Quantity } from '../domain/product';
+import type { ExpirationLevel } from '../domain/product/expiration';
+import type { Product, Quantity } from '../domain/product/product';
 import type { BadgeVariant } from 'ui-components';
 
 const DAYS_PER_MONTH = 30;

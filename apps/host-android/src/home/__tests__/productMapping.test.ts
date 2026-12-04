@@ -81,6 +81,17 @@ describe('toBackendDraft', () => {
     expirationDate: '2026-12-01',
   };
 
+  // The backend has no field for it yet.
+  it('does not send the barcode', () => {
+    const body = toBackendDraft({
+      ...draft,
+      quantity: { count: 1 },
+      barcode: '4006381333931',
+    });
+
+    expect(body).not.toHaveProperty('barcode');
+  });
+
   it('sends a bare count as the quantity only', () => {
     expect(toBackendDraft({ ...draft, quantity: { count: 3 } })).toEqual({
       name: 'Milk',

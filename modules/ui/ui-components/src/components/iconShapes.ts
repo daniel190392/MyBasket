@@ -7,6 +7,7 @@ export const ICON_SHAPES = {
   // header had on the right, so the app keeps one icon language.
   menu: ['M3 6h18', 'M7 12h10', 'M10 18h4'],
   minus: ['M5 12h14'],
+  barcode: ['M3 5v14', 'M8 5v14', 'M12 5v14', 'M17 5v14', 'M21 5v14'],
   // Three small circles; the stroke fills them into dots.
   more: [
     'M11 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0',

@@ -7,13 +7,14 @@ import {
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { PIcon, colors, iconSize, textPresets } from 'ui-components';
 
-import { AddProductScreen } from '../screens/AddProductScreen';
-import { EditProductsScreen } from '../screens/EditProductsScreen';
-import { FavoritesScreen } from '../screens/FavoritesScreen';
-import { ProductsScreen } from '../screens/ProductsScreen';
+import { AddProductScreen } from '../screens/AddProduct/AddProductScreen';
+import { EditProductsScreen } from '../screens/EditProducts/EditProductsScreen';
+import { FavoritesScreen } from '../screens/Favorites/FavoritesScreen';
+import { ProductsScreen } from '../screens/Products/ProductsScreen';
 import { editProductsStrings, homeStrings } from '../screens/strings';
 import { ProductsProvider } from '../state/ProductsProvider';
-import type { ProductRepository } from '../domain/ProductRepository';
+import type { BarcodeScanner } from '../ports/BarcodeScanner';
+import type { ProductRepository } from '../domain/repository/ProductRepository';
 import type { HomeStackParamList, HomeTabParamList } from './types';
 
 const Stack = createNativeStackNavigator<HomeStackParamList>();
@@ -72,6 +73,8 @@ export type HomeNavigatorProps = {
   productRepository: ProductRepository;
   // Leaving the feature is an event: the host decides what the menu is.
   onMenuPress?: () => void;
+  // The camera is a port: without it the add form has no scan button.
+  barcodeScanner?: BarcodeScanner;
 };
 
 // The tree is independent of the host and of any other embedded feature: this
@@ -79,6 +82,7 @@ export type HomeNavigatorProps = {
 export function HomeNavigator({
   productRepository,
   onMenuPress,
+  barcodeScanner,
 }: HomeNavigatorProps) {
   return (
     <ProductsProvider repository={productRepository}>
@@ -102,7 +106,10 @@ export function HomeNavigator({
               options={{ title: homeStrings.addProductTitle }}
             >
               {({ navigation }) => (
-                <AddProductScreen onProductAdded={navigation.goBack} />
+                <AddProductScreen
+                  onProductAdded={navigation.goBack}
+                  barcodeScanner={barcodeScanner}
+                />
               )}
             </Stack.Screen>
             <Stack.Screen

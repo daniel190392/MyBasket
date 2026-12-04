@@ -8,17 +8,17 @@ import React, {
   useState,
 } from 'react';
 
-import { withUpdatedCounts, withoutProducts } from '../domain/editChanges';
-import { NO_FILTER, appendPage, toListRequest } from '../domain/productList';
-import { productErrorCode } from '../domain/ProductRepositoryError';
+import { withUpdatedCounts, withoutProducts } from '../domain/actions/editChanges';
+import { NO_FILTER, appendPage, toListRequest } from '../domain/actions/productList';
+import { productErrorCode } from '../domain/repository/ProductRepositoryError';
 
-import type { Product, ProductDraft } from '../domain/product';
-import type { ProductFilter } from '../domain/productList';
+import type { Product, ProductDraft } from '../domain/product/product';
+import type { ProductFilter } from '../domain/actions/productList';
 import type {
   ProductRepository,
   QuantityUpdate,
-} from '../domain/ProductRepository';
-import type { ProductErrorCode } from '../domain/ProductRepositoryError';
+} from '../domain/repository/ProductRepository';
+import type { ProductErrorCode } from '../domain/repository/ProductRepositoryError';
 
 import type { ReactNode } from 'react';
 

@@ -1,13 +1,13 @@
-import type { Product, ProductDraft } from '../domain/product';
-import { withUpdatedCounts, withoutProducts } from '../domain/editChanges';
-import { filterProducts } from '../domain/productList';
+import type { Product, ProductDraft } from '../domain/product/product';
+import { withUpdatedCounts, withoutProducts } from '../domain/actions/editChanges';
+import { filterProducts } from '../domain/actions/productList';
 
 import type {
   ProductListRequest,
   ProductPage,
   ProductRepository,
   QuantityUpdate,
-} from '../domain/ProductRepository';
+} from '../domain/repository/ProductRepository';
 
 const SAMPLE_DELAY_MS = 300;
 const DEFAULT_PAGE_SIZE = 20;
