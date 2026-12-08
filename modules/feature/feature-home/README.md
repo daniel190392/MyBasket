@@ -1,6 +1,6 @@
 # feature-home
 
-Home feature for React Native: the product list with expiration dates and the add-product screen. It is one embeddable unit for a native host: the host opens it, and the feature owns its internal navigation (tabs plus a pushed screen), so the host does not know the routes.
+Home feature for React Native: the product list with expiration dates, the favorites and the add-product screen. It is one embeddable unit for a native host: the host opens it, and the feature owns its internal navigation (tabs plus a pushed screen), so the host does not know the routes.
 
 Architecture rule: `.claude/rules/feature-module-architecture.md`.
 
@@ -22,8 +22,9 @@ src/
 ```
 HomeNavigator            NavigationIndependentTree > NavigationContainer
 └─ Stack (native-stack)
-   ├─ Tabs (bottom-tabs, bar hidden while there is one tab)
-   │  └─ Products
+   ├─ Tabs (bottom-tabs)
+   │  ├─ Products
+   │  └─ Favorites      only with `setFavorite`; without it the bar is hidden
    └─ AddProduct         pushed with a back header
 ```
 
@@ -37,7 +38,7 @@ import { HomeNavigator } from 'feature-home';
 <HomeNavigator productRepository={productRepository} />;
 ```
 
-`productRepository` implements the `ProductRepository` port (`list`, `create`, `updateQuantities`, `remove`, `setFavorite`). The host provides the adapter; switching the data source never touches a screen. The events the feature sends out appear when the feature has any (see the rule).
+`productRepository` implements the `ProductRepository` port (`list`, `create`, `updateQuantities`, `remove` and, optionally, `setFavorite`). The host provides the adapter; switching the data source never touches a screen. The events the feature sends out appear when the feature has any (see the rule).
 
 `barcodeScanner` is an optional port for the camera (`BarcodeScanner`): a `Camera` view that calls `onBarcodeScanned(digits)` or `onFailure()`, and a `useCameraAccess` hook with the permission (`access`, `requestAccess`, `openSettings`). It must be a stable object. The scanning screen, with its states and texts, belongs to the feature. With the port, the add form offers an optional "scan barcode" button; without it there is no button. The code travels in `ProductDraft.barcode`; it does not fill in the form, and the host does not send it to the backend yet. The example uses `testing/FakeBarcodeScanner`.
 
@@ -62,7 +63,7 @@ npm start
 
 ## Status
 
-The products screen follows the design: search, category chips, products grouped by expiration and the add button. The filter button in the header is disabled until its behavior is decided. The product icon is the initial of its name until there are category illustrations. The add product screen is a form (category, name, number of packages, optional packaging and optional content of each package as a size with its unit, expiration date as DD/MM/YYYY) validated by pure functions in `domain/actions/productForm.ts`; the photo of the design waits for the camera module. The products can be edited from the header menu: the edit mode changes the number of packages of each product and marks products for removal, and one save applies everything (the backend takes the counts and the removals as two all-or-nothing bulk calls). The list is paginated: `list` takes a cursor, the search text and the category, and returns a page with `nextCursor` (`null` is the only end). The search waits 300 ms after typing, a new filter starts the list again from the first page, and the next page loads when the end of the list is near, in the edit mode too. Favorites are hidden until the backend stores them: the port keeps `setFavorite` and the products keep `isFavorite`.
+The products screen follows the design: search, category chips, products grouped by expiration, favorite star and the add button. The filter button in the header is disabled until its behavior is decided. The product icon is the initial of its name until there are category illustrations. The add product screen is a form (category, name, number of packages, optional packaging and optional content of each package as a size with its unit, expiration date as DD/MM/YYYY) validated by pure functions in `domain/actions/productForm.ts`; the photo of the design waits for the camera module. The products can be edited from the header menu: the edit mode changes the number of packages of each product and marks products for removal, and one save applies everything (the backend takes the counts and the removals as two all-or-nothing bulk calls). The list is paginated: `list` takes a cursor, the search text and the category, and returns a page with `nextCursor` (`null` is the only end). The search waits 300 ms after typing, a new filter starts the list again from the first page, and the next page loads when the end of the list is near, in the edit mode too. Favorites (the star and their tab, still a placeholder) show only when the repository implements `setFavorite`; otherwise the tab bar is hidden too. The example implements it, the host does not yet.
 
 ## Build
 

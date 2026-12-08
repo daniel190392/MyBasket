@@ -1,10 +1,12 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import {
   PBadge,
   PCard,
+  PIcon,
   borderRadius,
   colors,
+  iconSize,
   spacing,
   textPresets,
   typography,
@@ -19,6 +21,12 @@ type ProductRowProps = {
   quantityLabel: string;
   expirationLabel: string;
   expirationVariant: BadgeVariant;
+  // Without it the row has no star.
+  favorite?: {
+    isFavorite: boolean;
+    accessibilityLabel: string;
+    onPress: () => void;
+  };
 };
 
 export function ProductRow({
@@ -26,6 +34,7 @@ export function ProductRow({
   quantityLabel,
   expirationLabel,
   expirationVariant,
+  favorite,
 }: ProductRowProps) {
   return (
     <PCard>
@@ -38,6 +47,22 @@ export function ProductRow({
           <Text style={styles.quantity}>{quantityLabel}</Text>
           <PBadge title={expirationLabel} variant={expirationVariant} />
         </View>
+        {favorite && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={favorite.accessibilityLabel}
+            accessibilityState={{ selected: favorite.isFavorite }}
+            hitSlop={spacing.md}
+            onPress={favorite.onPress}
+          >
+            <PIcon
+              name="star"
+              size={iconSize.lg}
+              color={favorite.isFavorite ? colors.primary : colors.textMuted}
+              filled={favorite.isFavorite}
+            />
+          </Pressable>
+        )}
       </View>
     </PCard>
   );

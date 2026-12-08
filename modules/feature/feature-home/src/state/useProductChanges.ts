@@ -14,14 +14,16 @@ import type {
 import type { Dispatch, SetStateAction } from 'react';
 
 type LoadedList = {
+  products: Product[];
   setProducts: Dispatch<SetStateAction<Product[]>>;
   refresh: () => Promise<void>;
+  reload: () => void;
 };
 
 // What is written to the repository, and how the loaded list follows.
 export function useProductChanges(
   repository: ProductRepository,
-  { setProducts, refresh }: LoadedList
+  { products, setProducts, refresh, reload }: LoadedList
 ) {
   // Rejects when the repository does, so the form can tell the user. The list
   // starts again because the new product can belong in a page not loaded yet.
@@ -49,5 +51,29 @@ export function useProductChanges(
     [repository, setProducts]
   );
 
-  return { addProduct, updateQuantities, removeProducts };
+  // The star answers right away; if the repository rejects the change the
+  // list is loaded again, so the screen never shows a state that was not saved.
+  const toggleFavorite = useCallback(
+    (productId: string) => {
+      const product = products.find((candidate) => candidate.id === productId);
+      if (!product) return;
+
+      const isFavorite = !product.isFavorite;
+      setProducts((current) =>
+        current.map((candidate) =>
+          candidate.id === productId ? { ...candidate, isFavorite } : candidate
+        )
+      );
+      repository.setFavorite?.(productId, isFavorite).catch(reload);
+    },
+    [products, repository, reload, setProducts]
+  );
+
+  return {
+    addProduct,
+    updateQuantities,
+    removeProducts,
+    // Missing when the repository cannot store favorites.
+    toggleFavorite: repository.setFavorite ? toggleFavorite : undefined,
+  };
 }

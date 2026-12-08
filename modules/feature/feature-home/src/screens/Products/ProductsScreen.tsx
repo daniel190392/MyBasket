@@ -54,6 +54,8 @@ type ProductsScreenProps = {
   onEditProductsPress: () => void;
   // The menu belongs to the host: without this event there is no menu button.
   onMenuPress?: () => void;
+  // The tab bar covers the bottom inset; without it the screen must.
+  hasTabBar: boolean;
 };
 
 type ProductSection = {
@@ -73,6 +75,7 @@ export function ProductsScreen({
   onAddProductPress,
   onEditProductsPress,
   onMenuPress,
+  hasTabBar,
 }: ProductsScreenProps) {
   const {
     status,
@@ -87,6 +90,7 @@ export function ProductsScreen({
     refresh,
     isRefreshing,
     hasRefreshFailed,
+    toggleFavorite,
   } = useProducts();
   const [query, setQuery] = useState(filter.query);
   const debouncedQuery = useDebouncedValue(query, SEARCH_DEBOUNCE_MS);
@@ -112,7 +116,10 @@ export function ProductsScreen({
   }, [products, now]);
 
   return (
-    <SafeAreaView style={styles.screen} edges={['top', 'bottom']}>
+    <SafeAreaView
+      style={styles.screen}
+      edges={hasTabBar ? ['top'] : ['top', 'bottom']}
+    >
       {/* The button is placed from this view, so it stays above the inset. */}
       <View style={styles.content}>
         <View style={styles.header}>
@@ -261,6 +268,15 @@ export function ProductsScreen({
                 quantityLabel={quantityLabel(item.quantity)}
                 expirationLabel={expirationLabel(item, now)}
                 expirationVariant={expirationBadgeVariant(item, now)}
+                favorite={
+                  toggleFavorite && {
+                    isFavorite: item.isFavorite,
+                    accessibilityLabel: item.isFavorite
+                      ? homeStrings.removeFavoriteLabel
+                      : homeStrings.addFavoriteLabel,
+                    onPress: () => toggleFavorite(item.id),
+                  }
+                }
               />
             )}
           />

@@ -105,9 +105,5 @@ export function createApiProductRepository(
           });
         }
       }),
-    // Rejecting makes the home put the star back: the backend cannot store it.
-    setFavorite: async () => {
-      throw new Error('The backend does not support favorites yet');
-    },
   };
 }
