@@ -36,7 +36,7 @@ export const addProductStrings = {
   nameError: 'Escribe el nombre del producto',
   countLabel: 'Cantidad *',
   countPlaceholder: 'Ej. 2',
-  countError: 'Escribe un número entero mayor o igual que 0',
+  countError: 'Indica cuántas unidades hay',
   packagingLabel: 'Envase',
   contentLabel: 'Contenido de cada envase',
   contentPlaceholder: 'Ej. 1',

@@ -52,8 +52,15 @@ export function AddProductScreen({
   onProductAdded,
   barcodeScanner,
 }: AddProductScreenProps) {
-  const { values, errors, isSubmitting, submitErrorCode, setValue, submit } =
-    useAddProductForm(onProductAdded);
+  const {
+    values,
+    errors,
+    isSubmitting,
+    submitErrorCode,
+    setValue,
+    leaveField,
+    submit,
+  } = useAddProductForm(onProductAdded);
   const [isScanning, setIsScanning] = useState(false);
 
   const handleScanPress = () => {
@@ -105,6 +112,7 @@ export function AddProductScreen({
         placeholder={addProductStrings.namePlaceholder}
         value={values.name}
         onChangeText={(text) => setValue('name', text)}
+        onBlur={() => leaveField('name')}
         error={errors.name ? addProductStrings.nameError : undefined}
       />
 
@@ -114,6 +122,7 @@ export function AddProductScreen({
         keyboardType="number-pad"
         value={values.countText}
         onChangeText={(text) => setValue('countText', text)}
+        onBlur={() => leaveField('count')}
         error={errors.count ? addProductStrings.countError : undefined}
       />
 
@@ -142,6 +151,7 @@ export function AddProductScreen({
         keyboardType="decimal-pad"
         value={values.contentSizeText}
         onChangeText={(text) => setValue('contentSizeText', text)}
+        onBlur={() => leaveField('content')}
         error={errors.content ? addProductStrings.contentError : undefined}
       />
       <View style={styles.chips}>
@@ -163,6 +173,7 @@ export function AddProductScreen({
         keyboardType="numbers-and-punctuation"
         value={values.expirationText}
         onChangeText={(text) => setValue('expirationText', text)}
+        onBlur={() => leaveField('expirationDate')}
         error={
           errors.expirationDate ? addProductStrings.expirationError : undefined
         }

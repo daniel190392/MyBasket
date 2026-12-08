@@ -1,11 +1,13 @@
 import {
+  editFormValue,
+  leaveFormField,
   parseExpirationDate,
   parseContentSize,
   parseCount,
   validateProductForm,
 } from '../productForm';
 
-import type { ProductFormValues } from '../productForm';
+import type { ProductFormState, ProductFormValues } from '../productForm';
 
 const validValues: ProductFormValues = {
   barcode: null,
@@ -47,13 +49,13 @@ describe('parseExpirationDate', () => {
 describe('parseCount', () => {
   it.each([
     ['2', 2],
-    ['0', 0],
+    ['1', 1],
     [' 3 ', 3],
   ])('reads %s as %d', (text, expected) => {
     expect(parseCount(text)).toBe(expected);
   });
 
-  it.each([[''], ['-1'], ['1.5'], ['1,5'], ['abc'], ['1e3']])(
+  it.each([[''], ['0'], ['00'], ['-1'], ['1.5'], ['1,5'], ['abc'], ['1e3']])(
     'rejects %s',
     (text) => {
       expect(parseCount(text)).toBeNull();
@@ -153,15 +155,22 @@ describe('validateProductForm', () => {
     );
   });
 
-  it('accepts a zero count and a date in the past', () => {
+  it('accepts a date in the past', () => {
     expect(
-      validateProductForm({
-        ...validValues,
-        countText: '0',
-        expirationText: '01/01/2020',
-      }).isValid
+      validateProductForm({ ...validValues, expirationText: '01/01/2020' })
+        .isValid
     ).toBe(true);
   });
+
+  it.each([[''], ['0'], ['-1'], ['1.5']])(
+    'rejects the count "%s"',
+    (countText) => {
+      expect(validateProductForm({ ...validValues, countText })).toEqual({
+        isValid: false,
+        errors: { count: true },
+      });
+    }
+  );
 
   it.each([
     ['a size without a unit', { contentSizeText: '1', contentUnit: null }],
@@ -202,5 +211,98 @@ describe('validateProductForm', () => {
       isValid: false,
       errors: { count: true },
     });
+  });
+});
+
+const rejectedForm: ProductFormState = {
+  values: {
+    ...validValues,
+    name: '',
+    countText: '0',
+    contentSizeText: '1',
+    expirationText: '31/02/2026',
+  },
+  errors: { name: true, count: true, content: true, expirationDate: true },
+  editedFields: {},
+};
+
+describe('editFormValue', () => {
+  it.each([
+    ['name', 'name', 'L'],
+    ['countText', 'count', '2'],
+    ['contentSizeText', 'content', '2'],
+    ['contentUnit', 'content', 'l'],
+    ['expirationText', 'expirationDate', '0'],
+  ] as const)('on %s clears only the %s error', (key, field, value) => {
+    const state = editFormValue(rejectedForm, key, value);
+
+    expect(state.values[key]).toBe(value);
+    expect(state.errors).toEqual({
+      ...rejectedForm.errors,
+      [field]: undefined,
+    });
+  });
+
+  it('keeps the errors when the value has no field to check', () => {
+    const state = editFormValue(rejectedForm, 'category', 'drinks');
+
+    expect(state.errors).toEqual(rejectedForm.errors);
+  });
+
+  it('leaves no error once every rejected field is corrected', () => {
+    let state = editFormValue(rejectedForm, 'name', 'Leche');
+    state = editFormValue(state, 'countText', '1');
+    state = editFormValue(state, 'contentUnit', 'l');
+    state = editFormValue(state, 'expirationText', '31/12/2027');
+
+    expect(state.errors).toEqual({});
+  });
+});
+
+describe('leaveFormField', () => {
+  const emptyForm: ProductFormState = {
+    values: { ...validValues, name: '', countText: '', expirationText: '' },
+    errors: {},
+    editedFields: {},
+  };
+
+  it.each([
+    ['name', 'name', '  '],
+    ['countText', 'count', '0'],
+    ['contentSizeText', 'content', '1'],
+    ['expirationText', 'expirationDate', '31/02/2026'],
+  ] as const)('reports an invalid %s', (key, field, value) => {
+    const state = leaveFormField(editFormValue(emptyForm, key, value), field);
+
+    expect(state.errors[field]).toBe(true);
+  });
+
+  it('reports a name erased after typing it', () => {
+    const typed = editFormValue(emptyForm, 'name', 'L');
+    const erased = editFormValue(typed, 'name', '');
+
+    expect(leaveFormField(erased, 'name').errors.name).toBe(true);
+  });
+
+  it('reports nothing for a field that was not changed', () => {
+    expect(leaveFormField(emptyForm, 'name')).toBe(emptyForm);
+  });
+
+  it('reports nothing for a valid value', () => {
+    const state = editFormValue(emptyForm, 'countText', '1');
+
+    expect(leaveFormField(state, 'count')).toBe(state);
+  });
+
+  it('does not report an empty date', () => {
+    const state = editFormValue(emptyForm, 'expirationText', '');
+
+    expect(leaveFormField(state, 'expirationDate')).toBe(state);
+  });
+
+  it('reports only the field that was left', () => {
+    const state = editFormValue(emptyForm, 'countText', '0');
+
+    expect(leaveFormField(state, 'count').errors).toEqual({ count: true });
   });
 });

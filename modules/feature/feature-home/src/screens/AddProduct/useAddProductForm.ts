@@ -1,12 +1,17 @@
 import { useState } from 'react';
 
-import { validateProductForm } from '../../domain/actions/productForm';
+import {
+  editFormValue,
+  leaveFormField,
+  validateProductForm,
+} from '../../domain/actions/productForm';
 import { productErrorCode } from '../../domain/repository/ProductRepositoryError';
 import { useProducts } from '../../state/ProductsProvider';
 
 import type { ProductErrorCode } from '../../domain/repository/ProductRepositoryError';
 import type {
-  ProductFormErrors,
+  ProductFormField,
+  ProductFormState,
   ProductFormValues,
 } from '../../domain/actions/productForm';
 
@@ -21,10 +26,15 @@ const INITIAL_VALUES: ProductFormValues = {
   expirationText: '',
 };
 
+const INITIAL_STATE: ProductFormState = {
+  values: INITIAL_VALUES,
+  errors: {},
+  editedFields: {},
+};
+
 export function useAddProductForm(onProductAdded: () => void) {
   const { addProduct } = useProducts();
-  const [values, setValues] = useState(INITIAL_VALUES);
-  const [errors, setErrors] = useState<ProductFormErrors>({});
+  const [{ values, errors }, setForm] = useState(INITIAL_STATE);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitErrorCode, setSubmitErrorCode] =
     useState<ProductErrorCode | null>(null);
@@ -32,16 +42,19 @@ export function useAddProductForm(onProductAdded: () => void) {
   const setValue = <Field extends keyof ProductFormValues>(
     field: Field,
     value: ProductFormValues[Field]
-  ) => setValues((current) => ({ ...current, [field]: value }));
+  ) => setForm((current) => editFormValue(current, field, value));
+
+  const leaveField = (field: ProductFormField) =>
+    setForm((current) => leaveFormField(current, field));
 
   const submit = async () => {
     const result = validateProductForm(values);
-    if (!result.isValid) {
-      setErrors(result.errors);
-      return;
-    }
+    setForm((current) => ({
+      ...current,
+      errors: result.isValid ? {} : result.errors,
+    }));
+    if (!result.isValid) return;
 
-    setErrors({});
     setSubmitErrorCode(null);
     setIsSubmitting(true);
     try {
@@ -53,5 +66,13 @@ export function useAddProductForm(onProductAdded: () => void) {
     }
   };
 
-  return { values, errors, isSubmitting, submitErrorCode, setValue, submit };
+  return {
+    values,
+    errors,
+    isSubmitting,
+    submitErrorCode,
+    setValue,
+    leaveField,
+    submit,
+  };
 }
