@@ -101,7 +101,7 @@ export function PMenu({ items, renderTrigger }: PMenuProps) {
                   <PIcon
                     name={item.icon}
                     size={iconSize.md}
-                    color={colors.primary}
+                    color={colors.primaryText}
                   />
                 )}
                 <Text style={styles.itemLabel}>{item.label}</Text>

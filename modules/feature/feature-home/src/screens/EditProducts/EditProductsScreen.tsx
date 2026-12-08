@@ -7,15 +7,19 @@ import { PButton, colors, spacing, textPresets } from 'ui-components';
 import { LoadMoreFooter } from '../../components/LoadMoreFooter';
 import { EditableProductRow } from '../../components/EditableProductRow';
 import { SectionHeader } from '../../components/SectionHeader';
-import { currentCount, isCountChanged, isRemoved } from '../../domain/actions/editChanges';
-import { groupByExpiration } from '../../domain/actions/productList';
+import {
+  currentCount,
+  isCountChanged,
+  isRemoved,
+} from '../../domain/actions/editChanges';
 import { useProducts } from '../../state/ProductsProvider';
 import {
-  expirationBadgeVariant,
-  expirationLabel,
+  expirationBadge,
   quantityLabel,
   quantityUnitLabel,
 } from '../productLabels';
+import { productSections } from '../productSections';
+import { useNow } from '../useNow';
 import {
   editProductsStrings,
   homeStrings,
@@ -33,26 +37,17 @@ type EditProductsScreenProps = {
   onSaved: () => void;
 };
 
-type ProductSection = {
-  title: string;
-  data: Product[];
-};
-
 export function EditProductsScreen({ onSaved }: EditProductsScreenProps) {
   const navigation = useNavigation();
   const { products, isLoadingMore, hasLoadMoreFailed, loadMore } =
     useProducts();
   const edit = useEditProducts();
 
-  // Read once per data change, like the list, so the rules stay pure.
-  const now = useMemo(() => new Date(), [products]);
-  const sections = useMemo<ProductSection[]>(() => {
-    const { expiringSoon, rest } = groupByExpiration(products, now);
-    return [
-      { title: homeStrings.expiringSoonSection, data: expiringSoon },
-      { title: homeStrings.restSection, data: rest },
-    ].filter((section) => section.data.length > 0);
-  }, [products, now]);
+  const now = useNow(products);
+  const sections = useMemo(
+    () => productSections(products, now),
+    [products, now]
+  );
 
   // Leaving with edits that were not saved asks first.
   usePreventRemove(edit.changeCount > 0 && !edit.isSaved, ({ data }) => {
@@ -109,8 +104,7 @@ export function EditProductsScreen({ onSaved }: EditProductsScreenProps) {
               isCountChanged={isCountChanged(edit.changes, item.id)}
               isRemoved={isRemoved(edit.changes, item.id)}
               removedQuantityLabel={quantityLabel(item.quantity)}
-              expirationLabel={expirationLabel(item, now)}
-              expirationVariant={expirationBadgeVariant(item, now)}
+              expiration={expirationBadge(item, now)}
               removedBadgeLabel={editProductsStrings.willBeRemoved}
               undoRemovalLabel={editProductsStrings.undoRemoval}
               decreaseAccessibilityLabel={editProductsStrings.decreaseLabel(

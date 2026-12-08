@@ -37,7 +37,7 @@ export interface PButtonProps extends Omit<
 
 function getTextColor(isPrimary: boolean, isDisabled: boolean): string {
   if (isDisabled) return colors.textDisabled;
-  return isPrimary ? colors.white : colors.primary;
+  return isPrimary ? colors.onPrimary : colors.primaryText;
 }
 
 export function PButton({
@@ -68,7 +68,9 @@ export function PButton({
       ]}
     >
       {isLoading ? (
-        <ActivityIndicator color={isPrimary ? colors.white : colors.primary} />
+        <ActivityIndicator
+          color={isPrimary ? colors.onPrimary : colors.primaryText}
+        />
       ) : (
         <View style={styles.content}>
           {icon && <PIcon name={icon} size={iconSize.md} color={textColor} />}
@@ -96,7 +98,7 @@ const styles = StyleSheet.create({
   secondaryContainer: {
     backgroundColor: colors.surfaceInput,
     borderWidth: borderWidth.medium,
-    borderColor: colors.primary,
+    borderColor: colors.primaryText,
   },
   disabledContainer: {
     backgroundColor: colors.backgroundDisabled,

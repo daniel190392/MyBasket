@@ -20,7 +20,7 @@ export function LoadMoreFooter({
   if (isLoading) {
     return (
       <View style={styles.footer}>
-        <ActivityIndicator color={colors.primary} />
+        <ActivityIndicator color={colors.primaryText} />
       </View>
     );
   }

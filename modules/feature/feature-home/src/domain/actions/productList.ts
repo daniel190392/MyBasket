@@ -1,5 +1,6 @@
 import { expirationStatus } from '../product/expiration';
 
+import type { ExpirationLevel } from '../product/expiration';
 import type { Product, ProductCategory } from '../product/product';
 import type { ProductListRequest } from '../repository/ProductRepository';
 
@@ -12,6 +13,7 @@ export interface ProductFilter {
 export const NO_FILTER: ProductFilter = { query: '', category: null };
 
 export interface ProductGroups {
+  expired: Product[];
   expiringSoon: Product[];
   rest: Product[];
 }
@@ -62,8 +64,8 @@ export function filterProducts(
   });
 }
 
-// Each group is sorted by expiration date, the closest first. Expired
-// products stay in the first group: they are the most urgent.
+// Each group is sorted by expiration date, the oldest first, which is the order
+// the backend pages in.
 export function groupByExpiration(
   products: Product[],
   now: Date
@@ -71,13 +73,12 @@ export function groupByExpiration(
   const sorted = [...products].sort((first, second) =>
     first.expirationDate.localeCompare(second.expirationDate)
   );
-  const isExpiringSoon = (product: Product) => {
-    const { level } = expirationStatus(product, now);
-    return level === 'expired' || level === 'soon';
-  };
+  const withLevel = (level: ExpirationLevel) =>
+    sorted.filter((product) => expirationStatus(product, now).level === level);
 
   return {
-    expiringSoon: sorted.filter(isExpiringSoon),
-    rest: sorted.filter((product) => !isExpiringSoon(product)),
+    expired: withLevel('expired'),
+    expiringSoon: withLevel('soon'),
+    rest: withLevel('ok'),
   };
 }

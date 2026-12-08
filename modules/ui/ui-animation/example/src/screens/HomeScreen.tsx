@@ -55,7 +55,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: typography.sizes.lg,
     fontWeight: typography.weights.bold,
-    color: colors.primary,
+    color: colors.primaryText,
   },
   description: {
     marginTop: spacing.xs,

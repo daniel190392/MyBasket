@@ -13,7 +13,7 @@ export interface MSpinnerProps extends ViewProps {
 
 export function MSpinner({
   size = motion.size.spinner,
-  color = colors.primary,
+  color = colors.primaryText,
   style,
   ...rest
 }: MSpinnerProps) {

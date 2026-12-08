@@ -46,7 +46,7 @@ export function PIconButton({
       disabled={isDisabled}
       style={[styles.base, isDisabled && styles.disabledContainer, style]}
     >
-      <PIcon name={icon} size={iconSize.lg} color={colors.primary} />
+      <PIcon name={icon} size={iconSize.lg} color={colors.primaryText} />
     </TouchableOpacity>
   );
 }

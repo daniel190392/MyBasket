@@ -14,6 +14,7 @@ export const homeStrings = {
   searchPlaceholder: 'Buscar producto',
   menuButtonLabel: 'Abrir menú',
   allCategories: 'Todos',
+  expiredSection: 'Caducados',
   expiringSoonSection: 'Por caducar',
   restSection: 'Resto de la despensa',
   addProductButton: 'Añadir',
@@ -133,6 +134,8 @@ export function packagingWord(count: number, packaging: Packaging): string {
 
 export const expirationLabels = {
   expired: 'Caducado',
+  expiredDaysAgo: (days: number) =>
+    `Caducó hace ${days} ${days === 1 ? 'día' : 'días'}`,
   today: 'Caduca hoy',
   tomorrow: 'Caduca mañana',
   inDays: (days: number) => `Caduca en ${days} días`,

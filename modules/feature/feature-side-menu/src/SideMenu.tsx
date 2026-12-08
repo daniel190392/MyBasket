@@ -151,7 +151,7 @@ const styles = StyleSheet.create({
   avatarInitial: {
     fontSize: typography.sizes.xxl,
     fontWeight: typography.weights.bold,
-    color: colors.primary,
+    color: colors.primaryText,
   },
   userName: {
     ...textPresets.title,

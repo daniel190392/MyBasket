@@ -74,19 +74,25 @@ describe('groupByExpiration', () => {
   it('splits expiring soon from the rest, each sorted by date', () => {
     const groups = groupByExpiration(products, NOW);
 
+    expect(ids(groups.expired)).toEqual([]);
     expect(ids(groups.expiringSoon)).toEqual(['yogurt', 'chicken']);
     expect(ids(groups.rest)).toEqual(['milk', 'pasta']);
   });
 
-  it('keeps expired products in the expiring soon group', () => {
-    const expired = buildProduct({
-      id: 'expired',
-      expirationDate: '2026-10-10',
+  it('keeps expired products apart, the oldest first', () => {
+    const lastWeek = buildProduct({
+      id: 'last-week',
+      expirationDate: '2026-10-08',
+    });
+    const yesterday = buildProduct({
+      id: 'yesterday',
+      expirationDate: '2026-10-14',
     });
 
-    expect(ids(groupByExpiration([milk, expired], NOW).expiringSoon)).toEqual([
-      'expired',
-    ]);
+    const groups = groupByExpiration([yesterday, yogurt, lastWeek], NOW);
+
+    expect(ids(groups.expired)).toEqual(['last-week', 'yesterday']);
+    expect(ids(groups.expiringSoon)).toEqual(['yogurt']);
   });
 
   it('does not mutate the input', () => {

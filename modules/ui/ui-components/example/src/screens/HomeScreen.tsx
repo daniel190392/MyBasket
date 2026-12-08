@@ -20,7 +20,7 @@ import { HomeScreenProps } from '../navigation/types';
 type CatalogItem = (typeof CATALOG_ITEMS)[number];
 
 const STATUS_VARIANTS: Record<CatalogItem['status'], BadgeVariant> = {
-  Ready: 'important',
+  Ready: 'neutral',
 };
 
 const ItemSeparator = () => <View style={styles.separator} />;

@@ -12,15 +12,14 @@ import {
   typography,
 } from 'ui-components';
 
-import type { BadgeVariant } from 'ui-components';
+import type { PBadgeProps } from 'ui-components';
 
 const INITIAL_TILE_SIZE = 56;
 
 type ProductRowProps = {
   name: string;
   quantityLabel: string;
-  expirationLabel: string;
-  expirationVariant: BadgeVariant;
+  expiration: PBadgeProps;
   // Without it the row has no star.
   favorite?: {
     isFavorite: boolean;
@@ -32,8 +31,7 @@ type ProductRowProps = {
 export function ProductRow({
   name,
   quantityLabel,
-  expirationLabel,
-  expirationVariant,
+  expiration,
   favorite,
 }: ProductRowProps) {
   return (
@@ -45,7 +43,7 @@ export function ProductRow({
         <View style={styles.details}>
           <Text style={styles.name}>{name}</Text>
           <Text style={styles.quantity}>{quantityLabel}</Text>
-          <PBadge title={expirationLabel} variant={expirationVariant} />
+          <PBadge {...expiration} />
         </View>
         {favorite && (
           <Pressable
@@ -58,7 +56,9 @@ export function ProductRow({
             <PIcon
               name="star"
               size={iconSize.lg}
-              color={favorite.isFavorite ? colors.primary : colors.textMuted}
+              color={
+                favorite.isFavorite ? colors.primaryText : colors.textMuted
+              }
               filled={favorite.isFavorite}
             />
           </Pressable>
@@ -86,7 +86,7 @@ const styles = StyleSheet.create({
   initial: {
     fontSize: typography.sizes.xxl,
     fontWeight: typography.weights.bold,
-    color: colors.primary,
+    color: colors.primaryText,
   },
   details: {
     flex: 1,

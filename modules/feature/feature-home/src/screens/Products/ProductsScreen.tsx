@@ -34,11 +34,9 @@ import {
 } from '../../domain/actions/productList';
 import { useProducts } from '../../state/ProductsProvider';
 import { useDebouncedValue } from './useDebouncedValue';
-import {
-  expirationBadgeVariant,
-  expirationLabel,
-  quantityLabel,
-} from '../productLabels';
+import { expirationBadge, quantityLabel } from '../productLabels';
+import { productSections } from '../productSections';
+import { useNow } from '../useNow';
 import {
   categoryLabels,
   editProductsStrings,
@@ -56,11 +54,6 @@ type ProductsScreenProps = {
   onMenuPress?: () => void;
   // The tab bar covers the bottom inset; without it the screen must.
   hasTabBar: boolean;
-};
-
-type ProductSection = {
-  title: string;
-  data: Product[];
 };
 
 // Waits for the user to stop typing before asking the backend.
@@ -103,17 +96,11 @@ export function ProductsScreen({
   const handleCategoryPress = (selected: ProductCategory | null) =>
     changeFilter({ category: selected });
 
-  // The date is read once per data change, not inside the rules, so the
-  // domain functions stay pure and the list does not shift while scrolling.
-  const now = useMemo(() => new Date(), [products]);
-
-  const sections = useMemo<ProductSection[]>(() => {
-    const { expiringSoon, rest } = groupByExpiration(products, now);
-    return [
-      { title: homeStrings.expiringSoonSection, data: expiringSoon },
-      { title: homeStrings.restSection, data: rest },
-    ].filter((section) => section.data.length > 0);
-  }, [products, now]);
+  const now = useNow(products);
+  const sections = useMemo(
+    () => productSections(products, now),
+    [products, now]
+  );
 
   return (
     <SafeAreaView
@@ -191,7 +178,7 @@ export function ProductsScreen({
 
         {status === 'loading' && (
           <View style={styles.centered}>
-            <ActivityIndicator color={colors.primary} />
+            <ActivityIndicator color={colors.primaryText} />
           </View>
         )}
 
@@ -216,8 +203,8 @@ export function ProductsScreen({
               <RefreshControl
                 refreshing={isRefreshing}
                 onRefresh={refresh}
-                colors={[colors.primary]}
-                tintColor={colors.primary}
+                colors={[colors.primaryText]}
+                tintColor={colors.primaryText}
               />
             }
             ListHeaderComponent={
@@ -266,8 +253,7 @@ export function ProductsScreen({
               <ProductRow
                 name={item.name}
                 quantityLabel={quantityLabel(item.quantity)}
-                expirationLabel={expirationLabel(item, now)}
-                expirationVariant={expirationBadgeVariant(item, now)}
+                expiration={expirationBadge(item, now)}
                 favorite={
                   toggleFavorite && {
                     isFavorite: item.isFavorite,
@@ -323,7 +309,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: typography.sizes['3xl'],
     fontWeight: typography.weights.bold,
-    color: colors.primary,
+    color: colors.primaryText,
   },
   search: {
     paddingHorizontal: spacing.lg,

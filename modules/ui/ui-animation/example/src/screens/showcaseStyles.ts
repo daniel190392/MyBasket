@@ -29,7 +29,7 @@ export const showcaseStyles = StyleSheet.create({
     backgroundColor: colors.primary,
   },
   boxText: {
-    color: colors.white,
+    color: colors.onPrimary,
     fontSize: typography.sizes.md,
     fontWeight: typography.weights.bold,
   },

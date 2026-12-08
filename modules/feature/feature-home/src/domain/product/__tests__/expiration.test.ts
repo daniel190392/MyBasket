@@ -33,17 +33,12 @@ describe('expirationStatus', () => {
     expect(statusFor('2026-10-14')).toEqual({ level: 'expired', daysLeft: -1 });
   });
 
-  it('flags products expiring within a week as soon, including today', () => {
+  it('flags products expiring within ten days as soon, including today', () => {
     expect(statusFor('2026-10-15').level).toBe('soon');
-    expect(statusFor('2026-10-22').level).toBe('soon');
+    expect(statusFor('2026-10-25')).toEqual({ level: 'soon', daysLeft: 10 });
   });
 
-  it('flags products expiring within a month as upcoming', () => {
-    expect(statusFor('2026-10-23').level).toBe('upcoming');
-    expect(statusFor('2026-11-13').level).toBe('upcoming');
-  });
-
-  it('flags products with a month or more left as safe', () => {
-    expect(statusFor('2026-11-14')).toEqual({ level: 'safe', daysLeft: 30 });
+  it('leaves products with eleven days or more out of the urgent ones', () => {
+    expect(statusFor('2026-10-26')).toEqual({ level: 'ok', daysLeft: 11 });
   });
 });

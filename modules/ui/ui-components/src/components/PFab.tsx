@@ -52,7 +52,7 @@ export function PFab({
       style={[styles.base, isDisabled && styles.disabledContainer, style]}
     >
       {icon ? (
-        <PIcon name={icon} size={iconSize.lg} color={colors.white} />
+        <PIcon name={icon} size={iconSize.lg} color={colors.onPrimary} />
       ) : null}
       <Text style={styles.text}>{label}</Text>
     </TouchableOpacity>
@@ -78,6 +78,6 @@ const styles = StyleSheet.create({
   text: {
     fontSize: typography.sizes.md,
     fontWeight: typography.weights.bold,
-    color: colors.white,
+    color: colors.onPrimary,
   },
 });

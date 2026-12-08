@@ -74,7 +74,7 @@ const styles = StyleSheet.create({
     color: colors.textPrimary,
   },
   primaryLink: {
-    color: colors.primary,
+    color: colors.primaryText,
   },
   secondaryLink: {
     color: colors.textSecondary,
