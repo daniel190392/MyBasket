@@ -34,7 +34,7 @@ modules/
   data/                  Access to the backend (TypeScript only, no native code)
     api-client/          HTTP client: Bearer token, typed errors
   feature/               Business features
-    feature-home/        Home feature in React Native: product list, favorites, add product (own navigation)
+    feature-home/        Home feature in React Native: product list, add product (own navigation)
     feature-side-menu/   Side menu: user name and sign out, meant to grow with more options
 metro.config.js        Monorepo Metro config (projectRoot = apps/host-android)
 ```
@@ -100,15 +100,15 @@ Home feature in React Native + TypeScript, built with `react-native-builder-bob`
 
 **Folders (`src/`)**
 - `screens/<Screen>/`: one folder per screen. `domain/`: `product/`, `repository/` and `actions/` (pure functions with Jest tests, `npm test` inside the module). `ports/`: device capabilities the host provides.
-- `state/`: `ProductsProvider` shares the state through context; `useProductList` reads (load, filter, refresh, pages) and `useProductChanges` writes (add, update, remove, favorite).
+- `state/`: `ProductsProvider` shares the state through context; `useProductList` reads (load, filter, refresh, pages) and `useProductChanges` writes (add, update, remove).
 
 **Data**
-- It comes through a `ProductRepository` port (in `domain/repository/`) that the host passes to `HomeNavigator` as a prop. The in-memory mock lives in `src/testing/` and the host adapts the backend products in `src/home/` (`ApiProductRepository` over `api-client`; favorites are not stored by the backend, so toggling one is rejected and the star goes back).
+- It comes through a `ProductRepository` port (in `domain/repository/`) that the host passes to `HomeNavigator` as a prop. The in-memory mock lives in `src/testing/` and the host adapts the backend products in `src/home/` (`ApiProductRepository` over `api-client`; favorites are not stored by the backend, so `setFavorite` is rejected).
 - The list is paginated and filtered by the backend (`GET /products` with `cursor`, `q` and `category`; the end is `nextCursor == null`, never a short page), with infinite scroll and a debounced search.
 - A failed repository call rejects with an error that carries a `code` (`offline`, `unauthorized`, `server`, `unknown`; the `ProductRepositoryError` shape), which the screens turn into a message; the host adapter maps the `api-client` errors to those codes.
 
 **Screens**
-- Products list, built from the design: search, category chips, products grouped into "Por caducar" and the rest, favorite star and add button. It has an empty-pantry state, pull to refresh that keeps the list on a failure, and a message per cause. Favorites is a placeholder.
+- Products list, built from the design: search, category chips, products grouped into "Por caducar" and the rest, and add button. It has an empty-pantry state, pull to refresh that keeps the list on a failure, and a message per cause. Favorites are hidden (no tab, no star) until the backend stores them.
 - Add product: category chips, name, number of packages, optional packaging chips and content size + unit, date typed as DD/MM/YYYY. Validated in `domain/actions/productForm.ts`; creates through `ProductRepository.create`.
 - Barcode scan (optional, in the add form): offered when the host passes a `barcodeScanner`, a port with only the camera view and its permission; the scanning screen belongs to the feature. The code travels in `ProductDraft.barcode` and is not sent to the backend yet.
 - Edit mode, opened from the header "more" menu (`PMenu`, "Editar despensa"): changes the number of packages or marks products for removal, on the products already loaded. Pending edits are pure functions in `domain/actions/editChanges.ts` and leaving with unsaved edits asks first. Saving calls `ProductRepository.updateQuantities` and then `remove` (two all-or-nothing bulk calls, `PATCH /products` and `POST /products/batch-delete`, in groups of up to 25).

@@ -35,7 +35,6 @@ interface ProductsContextValue {
   // Both reject when the repository does and leave the list as it was.
   updateQuantities: (updates: QuantityUpdate[]) => Promise<void>;
   removeProducts: (productIds: string[]) => Promise<void>;
-  toggleFavorite: (productId: string) => void;
 }
 
 const ProductsContext = createContext<ProductsContextValue | null>(null);
@@ -64,8 +63,10 @@ export function ProductsProvider({
     isRefreshing,
     hasRefreshFailed,
   } = useProductList(repository);
-  const { addProduct, updateQuantities, removeProducts, toggleFavorite } =
-    useProductChanges(repository, { products, setProducts, refresh, reload });
+  const { addProduct, updateQuantities, removeProducts } = useProductChanges(
+    repository,
+    { setProducts, refresh }
+  );
 
   const value = useMemo(
     () => ({
@@ -84,7 +85,6 @@ export function ProductsProvider({
       addProduct,
       updateQuantities,
       removeProducts,
-      toggleFavorite,
     }),
     [
       status,
@@ -102,7 +102,6 @@ export function ProductsProvider({
       addProduct,
       updateQuantities,
       removeProducts,
-      toggleFavorite,
     ]
   );
 

@@ -6,10 +6,7 @@ import type {
 import type { ProductErrorCode } from '../domain/repository/ProductRepositoryError';
 
 export const homeStrings = {
-  productsTab: 'Productos',
-  favoritesTab: 'Favoritos',
   addProductTitle: 'Añadir producto',
-  placeholderCaption: 'Screen under construction',
   productsTitle: 'Mi Despensa',
   searchPlaceholder: 'Buscar producto',
   menuButtonLabel: 'Abrir menú',
@@ -17,8 +14,6 @@ export const homeStrings = {
   expiringSoonSection: 'Por caducar',
   restSection: 'Resto de la despensa',
   addProductButton: 'Añadir',
-  addFavoriteLabel: 'Marcar como favorito',
-  removeFavoriteLabel: 'Quitar de favoritos',
   noResults: 'No hay productos que coincidan',
   emptyPantryTitle: 'Tu despensa está vacía',
   emptyPantryCaption: 'Añade tu primer producto para controlar su caducidad',

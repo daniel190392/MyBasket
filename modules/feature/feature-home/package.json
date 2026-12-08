@@ -1,7 +1,7 @@
 {
   "name": "feature-home",
   "version": "1.0.0",
-  "description": "Home feature: product list, favorites and add product, with its own navigation",
+  "description": "Home feature: product list and add product, with its own navigation",
   "main": "./lib/commonjs/index.js",
   "module": "./lib/module/index.js",
   "react-native": "./lib/module/index.js",

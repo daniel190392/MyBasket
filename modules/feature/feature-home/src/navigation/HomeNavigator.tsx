@@ -5,11 +5,10 @@ import {
   NavigationIndependentTree,
 } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { PIcon, colors, iconSize, textPresets } from 'ui-components';
+import { colors, textPresets } from 'ui-components';
 
 import { AddProductScreen } from '../screens/AddProduct/AddProductScreen';
 import { EditProductsScreen } from '../screens/EditProducts/EditProductsScreen';
-import { FavoritesScreen } from '../screens/Favorites/FavoritesScreen';
 import { ProductsScreen } from '../screens/Products/ProductsScreen';
 import { editProductsStrings, homeStrings } from '../screens/strings';
 import { ProductsProvider } from '../state/ProductsProvider';
@@ -20,24 +19,16 @@ import type { HomeStackParamList, HomeTabParamList } from './types';
 const Stack = createNativeStackNavigator<HomeStackParamList>();
 const Tab = createBottomTabNavigator<HomeTabParamList>();
 
+// With a single destination the bar would be a control that goes nowhere.
+const renderNoTabBar = () => null;
+
 function HomeTabs({ onMenuPress }: Pick<HomeNavigatorProps, 'onMenuPress'>) {
   return (
     <Tab.Navigator
-      screenOptions={{
-        headerShown: false,
-        tabBarActiveTintColor: colors.primary,
-        tabBarInactiveTintColor: colors.textMuted,
-      }}
+      screenOptions={{ headerShown: false }}
+      tabBar={renderNoTabBar}
     >
-      <Tab.Screen
-        name="Products"
-        options={{
-          title: homeStrings.productsTab,
-          tabBarIcon: ({ color }) => (
-            <PIcon name="store" size={iconSize.lg} color={color} />
-          ),
-        }}
-      >
+      <Tab.Screen name="Products">
         {({ navigation }) => (
           <ProductsScreen
             onAddProductPress={() =>
@@ -50,21 +41,6 @@ function HomeTabs({ onMenuPress }: Pick<HomeNavigatorProps, 'onMenuPress'>) {
           />
         )}
       </Tab.Screen>
-      <Tab.Screen
-        name="Favorites"
-        component={FavoritesScreen}
-        options={{
-          title: homeStrings.favoritesTab,
-          tabBarIcon: ({ color, focused }) => (
-            <PIcon
-              name="star"
-              size={iconSize.lg}
-              color={color}
-              filled={focused}
-            />
-          ),
-        }}
-      />
     </Tab.Navigator>
   );
 }

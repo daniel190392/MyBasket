@@ -1,12 +1,10 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import {
   PBadge,
   PCard,
-  PIcon,
   borderRadius,
   colors,
-  iconSize,
   spacing,
   textPresets,
   typography,
@@ -21,9 +19,6 @@ type ProductRowProps = {
   quantityLabel: string;
   expirationLabel: string;
   expirationVariant: BadgeVariant;
-  isFavorite: boolean;
-  favoriteAccessibilityLabel: string;
-  onFavoritePress: () => void;
 };
 
 export function ProductRow({
@@ -31,9 +26,6 @@ export function ProductRow({
   quantityLabel,
   expirationLabel,
   expirationVariant,
-  isFavorite,
-  favoriteAccessibilityLabel,
-  onFavoritePress,
 }: ProductRowProps) {
   return (
     <PCard>
@@ -46,20 +38,6 @@ export function ProductRow({
           <Text style={styles.quantity}>{quantityLabel}</Text>
           <PBadge title={expirationLabel} variant={expirationVariant} />
         </View>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={favoriteAccessibilityLabel}
-          accessibilityState={{ selected: isFavorite }}
-          hitSlop={spacing.md}
-          onPress={onFavoritePress}
-        >
-          <PIcon
-            name="star"
-            size={iconSize.lg}
-            color={isFavorite ? colors.primary : colors.textMuted}
-            filled={isFavorite}
-          />
-        </Pressable>
       </View>
     </PCard>
   );
