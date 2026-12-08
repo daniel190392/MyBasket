@@ -28,10 +28,7 @@ import {
 import { LoadMoreFooter } from '../../components/LoadMoreFooter';
 import { ProductRow } from '../../components/ProductRow';
 import { SectionHeader } from '../../components/SectionHeader';
-import {
-  groupByExpiration,
-  isFilterActive,
-} from '../../domain/actions/productList';
+import { isFilterActive } from '../../domain/actions/productList';
 import { useProducts } from '../../state/ProductsProvider';
 import { useDebouncedValue } from './useDebouncedValue';
 import { expirationBadge, quantityLabel } from '../productLabels';
@@ -45,7 +42,7 @@ import {
   productCountLabel,
 } from '../strings';
 
-import type { Product, ProductCategory } from '../../domain/product/product';
+import type { ProductCategory } from '../../domain/product/product';
 
 type ProductsScreenProps = {
   onAddProductPress: () => void;

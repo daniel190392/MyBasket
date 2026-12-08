@@ -22,13 +22,10 @@ import { productSections } from '../productSections';
 import { useNow } from '../useNow';
 import {
   editProductsStrings,
-  homeStrings,
   productCountLabel,
   saveErrorMessage,
 } from '../strings';
 import { useEditProducts } from './useEditProducts';
-
-import type { Product } from '../../domain/product/product';
 
 // The next page is requested when the end is this many screens away.
 const END_REACHED_THRESHOLD = 0.5;
