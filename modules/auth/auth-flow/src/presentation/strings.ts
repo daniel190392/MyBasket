@@ -23,10 +23,10 @@ const submitErrors = {
 } satisfies Record<AuthErrorCode, string>;
 
 export const loginStrings = {
-  title: 'Inicia Sesión',
+  title: 'Iniciar sesión',
   emailPlaceholder: 'Email',
-  passwordPlaceholder: 'Password',
-  submit: 'Ingresar',
+  passwordPlaceholder: 'Contraseña',
+  submit: 'Iniciar sesión',
   forgotPassword: 'Olvidé mi contraseña',
   signUpPrompt: '¿No tienes cuenta?',
   signUp: 'Regístrate',
