@@ -87,7 +87,7 @@ const styles = StyleSheet.create({
     fontWeight: typography.weights.medium,
   },
   selectedText: {
-    color: colors.white,
+    color: colors.onPrimary,
   },
   unselectedText: {
     color: colors.textSecondary,

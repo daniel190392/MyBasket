@@ -13,7 +13,7 @@ import {
   typography,
 } from 'ui-components';
 
-import type { BadgeVariant } from 'ui-components';
+import type { PBadgeProps } from 'ui-components';
 
 const INITIAL_TILE_SIZE = 56;
 const COUNT_MIN_WIDTH = 32;
@@ -27,8 +27,7 @@ type EditableProductRowProps = {
   isRemoved: boolean;
   // Shown instead of the stepper while the product is marked for removal.
   removedQuantityLabel: string;
-  expirationLabel: string;
-  expirationVariant: BadgeVariant;
+  expiration: PBadgeProps;
   removedBadgeLabel: string;
   undoRemovalLabel: string;
   decreaseAccessibilityLabel: string;
@@ -46,8 +45,7 @@ export function EditableProductRow({
   isCountChanged,
   isRemoved,
   removedQuantityLabel,
-  expirationLabel,
-  expirationVariant,
+  expiration,
   removedBadgeLabel,
   undoRemovalLabel,
   decreaseAccessibilityLabel,
@@ -72,7 +70,7 @@ export function EditableProductRow({
             {isRemoved ? (
               <>
                 <Text style={styles.unit}>{removedQuantityLabel}</Text>
-                <PBadge title={removedBadgeLabel} variant="informative" />
+                <PBadge title={removedBadgeLabel} />
               </>
             ) : (
               <>
@@ -94,7 +92,7 @@ export function EditableProductRow({
                   />
                 </View>
                 <Text style={styles.unit}>{unitLabel}</Text>
-                <PBadge title={expirationLabel} variant={expirationVariant} />
+                <PBadge {...expiration} />
               </>
             )}
           </View>
@@ -142,7 +140,7 @@ const styles = StyleSheet.create({
   initial: {
     fontSize: typography.sizes.xxl,
     fontWeight: typography.weights.bold,
-    color: colors.primary,
+    color: colors.primaryText,
   },
   details: {
     flex: 1,
@@ -168,7 +166,7 @@ const styles = StyleSheet.create({
   },
   // A count that differs from the saved one is pending until saved.
   changed: {
-    color: colors.primary,
+    color: colors.primaryText,
   },
   unit: {
     ...textPresets.caption,

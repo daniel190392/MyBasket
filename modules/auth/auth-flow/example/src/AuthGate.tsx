@@ -47,7 +47,7 @@ export function AuthGate() {
   if (auth.status === 'restoring') {
     return (
       <View style={styles.centered}>
-        <ActivityIndicator color={colors.primary} />
+        <ActivityIndicator color={colors.primaryText} />
       </View>
     );
   }

@@ -8,14 +8,14 @@ import { showcaseStyles as styles } from './showcaseStyles';
 
 export const BadgeScreen = () => (
   <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-    <ShowcaseSection title="Important">
-      <PBadge title="Important" />
+    <ShowcaseSection title="Danger">
+      <PBadge title="Danger" variant="danger" icon="alertTriangle" />
     </ShowcaseSection>
     <ShowcaseSection title="Warning">
-      <PBadge title="Warning" variant="warning" />
+      <PBadge title="Warning" variant="warning" icon="clock" />
     </ShowcaseSection>
-    <ShowcaseSection title="Informative">
-      <PBadge title="Informative" variant="informative" />
+    <ShowcaseSection title="Neutral">
+      <PBadge title="Neutral" />
     </ShowcaseSection>
   </ScrollView>
 );

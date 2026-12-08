@@ -5,7 +5,7 @@ import { colors } from 'ui-components';
 export function CenteredSpinner() {
   return (
     <View style={styles.container}>
-      <ActivityIndicator color={colors.primary} />
+      <ActivityIndicator color={colors.primaryText} />
     </View>
   );
 }

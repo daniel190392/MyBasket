@@ -49,15 +49,15 @@ export const IconScreen = () => (
     </ShowcaseSection>
     <ShowcaseSection title="Colors">
       <View style={local.row}>
-        <PIcon name="store" color={colors.primary} />
+        <PIcon name="store" color={colors.primaryText} />
         <PIcon name="store" color={colors.secondary} />
         <PIcon name="store" color={colors.textMuted} />
       </View>
     </ShowcaseSection>
     <ShowcaseSection title="Filled">
       <View style={local.row}>
-        <PIcon name="star" color={colors.primary} />
-        <PIcon name="star" color={colors.primary} filled />
+        <PIcon name="star" color={colors.primaryText} />
+        <PIcon name="star" color={colors.primaryText} filled />
       </View>
     </ShowcaseSection>
   </ScrollView>

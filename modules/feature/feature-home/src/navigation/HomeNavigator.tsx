@@ -33,7 +33,7 @@ function HomeTabs({ onMenuPress, hasFavorites }: HomeTabsProps) {
       tabBar={hasFavorites ? undefined : renderNoTabBar}
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: colors.primary,
+        tabBarActiveTintColor: colors.primaryText,
         tabBarInactiveTintColor: colors.textMuted,
       }}
     >
@@ -101,10 +101,10 @@ export function HomeNavigator({
         <NavigationContainer>
           <Stack.Navigator
             screenOptions={{
-              headerTintColor: colors.primary,
+              headerTintColor: colors.primaryText,
               headerTitleStyle: {
                 ...textPresets.title,
-                color: colors.primary,
+                color: colors.primaryText,
               },
               headerShadowVisible: false,
             }}

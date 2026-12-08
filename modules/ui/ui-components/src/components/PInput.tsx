@@ -135,7 +135,7 @@ const styles = StyleSheet.create({
   defaultContainer: {
     backgroundColor: colors.surfaceInput,
     borderWidth: borderWidth.medium,
-    borderColor: colors.primary,
+    borderColor: colors.primaryText,
   },
   focusedContainer: {
     backgroundColor: colors.surfaceInput,

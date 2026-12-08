@@ -2,10 +2,9 @@ import type { Product } from './product';
 
 const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1000;
 
-export const EXPIRING_SOON_DAYS = 7;
-export const SAFE_DAYS = 30;
+export const EXPIRING_SOON_DAYS = 10;
 
-export type ExpirationLevel = 'expired' | 'soon' | 'upcoming' | 'safe';
+export type ExpirationLevel = 'expired' | 'soon' | 'ok';
 
 export interface ExpirationStatus {
   level: ExpirationLevel;
@@ -34,6 +33,5 @@ export function expirationStatus(
 
   if (daysLeft < 0) return { level: 'expired', daysLeft };
   if (daysLeft <= EXPIRING_SOON_DAYS) return { level: 'soon', daysLeft };
-  if (daysLeft < SAFE_DAYS) return { level: 'upcoming', daysLeft };
-  return { level: 'safe', daysLeft };
+  return { level: 'ok', daysLeft };
 }

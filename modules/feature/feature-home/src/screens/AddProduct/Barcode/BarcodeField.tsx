@@ -46,7 +46,7 @@ export function BarcodeField({
   return (
     <PCard style={styles.card}>
       <View style={styles.heading}>
-        <PIcon name="barcode" size={iconSize.md} color={colors.primary} />
+        <PIcon name="barcode" size={iconSize.md} color={colors.primaryText} />
         <Text style={styles.label}>{barcodeStrings.label}</Text>
       </View>
       <Text

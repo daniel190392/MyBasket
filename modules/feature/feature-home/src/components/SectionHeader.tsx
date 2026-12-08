@@ -9,7 +9,13 @@ type SectionHeaderProps = {
 
 export function SectionHeader({ title, countLabel }: SectionHeaderProps) {
   return (
-    <View style={styles.header}>
+    // Read as one heading: "Caducados, 2 productos".
+    <View
+      style={styles.header}
+      accessible
+      accessibilityRole="header"
+      accessibilityLabel={`${title}, ${countLabel}`}
+    >
       <Text style={styles.title}>{title}</Text>
       <Text style={styles.count}>{countLabel}</Text>
     </View>
