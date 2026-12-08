@@ -35,7 +35,8 @@ interface ProductsContextValue {
   // Both reject when the repository does and leave the list as it was.
   updateQuantities: (updates: QuantityUpdate[]) => Promise<void>;
   removeProducts: (productIds: string[]) => Promise<void>;
-  toggleFavorite: (productId: string) => void;
+  // Missing when favorites are not supported: screens offer no star then.
+  toggleFavorite?: (productId: string) => void;
 }
 
 const ProductsContext = createContext<ProductsContextValue | null>(null);

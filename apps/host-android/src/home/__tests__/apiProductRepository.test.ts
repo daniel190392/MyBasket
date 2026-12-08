@@ -221,11 +221,9 @@ describe('createApiProductRepository', () => {
     );
   });
 
-  it('rejects a favorite change because the backend cannot store it', async () => {
+  it('offers no favorites because the backend cannot store them', () => {
     const { apiClient } = createApiClientReturning({ products: [] });
 
-    await expect(
-      createApiProductRepository(apiClient).setFavorite('a1', true)
-    ).rejects.toThrow();
+    expect(createApiProductRepository(apiClient).setFavorite).toBeUndefined();
   });
 });

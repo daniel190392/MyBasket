@@ -64,10 +64,16 @@ export function useProductChanges(
           candidate.id === productId ? { ...candidate, isFavorite } : candidate
         )
       );
-      repository.setFavorite(productId, isFavorite).catch(reload);
+      repository.setFavorite?.(productId, isFavorite).catch(reload);
     },
     [products, repository, reload, setProducts]
   );
 
-  return { addProduct, updateQuantities, removeProducts, toggleFavorite };
+  return {
+    addProduct,
+    updateQuantities,
+    removeProducts,
+    // Missing when the repository cannot store favorites.
+    toggleFavorite: repository.setFavorite ? toggleFavorite : undefined,
+  };
 }

@@ -28,7 +28,10 @@ import {
 import { LoadMoreFooter } from '../../components/LoadMoreFooter';
 import { ProductRow } from '../../components/ProductRow';
 import { SectionHeader } from '../../components/SectionHeader';
-import { groupByExpiration, isFilterActive } from '../../domain/actions/productList';
+import {
+  groupByExpiration,
+  isFilterActive,
+} from '../../domain/actions/productList';
 import { useProducts } from '../../state/ProductsProvider';
 import { useDebouncedValue } from './useDebouncedValue';
 import {
@@ -51,6 +54,8 @@ type ProductsScreenProps = {
   onEditProductsPress: () => void;
   // The menu belongs to the host: without this event there is no menu button.
   onMenuPress?: () => void;
+  // The tab bar covers the bottom inset; without it the screen must.
+  hasTabBar: boolean;
 };
 
 type ProductSection = {
@@ -70,6 +75,7 @@ export function ProductsScreen({
   onAddProductPress,
   onEditProductsPress,
   onMenuPress,
+  hasTabBar,
 }: ProductsScreenProps) {
   const {
     status,
@@ -110,167 +116,179 @@ export function ProductsScreen({
   }, [products, now]);
 
   return (
-    <SafeAreaView style={styles.screen} edges={['top']}>
-      <View style={styles.header}>
-        {onMenuPress && (
-          <PIconButton
-            icon="menu"
-            accessibilityLabel={homeStrings.menuButtonLabel}
-            onPress={onMenuPress}
+    <SafeAreaView
+      style={styles.screen}
+      edges={hasTabBar ? ['top'] : ['top', 'bottom']}
+    >
+      {/* The button is placed from this view, so it stays above the inset. */}
+      <View style={styles.content}>
+        <View style={styles.header}>
+          {onMenuPress && (
+            <PIconButton
+              icon="menu"
+              accessibilityLabel={homeStrings.menuButtonLabel}
+              onPress={onMenuPress}
+            />
+          )}
+          <Text style={styles.title}>{homeStrings.productsTitle}</Text>
+          <View style={styles.headerSpacer} />
+          <PMenu
+            items={[
+              {
+                label: editProductsStrings.editMenuItem,
+                icon: 'edit',
+                onPress: onEditProductsPress,
+                isDisabled: products.length === 0,
+              },
+            ]}
+            renderTrigger={(open) => (
+              <PIconButton
+                icon="more"
+                accessibilityLabel={editProductsStrings.moreOptionsLabel}
+                style={styles.moreButton}
+                onPress={open}
+              />
+            )}
+          />
+        </View>
+
+        <View style={styles.search}>
+          <PInput
+            placeholder={homeStrings.searchPlaceholder}
+            value={query}
+            onChangeText={setQuery}
+            leftIcon={
+              <PIcon
+                name="search"
+                size={iconSize.md}
+                color={colors.textMuted}
+              />
+            }
+            containerStyle={styles.searchInput}
+          />
+        </View>
+
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={styles.chipsScroll}
+          contentContainerStyle={styles.chips}
+        >
+          <PChip
+            label={homeStrings.allCategories}
+            isSelected={category === null}
+            onPress={() => handleCategoryPress(null)}
+          />
+          {CATEGORIES.map((candidate) => (
+            <PChip
+              key={candidate}
+              label={categoryLabels[candidate]}
+              isSelected={category === candidate}
+              onPress={() => handleCategoryPress(candidate)}
+            />
+          ))}
+        </ScrollView>
+
+        {status === 'loading' && (
+          <View style={styles.centered}>
+            <ActivityIndicator color={colors.primary} />
+          </View>
+        )}
+
+        {status === 'error' && (
+          <View style={styles.centered}>
+            <Text style={styles.message}>{loadErrorMessage(errorCode)}</Text>
+            <PButton
+              title={homeStrings.retry}
+              variant="secondary"
+              onPress={reload}
+            />
+          </View>
+        )}
+
+        {status === 'ready' && (
+          <SectionList
+            sections={sections}
+            keyExtractor={(product) => product.id}
+            contentContainerStyle={styles.list}
+            ItemSeparatorComponent={ItemSeparator}
+            refreshControl={
+              <RefreshControl
+                refreshing={isRefreshing}
+                onRefresh={refresh}
+                colors={[colors.primary]}
+                tintColor={colors.primary}
+              />
+            }
+            ListHeaderComponent={
+              hasRefreshFailed ? (
+                <Text style={styles.refreshError}>
+                  {homeStrings.refreshError}
+                </Text>
+              ) : null
+            }
+            onEndReached={hasLoadMoreFailed ? undefined : loadMore}
+            onEndReachedThreshold={END_REACHED_THRESHOLD}
+            ListFooterComponent={
+              <LoadMoreFooter
+                isLoading={isLoadingMore}
+                hasFailed={hasLoadMoreFailed}
+                onRetryPress={loadMore}
+              />
+            }
+            ListEmptyComponent={
+              !isFilterActive(filter) ? (
+                <View style={styles.emptyPantry}>
+                  <Text style={styles.emptyTitle}>
+                    {homeStrings.emptyPantryTitle}
+                  </Text>
+                  <Text style={styles.message}>
+                    {homeStrings.emptyPantryCaption}
+                  </Text>
+                  <PButton
+                    title={homeStrings.addFirstProductButton}
+                    icon="plus"
+                    onPress={onAddProductPress}
+                  />
+                </View>
+              ) : (
+                <Text style={styles.message}>{homeStrings.noResults}</Text>
+              )
+            }
+            stickySectionHeadersEnabled={false}
+            renderSectionHeader={({ section }) => (
+              <SectionHeader
+                title={section.title}
+                countLabel={productCountLabel(section.data.length)}
+              />
+            )}
+            renderItem={({ item }) => (
+              <ProductRow
+                name={item.name}
+                quantityLabel={quantityLabel(item.quantity)}
+                expirationLabel={expirationLabel(item, now)}
+                expirationVariant={expirationBadgeVariant(item, now)}
+                favorite={
+                  toggleFavorite && {
+                    isFavorite: item.isFavorite,
+                    accessibilityLabel: item.isFavorite
+                      ? homeStrings.removeFavoriteLabel
+                      : homeStrings.addFavoriteLabel,
+                    onPress: () => toggleFavorite(item.id),
+                  }
+                }
+              />
+            )}
           />
         )}
-        <Text style={styles.title}>{homeStrings.productsTitle}</Text>
-        <View style={styles.headerSpacer} />
-        <PMenu
-          items={[
-            {
-              label: editProductsStrings.editMenuItem,
-              icon: 'edit',
-              onPress: onEditProductsPress,
-              isDisabled: products.length === 0,
-            },
-          ]}
-          renderTrigger={(open) => (
-            <PIconButton
-              icon="more"
-              accessibilityLabel={editProductsStrings.moreOptionsLabel}
-              style={styles.moreButton}
-              onPress={open}
-            />
-          )}
-        />
-      </View>
 
-      <View style={styles.search}>
-        <PInput
-          placeholder={homeStrings.searchPlaceholder}
-          value={query}
-          onChangeText={setQuery}
-          leftIcon={
-            <PIcon name="search" size={iconSize.md} color={colors.textMuted} />
-          }
-          containerStyle={styles.searchInput}
-        />
-      </View>
-
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        style={styles.chipsScroll}
-        contentContainerStyle={styles.chips}
-      >
-        <PChip
-          label={homeStrings.allCategories}
-          isSelected={category === null}
-          onPress={() => handleCategoryPress(null)}
-        />
-        {CATEGORIES.map((candidate) => (
-          <PChip
-            key={candidate}
-            label={categoryLabels[candidate]}
-            isSelected={category === candidate}
-            onPress={() => handleCategoryPress(candidate)}
-          />
-        ))}
-      </ScrollView>
-
-      {status === 'loading' && (
-        <View style={styles.centered}>
-          <ActivityIndicator color={colors.primary} />
-        </View>
-      )}
-
-      {status === 'error' && (
-        <View style={styles.centered}>
-          <Text style={styles.message}>{loadErrorMessage(errorCode)}</Text>
-          <PButton
-            title={homeStrings.retry}
-            variant="secondary"
-            onPress={reload}
+        <View style={styles.fab}>
+          <PFab
+            label={homeStrings.addProductButton}
+            icon="plus"
+            onPress={onAddProductPress}
           />
         </View>
-      )}
-
-      {status === 'ready' && (
-        <SectionList
-          sections={sections}
-          keyExtractor={(product) => product.id}
-          contentContainerStyle={styles.list}
-          ItemSeparatorComponent={ItemSeparator}
-          refreshControl={
-            <RefreshControl
-              refreshing={isRefreshing}
-              onRefresh={refresh}
-              colors={[colors.primary]}
-              tintColor={colors.primary}
-            />
-          }
-          ListHeaderComponent={
-            hasRefreshFailed ? (
-              <Text style={styles.refreshError}>
-                {homeStrings.refreshError}
-              </Text>
-            ) : null
-          }
-          onEndReached={hasLoadMoreFailed ? undefined : loadMore}
-          onEndReachedThreshold={END_REACHED_THRESHOLD}
-          ListFooterComponent={
-            <LoadMoreFooter
-              isLoading={isLoadingMore}
-              hasFailed={hasLoadMoreFailed}
-              onRetryPress={loadMore}
-            />
-          }
-          ListEmptyComponent={
-            !isFilterActive(filter) ? (
-              <View style={styles.emptyPantry}>
-                <Text style={styles.emptyTitle}>
-                  {homeStrings.emptyPantryTitle}
-                </Text>
-                <Text style={styles.message}>
-                  {homeStrings.emptyPantryCaption}
-                </Text>
-                <PButton
-                  title={homeStrings.addFirstProductButton}
-                  icon="plus"
-                  onPress={onAddProductPress}
-                />
-              </View>
-            ) : (
-              <Text style={styles.message}>{homeStrings.noResults}</Text>
-            )
-          }
-          stickySectionHeadersEnabled={false}
-          renderSectionHeader={({ section }) => (
-            <SectionHeader
-              title={section.title}
-              countLabel={productCountLabel(section.data.length)}
-            />
-          )}
-          renderItem={({ item }) => (
-            <ProductRow
-              name={item.name}
-              quantityLabel={quantityLabel(item.quantity)}
-              expirationLabel={expirationLabel(item, now)}
-              expirationVariant={expirationBadgeVariant(item, now)}
-              isFavorite={item.isFavorite}
-              favoriteAccessibilityLabel={
-                item.isFavorite
-                  ? homeStrings.removeFavoriteLabel
-                  : homeStrings.addFavoriteLabel
-              }
-              onFavoritePress={() => toggleFavorite(item.id)}
-            />
-          )}
-        />
-      )}
-
-      <View style={styles.fab}>
-        <PFab
-          label={homeStrings.addProductButton}
-          icon="plus"
-          onPress={onAddProductPress}
-        />
       </View>
     </SafeAreaView>
   );
@@ -284,6 +302,9 @@ const styles = StyleSheet.create({
   screen: {
     flex: 1,
     backgroundColor: colors.background,
+  },
+  content: {
+    flex: 1,
   },
   header: {
     flexDirection: 'row',

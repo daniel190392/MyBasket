@@ -9,7 +9,7 @@ export const homeStrings = {
   productsTab: 'Productos',
   favoritesTab: 'Favoritos',
   addProductTitle: 'Añadir producto',
-  placeholderCaption: 'Screen under construction',
+  placeholderCaption: 'Pantalla en construcción',
   productsTitle: 'Mi Despensa',
   searchPlaceholder: 'Buscar producto',
   menuButtonLabel: 'Abrir menú',

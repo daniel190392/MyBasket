@@ -20,9 +20,17 @@ import type { HomeStackParamList, HomeTabParamList } from './types';
 const Stack = createNativeStackNavigator<HomeStackParamList>();
 const Tab = createBottomTabNavigator<HomeTabParamList>();
 
-function HomeTabs({ onMenuPress }: Pick<HomeNavigatorProps, 'onMenuPress'>) {
+// With a single destination the bar would be a control that goes nowhere.
+const renderNoTabBar = () => null;
+
+type HomeTabsProps = Pick<HomeNavigatorProps, 'onMenuPress'> & {
+  hasFavorites: boolean;
+};
+
+function HomeTabs({ onMenuPress, hasFavorites }: HomeTabsProps) {
   return (
     <Tab.Navigator
+      tabBar={hasFavorites ? undefined : renderNoTabBar}
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: colors.primary,
@@ -47,24 +55,27 @@ function HomeTabs({ onMenuPress }: Pick<HomeNavigatorProps, 'onMenuPress'>) {
               navigation.getParent()?.navigate('EditProducts')
             }
             onMenuPress={onMenuPress}
+            hasTabBar={hasFavorites}
           />
         )}
       </Tab.Screen>
-      <Tab.Screen
-        name="Favorites"
-        component={FavoritesScreen}
-        options={{
-          title: homeStrings.favoritesTab,
-          tabBarIcon: ({ color, focused }) => (
-            <PIcon
-              name="star"
-              size={iconSize.lg}
-              color={color}
-              filled={focused}
-            />
-          ),
-        }}
-      />
+      {hasFavorites && (
+        <Tab.Screen
+          name="Favorites"
+          component={FavoritesScreen}
+          options={{
+            title: homeStrings.favoritesTab,
+            tabBarIcon: ({ color, focused }) => (
+              <PIcon
+                name="star"
+                size={iconSize.lg}
+                color={color}
+                filled={focused}
+              />
+            ),
+          }}
+        />
+      )}
     </Tab.Navigator>
   );
 }
@@ -99,7 +110,12 @@ export function HomeNavigator({
             }}
           >
             <Stack.Screen name="Tabs" options={{ headerShown: false }}>
-              {() => <HomeTabs onMenuPress={onMenuPress} />}
+              {() => (
+                <HomeTabs
+                  onMenuPress={onMenuPress}
+                  hasFavorites={productRepository.setFavorite !== undefined}
+                />
+              )}
             </Stack.Screen>
             <Stack.Screen
               name="AddProduct"

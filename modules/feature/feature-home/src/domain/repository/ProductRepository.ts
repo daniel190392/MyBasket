@@ -1,4 +1,8 @@
-import type { Product, ProductCategory, ProductDraft } from '../product/product';
+import type {
+  Product,
+  ProductCategory,
+  ProductDraft,
+} from '../product/product';
 
 export interface QuantityUpdate {
   productId: string;
@@ -29,5 +33,7 @@ export interface ProductRepository {
   updateQuantities(updates: QuantityUpdate[]): Promise<void>;
   // All-or-nothing: either every product is removed or none is.
   remove(productIds: string[]): Promise<void>;
-  setFavorite(productId: string, isFavorite: boolean): Promise<void>;
+  // Implement it only if favorites can be stored: without it the feature hides
+  // them (no star and no tab).
+  setFavorite?(productId: string, isFavorite: boolean): Promise<void>;
 }

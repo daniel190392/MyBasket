@@ -21,9 +21,12 @@ type ProductRowProps = {
   quantityLabel: string;
   expirationLabel: string;
   expirationVariant: BadgeVariant;
-  isFavorite: boolean;
-  favoriteAccessibilityLabel: string;
-  onFavoritePress: () => void;
+  // Without it the row has no star.
+  favorite?: {
+    isFavorite: boolean;
+    accessibilityLabel: string;
+    onPress: () => void;
+  };
 };
 
 export function ProductRow({
@@ -31,9 +34,7 @@ export function ProductRow({
   quantityLabel,
   expirationLabel,
   expirationVariant,
-  isFavorite,
-  favoriteAccessibilityLabel,
-  onFavoritePress,
+  favorite,
 }: ProductRowProps) {
   return (
     <PCard>
@@ -46,20 +47,22 @@ export function ProductRow({
           <Text style={styles.quantity}>{quantityLabel}</Text>
           <PBadge title={expirationLabel} variant={expirationVariant} />
         </View>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={favoriteAccessibilityLabel}
-          accessibilityState={{ selected: isFavorite }}
-          hitSlop={spacing.md}
-          onPress={onFavoritePress}
-        >
-          <PIcon
-            name="star"
-            size={iconSize.lg}
-            color={isFavorite ? colors.primary : colors.textMuted}
-            filled={isFavorite}
-          />
-        </Pressable>
+        {favorite && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={favorite.accessibilityLabel}
+            accessibilityState={{ selected: favorite.isFavorite }}
+            hitSlop={spacing.md}
+            onPress={favorite.onPress}
+          >
+            <PIcon
+              name="star"
+              size={iconSize.lg}
+              color={favorite.isFavorite ? colors.primary : colors.textMuted}
+              filled={favorite.isFavorite}
+            />
+          </Pressable>
+        )}
       </View>
     </PCard>
   );
