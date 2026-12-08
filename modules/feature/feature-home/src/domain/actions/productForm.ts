@@ -56,10 +56,12 @@ export function parseExpirationDate(text: string): string | null {
   return isRealDay ? `${pad(year, 4)}-${pad(month, 2)}-${pad(day, 2)}` : null;
 }
 
-// Packages are whole: 2 bottles, not 1.5. Zero is allowed (it ran out).
+// Packages are whole (2 bottles, not 1.5) and a new product has at least one.
 export function parseCount(text: string): number | null {
   const trimmed = text.trim();
-  return COUNT_PATTERN.test(trimmed) ? Number(trimmed) : null;
+  if (!COUNT_PATTERN.test(trimmed)) return null;
+  const count = Number(trimmed);
+  return count > 0 ? count : null;
 }
 
 // Accepts a comma as the decimal separator, as the keyboard offers it.
@@ -120,4 +122,54 @@ export function validateProductForm(
       expirationDate,
     },
   };
+}
+
+// What the form shows while it is being filled in.
+export interface ProductFormState {
+  values: ProductFormValues;
+  errors: ProductFormErrors;
+  // Fields the user has changed: only those are checked when left.
+  editedFields: Partial<Record<ProductFormField, true>>;
+}
+
+const FIELD_OF_VALUE: Partial<
+  Record<keyof ProductFormValues, ProductFormField>
+> = {
+  name: 'name',
+  countText: 'count',
+  contentSizeText: 'content',
+  contentUnit: 'content',
+  expirationText: 'expirationDate',
+};
+
+// Changing a value clears the error of its field until it is checked again.
+export function editFormValue<Key extends keyof ProductFormValues>(
+  state: ProductFormState,
+  key: Key,
+  value: ProductFormValues[Key]
+): ProductFormState {
+  const values = { ...state.values, [key]: value };
+  const field = FIELD_OF_VALUE[key];
+  if (!field) return { ...state, values };
+
+  return {
+    values,
+    errors: { ...state.errors, [field]: undefined },
+    editedFields: { ...state.editedFields, [field]: true },
+  };
+}
+
+export function leaveFormField(
+  state: ProductFormState,
+  field: ProductFormField
+): ProductFormState {
+  // An empty date is only reported on submit.
+  const isEmptyDate =
+    field === 'expirationDate' && state.values.expirationText.trim() === '';
+  if (!state.editedFields[field] || isEmptyDate) return state;
+
+  const result = validateProductForm(state.values);
+  if (result.isValid || !result.errors[field]) return state;
+
+  return { ...state, errors: { ...state.errors, [field]: true } };
 }
