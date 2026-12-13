@@ -35,12 +35,12 @@ presentation  →  application  →  domain  ←  data
 
 | Layer | Contains | May depend on |
 |---|---|---|
-| `domain/` | Types (`Credentials`, `Session`, `AuthUser`), `AuthError`, the ports `AuthProvider` and `SessionStorage`, validation | nothing (pure TypeScript, no `react`, no `react-native`) |
-| `data/` | Adapters implementing the ports: `RemoteAuthProvider` and, later, a secure storage | `domain` |
-| `application/` | `AuthService` (use cases: restore, sign in, sign out), the session reducer, `AuthSessionProvider`, `useAuth` | `domain` (and `react`) |
+| `domain/` | Types (`Credentials`, `Session`, `AuthUser`), `AuthError`, the ports `AuthProvider`, `SessionStorage` and `KeyValueStore`, session expiry, validation | nothing (pure TypeScript, no `react`, no `react-native`) |
+| `data/` | Adapters implementing the ports: `RemoteAuthProvider` and `SecureSessionStorage` (over a `KeyValueStore` the host provides) | `domain` |
+| `application/` | `AuthService` (use cases: restore and renew, sign in, sign up and confirm, password recovery, sign out), the session reducer, `AuthSessionProvider`, `useAuth` | `domain` (and `react`) |
 | `presentation/` | Screens, flow components, their form hooks and the strings | `application`, `domain` types, `ui-components` |
 
-- `AuthService` is plain TypeScript with no React, so it is testable without a renderer and usable by non-React code (a future HTTP client needs the access token).
+- `AuthService` is plain TypeScript with no React, so it is testable without a renderer and usable by non-React code (the host passes `getAccessToken` to `api-client`).
 - `data/` never imports from `application/` or `presentation/`.
 - `testing/` holds the shared test double (`MockAuthProvider`, `InMemorySessionStorage`). It may import `domain` only, is not exported from `src/index.ts` and is excluded from the build.
 
@@ -66,8 +66,8 @@ presentation  →  application  →  domain  ←  data
 ```
 src/
   index.ts
-  domain/         types.ts, errors.ts, AuthProvider.ts, SessionStorage.ts, validation.ts
-  data/           RemoteAuthProvider.ts
+  domain/         types.ts, errors.ts, AuthProvider.ts, SessionStorage.ts, KeyValueStore.ts, sessionExpiry.ts, validation.ts
+  data/           RemoteAuthProvider.ts, SecureSessionStorage.ts
   testing/        MockAuthProvider.ts, InMemorySessionStorage.ts, __tests__/ (not exported, not built)
   application/    AuthService.ts, authSessionReducer.ts, AuthSessionProvider.tsx, useAuth.ts
   presentation/   <Screen>.tsx, <Name>Flow.tsx, use<Screen>Form.ts, strings.ts
