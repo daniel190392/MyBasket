@@ -134,6 +134,6 @@ The host applies the React Native Gradle plugin, so `react-android` and `hermes-
 ## Conventions
 
 - Prettier: semicolons, single quotes, `trailingComma: es5`, 80 columns, 2 spaces.
-- UI component names use the `P` prefix.
+- UI component names carry their library's prefix: `P` in `ui-components`, `M` in `ui-animation`.
 - Commits in English, short messages in past tense ("Added PLink").
 - Project-specific rules and skills live in `.claude/rules/` and `.claude/skills/`.
