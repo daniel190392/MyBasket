@@ -2,6 +2,7 @@ import React from 'react';
 import {
   TouchableOpacity,
   TouchableOpacityProps,
+  View,
   Text,
   StyleSheet,
   GestureResponderEvent,
@@ -14,6 +15,7 @@ import {
   borderRadius,
   borderWidth,
   opacity,
+  minTouchTarget,
 } from '../theme';
 
 export interface PChipProps extends Omit<
@@ -42,32 +44,43 @@ export function PChip({
       accessibilityState={{ selected: isSelected, disabled: isDisabled }}
       onPress={onPress}
       disabled={isDisabled}
-      style={[
-        styles.base,
-        isSelected ? styles.selectedContainer : styles.unselectedContainer,
-        isDisabled && styles.disabledContainer,
-        style,
-      ]}
+      style={[styles.touchTarget, style]}
     >
-      <Text
+      <View
         style={[
-          styles.text,
-          isSelected ? styles.selectedText : styles.unselectedText,
+          styles.pill,
+          isSelected ? styles.selectedContainer : styles.unselectedContainer,
+          isDisabled && styles.disabledContainer,
         ]}
       >
-        {label}
-      </Text>
+        <Text
+          style={[
+            styles.text,
+            isSelected ? styles.selectedText : styles.unselectedText,
+          ]}
+        >
+          {label}
+        </Text>
+      </View>
     </TouchableOpacity>
   );
 }
 
 const styles = StyleSheet.create({
-  base: {
+  // The touchable is laid out at full size, so neighbours never overlap and
+  // the parent cannot clip it, as it would with hitSlop.
+  touchTarget: {
+    minHeight: minTouchTarget,
+    minWidth: minTouchTarget,
+    alignSelf: 'flex-start',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  pill: {
     paddingVertical: spacing.sm,
     paddingHorizontal: spacing.lg,
     borderRadius: borderRadius.full,
     borderWidth: borderWidth.thin,
-    alignSelf: 'flex-start',
     alignItems: 'center',
     justifyContent: 'center',
   },
