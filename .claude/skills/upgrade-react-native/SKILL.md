@@ -69,7 +69,7 @@ Output is one line per step and a final `RESULT:` line. Exit code `0` = PASS, `1
 
 Useful parameters: `-ExpectedTexts` (titles that prove the screen rendered; update them if the login or home title changes), `-RootComponents` (names registered in `index.js`), `-RenderTimeoutSeconds`, `-SkipEmulator`.
 
-`[INFO]` lines are warnings worth reporting to the user (for example the Legacy Architecture deprecation) but do not fail the run.
+`[INFO]` lines are warnings worth reporting to the user (for example a mention of the Legacy Architecture, which the host does not use) but do not fail the run.
 
 ### 5. Commit
 

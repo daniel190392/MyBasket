@@ -258,7 +258,7 @@ if (-not $shownText) { Stop-WithFailure 'emulator' "none of '$($ExpectedTexts -j
 Write-Step 'PASS' 'emulator' "React Native rendered '$shownText', no crash"
 
 if ($appLog -match 'Legacy Architecture') {
-    Write-Step 'INFO' 'app logs' 'Legacy Architecture warning present (the host is running the Legacy Architecture)'
+    Write-Step 'INFO' 'app logs' 'the app logs mention the Legacy Architecture; the host should run on the New Architecture'
 }
 Write-Host 'RESULT: PASS'
 exit 0
