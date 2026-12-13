@@ -8,7 +8,13 @@ import {
   GestureResponderEvent,
 } from 'react-native';
 
-import { colors, spacing, textPresets, opacity } from '../theme';
+import {
+  colors,
+  spacing,
+  textPresets,
+  opacity,
+  minTouchTarget,
+} from '../theme';
 
 type LinkAlign = 'left' | 'center' | 'right';
 
@@ -16,13 +22,6 @@ const ALIGN_ITEMS = {
   left: 'flex-start',
   center: 'center',
   right: 'flex-end',
-} as const;
-
-const HIT_SLOP = {
-  top: spacing.sm,
-  bottom: spacing.sm,
-  left: spacing.lg,
-  right: spacing.lg,
 } as const;
 
 export interface PLinkProps extends Omit<TouchableOpacityProps, 'children'> {
@@ -39,6 +38,7 @@ export function PLink({
   variant = 'primary',
   align = 'left',
   onPress,
+  style,
   ...rest
 }: PLinkProps) {
   const isPrimary = variant === 'primary';
@@ -46,9 +46,9 @@ export function PLink({
   return (
     <TouchableOpacity
       activeOpacity={opacity.pressed}
-      hitSlop={HIT_SLOP}
       {...rest}
       onPress={onPress}
+      style={[styles.touchTarget, style]}
     >
       <View style={[styles.container, { alignItems: ALIGN_ITEMS[align] }]}>
         <Text style={[styles.baseText, { textAlign: align }]}>
@@ -63,6 +63,11 @@ export function PLink({
 }
 
 const styles = StyleSheet.create({
+  touchTarget: {
+    minHeight: minTouchTarget,
+    minWidth: minTouchTarget,
+    justifyContent: 'center',
+  },
   container: {
     paddingVertical: spacing.xs,
     justifyContent: 'center',

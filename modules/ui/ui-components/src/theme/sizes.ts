@@ -10,3 +10,6 @@ export const iconSize = {
 } as const;
 
 export const iconButtonSize = 44;
+
+// Smallest area a finger can reliably hit, in dp.
+export const minTouchTarget = 44;

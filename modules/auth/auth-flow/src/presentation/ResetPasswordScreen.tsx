@@ -210,6 +210,5 @@ const styles = StyleSheet.create({
   links: {
     width: '100%',
     marginTop: spacing.lg,
-    gap: spacing.lg,
   },
 });
