@@ -25,7 +25,7 @@ MyBasket is a **personal engineering project** built to explore how a mobile pro
 
 - **Authentication** against a real backend: sign in, sign up with email confirmation, password recovery and reset. The session is stored encrypted, restored at startup and renewed before the access token expires.
 - **Product inventory** with expiration date tracking:
-  - the list groups products into the ones about to expire and the rest of the pantry, with a search box and category filters;
+  - the list groups products into the expired ones, the ones about to expire and the rest of the pantry, with a search box and category filters;
   - an add form with validation (required fields, whole-number counts, real calendar dates), where each product has a number of packages, an optional packaging and the optional content of each package ("2 bottles · 1 l");
   - an edit mode, opened from a menu in the header, to change the number of packages of several products and remove others, applied with one save;
   - pull to refresh, an empty state, and messages that say why a call failed (no connection, server down, invalid session).
