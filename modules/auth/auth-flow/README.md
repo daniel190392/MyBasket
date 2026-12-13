@@ -13,7 +13,7 @@ presentation  ->  application  ->  domain  <-  data
 | Layer          | Contains                                                                                                                                                           | Depends on                     |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------ |
 | `domain`       | Types, `AuthError`, the `AuthProvider` and `SessionStorage` ports, validation                                                                                      | nothing (no React)             |
-| `data`         | Adapters of the ports: `RemoteAuthProvider`                                                                                                                        | `domain`                       |
+| `data`         | Adapters of the ports: `RemoteAuthProvider` and `SecureSessionStorage`                                                                                             | `domain`                       |
 | `application`  | `AuthService` (use cases), session reducer, `AuthSessionProvider`, `useAuth`                                                                                       | `domain`                       |
 | `presentation` | `LoginScreen`, `RegisterScreen`, `ConfirmationScreen`, `RecoveryScreen`, `ResetPasswordScreen`, `SignUpFlow`, `PasswordRecoveryFlow`, their form hooks and strings | `application`, `ui-components` |
 
@@ -47,7 +47,7 @@ On success nothing is returned to the screen: the session state changes and whoe
 
 **Why ports and adapters.** The module has to work against a mock today and a real backend later, and be embedded in hosts with different environments (backend URL, secure storage). Putting the backend and the storage behind interfaces makes both a one-line change at the host's entry point, and lets tests drive every state through the mock without patching anything.
 
-**Why `AuthService` is a plain class, not part of the React layer.** Other modules (features, non-React code such as an HTTP client) will need the session's access token without living inside this module's component tree. Keeping the use cases outside React makes them reusable from there and testable without a renderer. Today the service exposes the use cases (`restoreSession`, `signIn`, `signUp`, `requestPasswordRecovery`, `signOut`); reading the current session from outside React is not exposed yet and will be added when the first consumer needs it.
+**Why `AuthService` is a plain class, not part of the React layer.** Other modules (features, non-React code such as an HTTP client) will need the session's access token without living inside this module's component tree. Keeping the use cases outside React makes them reusable from there and testable without a renderer. Besides the use cases, it exposes `getAccessToken()` for code outside React: the host passes it to `api-client`.
 
 **Why a reducer for the session.** The session has mutually exclusive statuses. A pure reducer keeps every transition in one place and unit-testable. It is an internal detail: consumers only see `useAuth()`.
 
@@ -150,7 +150,7 @@ When the app starts, `AuthService.restoreSession` loads the stored session and, 
 
 The refresh token is as sensitive as a password for as long as it lives: it only goes to the `SessionStorage`, and it is never logged.
 
-Renewal happens only on restore. An access token that expires while the app is open is not renewed yet; that needs a way to read a valid token from outside React and will be added with the first consumer of the access token. `AuthService` takes an optional clock (`now`, `Date.now` by default) so the expiry is testable.
+The same renewal runs when the token is read through `getAccessToken()`, so a token that is about to expire while the app is open is renewed before the next request. `AuthService` takes an optional clock (`now`, `Date.now` by default) so the expiry is testable.
 
 ## Mock backend
 
