@@ -42,7 +42,8 @@ If the new version needs a different React minor, that changes `react` and `@typ
 | `package.json` (root) | `react-native`, `react`, `@react-native/metro-config`, `@types/react` |
 | `apps/host-android/package.json` | `react`, `react-native`, `@react-native/babel-preset`, `@react-native/metro-config` |
 | `modules/*/*/package.json` | `devDependencies`: `react`, `react-native`, `@types/react`. `peerDependencies`: set the minimums to the oldest version still verified, not the newest (`react-native` `>=<minor>.0`, `react` `>=<react version>`). The Expo `example` apps (`modules/*/*/example`) pin an older React Native than the host and set the floor; check them with `npx tsc --noEmit` and `npx expo export --platform android` in each example before changing the minimums |
-| `apps/host-android/app/build.gradle.kts` | `com.facebook.react:react-android` and `hermes-android` versions |
+
+`apps/host-android/app/build.gradle.kts` needs no change: the React Native Gradle plugin takes the `react-android` and `hermes-android` versions from `package.json`.
 
 Pin exact versions (no `^`) for `react`, `react-native` and the `@react-native/*` packages. Keep `@react-native-community/cli` pinned (never `latest`); only bump it if the bundle fails with `Invalid platform "android"`.
 
@@ -58,7 +59,7 @@ Make sure an emulator is running (`emulator -avd Pixel_9`), then:
 powershell -NoProfile -ExecutionPolicy Bypass -File .claude/skills/upgrade-react-native/scripts/verify-host.ps1
 ```
 
-It checks, in order: version consistency (host `package.json` = installed = Gradle, no nested copies), UI module builds, Metro bundle, Gradle `assembleDebug` + unit tests, and on the emulator: restarts Metro with a clean cache, installs the APK, opens the React Native view from the native screen and checks the expected component renders and survives a tap.
+It checks, in order: version consistency (host `package.json` = installed, no explicit Gradle version that differs, no nested copies), UI module builds, Metro bundle, Gradle `assembleDebug` + unit tests, and on the emulator: restarts Metro with a clean cache, installs the APK, opens `AuthActivity` and checks that React Native renders the login screen (or the home, when a session is stored) without a crash. It needs no credentials.
 
 Output is one line per step and a final `RESULT:` line. Exit code `0` = PASS, `1` = FAIL, `2` = PARTIAL (no emulator, or `-SkipEmulator`).
 
@@ -66,7 +67,7 @@ Output is one line per step and a final `RESULT:` line. Exit code `0` = PASS, `1
 - **FAIL**: the failing step prints the relevant lines and the path of the full log under `%TEMP%\rn-verify\`. Read only that log. Fix the cause, then re-run the script.
 - **PARTIAL**: start an emulator and re-run before committing.
 
-Useful parameters: `-ExpectedText` (text rendered by the React Native view, default `Example`; update it if `index.js` changes), `-NativeButtonText`, `-MainComponent`, `-RenderTimeoutSeconds`, `-SkipEmulator`.
+Useful parameters: `-ExpectedTexts` (titles that prove the screen rendered; update them if the login or home title changes), `-RootComponents` (names registered in `index.js`), `-RenderTimeoutSeconds`, `-SkipEmulator`.
 
 `[INFO]` lines are warnings worth reporting to the user (for example the Legacy Architecture deprecation) but do not fail the run.
 
@@ -75,7 +76,7 @@ Useful parameters: `-ExpectedText` (text rendered by the React Native view, defa
 Follow `.claude/rules/security.md` and `.claude/rules/git.md`:
 
 1. Review the diff for secrets and state that the check was done.
-2. Stage only the version files (the four listed in step 2 plus `package-lock.json`), not unrelated working-tree changes.
+2. Stage only the version files (the three listed in step 2 plus `package-lock.json`), not unrelated working-tree changes.
 3. Message in English, short, past tense: `Upgraded React Native to <v>`, with a one-paragraph body. No `Co-Authored-By` or generated-with lines.
 4. Never push.
 
