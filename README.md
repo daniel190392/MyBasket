@@ -50,12 +50,31 @@ modules/
     api-client/          HTTP client: Bearer token, typed errors
   platform/
     secure-storage/      TurboModule: encrypted key-value storage (Kotlin native code)
+    product-scanner/     Native camera view that reads barcodes (CameraX + ML Kit)
   feature/
     feature-home/        Product list, add and edit products, with its own navigation
     feature-side-menu/   Side menu with the user and sign out
 ```
 
 Each folder under `modules/` is a **family** that is meant to become its own repository later, and so is each host. To keep that split cheap, packages depend on each other **by name and semver range** (never `file:` or relative paths across families), and nothing imports across families through relative paths.
+
+```mermaid
+flowchart TD
+    Host["host-android (Kotlin)"]
+    Home["feature-home"]
+    Menu["feature-side-menu"]
+    Auth["auth-flow"]
+    Anim["ui-animation"]
+    UI["ui-components"]
+    Api["api-client"]
+    Store["secure-storage"]
+    Scan["product-scanner"]
+
+    Host --> Home & Menu & Auth & Api & Store & Scan & UI
+    Home & Menu & Auth & Anim --> UI
+```
+
+Arrows mean "depends on". Features, auth, data and platform modules never depend on each other: the host connects them through ports.
 
 ### Highlights
 

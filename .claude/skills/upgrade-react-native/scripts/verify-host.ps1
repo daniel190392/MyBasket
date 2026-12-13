@@ -9,9 +9,10 @@
 #>
 [CmdletBinding()]
 param(
-    [string] $NativeButtonText = 'Abrir Componente React Native',
-    [string] $ExpectedText = 'Example',
-    [string] $MainComponent = 'UIComponentsView',
+    # Login title, or the home title when a session is already stored. Built with [char] because
+    # Windows PowerShell reads a script without BOM as ANSI and would break the accent.
+    [string[]] $ExpectedTexts = @("Iniciar sesi$([char]0x00F3)n", 'Mi Despensa'),
+    [string[]] $RootComponents = @('AuthRoot', 'HomeRoot'),
     [string] $PackageName = 'com.example.androidhostapp',
     [int] $MetroPort = 8081,
     [int] $RenderTimeoutSeconds = 90,
@@ -188,7 +189,7 @@ function Get-UiDump {
     Invoke-AdbQuiet 'shell uiautomator dump /sdcard/ui.xml'
     Invoke-AdbQuiet "pull /sdcard/ui.xml `"$dumpFile`""
     if (-not (Test-Path $dumpFile)) { return '' }
-    return Get-Content $dumpFile -Raw
+    return Get-Content $dumpFile -Raw -Encoding UTF8
 }
 
 function Find-TextCenter([string] $uiDump, [string] $text) {
@@ -197,19 +198,6 @@ function Find-TextCenter([string] $uiDump, [string] $text) {
     if (-not $match.Success) { return $null }
     $bounds = 1..4 | ForEach-Object { [int] $match.Groups[$_].Value }
     return @{ X = [int](($bounds[0] + $bounds[2]) / 2); Y = [int](($bounds[1] + $bounds[3]) / 2) }
-}
-
-function Tap-Text([string] $text, [int] $timeoutSeconds) {
-    $deadline = (Get-Date).AddSeconds($timeoutSeconds)
-    do {
-        $center = Find-TextCenter (Get-UiDump) $text
-        if ($center) {
-            Invoke-AdbQuiet "shell input tap $($center.X) $($center.Y)"
-            return $true
-        }
-        Start-Sleep -Seconds $PollIntervalSeconds
-    } while ((Get-Date) -lt $deadline)
-    return $false
 }
 
 function Close-CompatibilityDialog([string] $uiDump) {
@@ -245,41 +233,31 @@ Invoke-AdbQuiet "reverse tcp:$MetroPort tcp:$MetroPort"
 Invoke-AdbQuiet "install -r `"$apk`""
 Invoke-AdbQuiet 'logcat -c'
 Invoke-AdbQuiet "shell am force-stop $PackageName"
-Invoke-AdbQuiet "shell am start -n $PackageName/.MainActivity"
+Invoke-AdbQuiet "shell am start -n $PackageName/.AuthActivity"
 
-if (-not (Tap-Text $NativeButtonText 30)) {
-    Stop-WithFailure 'emulator' "native button '$NativeButtonText' not found" $null
-}
-
-$rendered = $false
+$rootPattern = 'Running "({0})"' -f ($RootComponents -join '|')
+$shownText = $null
 $deadline = (Get-Date).AddSeconds($RenderTimeoutSeconds)
-while ((Get-Date) -lt $deadline -and -not $rendered) {
+while ((Get-Date) -lt $deadline -and -not $shownText) {
     Start-Sleep -Seconds $PollIntervalSeconds
     $appLog = & $adb logcat -d
     if ($appLog -match $FatalLogPattern) { break }
     $uiDump = Get-UiDump
     Close-CompatibilityDialog $uiDump
-    $nativeButton = Find-TextCenter $uiDump $NativeButtonText
-    if ($nativeButton) {
-        # Still on the native screen: the previous tap was lost (app was not ready yet).
-        Invoke-AdbQuiet "shell input tap $($nativeButton.X) $($nativeButton.Y)"
-        continue
+    if ($appLog -match $rootPattern) {
+        $shownText = $ExpectedTexts | Where-Object { Find-TextCenter $uiDump $_ } | Select-Object -First 1
     }
-    $rendered = ($appLog -match "Running `"$MainComponent`"") -and (Find-TextCenter $uiDump $ExpectedText)
 }
 
+# A crash can follow the first render, so read the log again after a moment.
+if ($shownText) { Start-Sleep -Seconds $PollIntervalSeconds }
 $appLog = & $adb logcat -d
 $appLog | Where-Object { $_ -match $AppLogPattern } | Set-Content $emulatorLog
 if ($appLog -match $FatalLogPattern) { Stop-WithFailure 'emulator' 'app crashed or JS error' $emulatorLog }
-if (-not $rendered) { Stop-WithFailure 'emulator' "'$ExpectedText' not rendered within ${RenderTimeoutSeconds}s" $emulatorLog }
+if (-not $shownText) { Stop-WithFailure 'emulator' "none of '$($ExpectedTexts -join "', '")' rendered within ${RenderTimeoutSeconds}s" $emulatorLog }
+Write-Step 'PASS' 'emulator' "React Native rendered '$shownText', no crash"
 
-if (-not (Tap-Text $ExpectedText 10)) { Stop-WithFailure 'emulator' "'$ExpectedText' disappeared before it could be tapped" $emulatorLog }
-Start-Sleep -Seconds 2
-$afterTapLog = & $adb logcat -d
-if ($afterTapLog -match $FatalLogPattern) { Stop-WithFailure 'emulator' "app crashed after tapping '$ExpectedText'" $emulatorLog }
-Write-Step 'PASS' 'emulator' "$MainComponent rendered '$ExpectedText', tap OK, no crash"
-
-if ($afterTapLog -match 'Legacy Architecture') {
+if ($appLog -match 'Legacy Architecture') {
     Write-Step 'INFO' 'app logs' 'Legacy Architecture warning present (the host is running the Legacy Architecture)'
 }
 Write-Host 'RESULT: PASS'
