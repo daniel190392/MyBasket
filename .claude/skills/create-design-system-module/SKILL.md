@@ -61,9 +61,9 @@ Substitute `<module-name>` and `<Prefix>` everywhere below. Never hardcode names
        "prepare": "npm run build"
      },
      "type": "commonjs",
-     "peerDependencies": { "react": "*", "react-native": "*" },
+     "peerDependencies": { "react": ">=19.1.0", "react-native": ">=0.81.0" },
      "devDependencies": {
-       "@types/react": "^18.0.0",
+       "@types/react": "^19.1.4",
        "react": "<react-version>",
        "react-native": "<rn-version>",
        "react-native-builder-bob": "^0.43.0",

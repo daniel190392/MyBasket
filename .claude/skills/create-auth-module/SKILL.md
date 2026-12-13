@@ -64,8 +64,8 @@ Substitute `<module-name>` everywhere below.
      },
      "type": "commonjs",
      "peerDependencies": {
-       "react": "*",
-       "react-native": "*",
+       "react": ">=19.1.0",
+       "react-native": ">=0.81.0",
        "ui-components": "^<ui-version>"
      },
      "devDependencies": {
@@ -178,7 +178,7 @@ Substitute `<module-name>` everywhere below.
        clear(): Promise<void>;
      }
      ```
-     Add a method to `AuthProvider` only for a use case that exists (sign up, password recovery...). Every addition also needs a mock implementation and tests.
+     Add a method to `AuthProvider` only for a use case that exists (sign up, password recovery...). Every addition also needs a mock implementation and tests. This snippet is the minimum for a login. `modules/auth/auth-flow` already covers sign up, confirmation, password recovery and session refresh (refresh token and expiry in `Session`, more `AuthError` codes): use it as the reference when the new module needs one of those.
    - `validation.ts`: pure `validateCredentials(credentials): CredentialsFieldErrors`, returning `Partial<Record<keyof Credentials, 'required' | 'invalid-email'>>`. The email pattern is a named constant. No messages here, only codes.
 7. **Test double** (`src/testing/`): one shared mock for the example and the tests, depends on `domain` only. It is **not** exported from `src/index.ts` and is excluded from the build (see the `exclude` / `files` entries in steps 3 and 4); the example and the tests import it by relative path.
    - `MockAuthProvider.ts` implements `AuthProvider`. Options object: `users` (default: one clearly fake demo user, exported as `DEFAULT_MOCK_USERS`), `latencyMs` (named default constant), `failWith?: AuthErrorCode` to force every call to fail. `signIn` waits the latency, throws `AuthError('network')`-style errors when forced, throws `AuthError('invalid-credentials')` for an unknown email/password (compare the email case-insensitively and trimmed), and otherwise returns a `Session` with an obviously fake token (`mock-access-token-<id>`). `signOut` waits the latency.
@@ -247,7 +247,7 @@ Substitute `<module-name>` everywhere below.
 
 - [ ] Layers respected: `presentation → application → domain ← data`; `domain` has no `react` / `react-native` imports
 - [ ] Screens only use `useAuth()`; no backend, storage or navigation code inside them
-- [ ] The backend is the `AuthProvider` port; the mock is a public adapter with latency and forced failures
+- [ ] The backend is the `AuthProvider` port; the mock lives in `testing/`, is not exported, and simulates latency and forced failures
 - [ ] The host builds `AuthService` with its adapters; `application/` and `presentation/` import no concrete adapter
 - [ ] Typed `AuthError` codes; the UI never shows raw error text
 - [ ] No secrets, tokens or personal data in code or logs; mock values are obviously fake

@@ -1,6 +1,6 @@
 # feature-home
 
-Home feature for React Native: the product list with expiration dates, the favorites and the add-product screen. It is one embeddable unit for a native host: the host opens it, and the feature owns its internal navigation (tabs plus a pushed screen), so the host does not know the routes.
+Home feature for React Native: the product list with expiration dates, adding and editing products, and the favorites (hidden until the repository supports them). It is one embeddable unit for a native host: the host opens it, and the feature owns its internal navigation (tabs plus pushed screens), so the host does not know the routes.
 
 Architecture rule: `.claude/rules/feature-module-architecture.md`.
 
@@ -8,11 +8,12 @@ Architecture rule: `.claude/rules/feature-module-architecture.md`.
 
 ```
 src/
-  index.ts          public API: HomeNavigator and the ProductRepository port
+  index.ts          public API: HomeNavigator and the ProductRepository and BarcodeScanner ports
   navigation/       HomeNavigator (container, stack, tabs) and typed param lists
-  screens/          the three screens, their strings and the label helpers
-  components/       ProductRow, shared by the list screens
-  state/            ProductsProvider and useProducts (products shared by the tabs)
+  screens/          one folder per screen, their strings and the label helpers
+  components/       the pieces of the lists (product rows, section header, load-more footer)
+  ports/            BarcodeScanner, the camera port
+  state/            ProductsProvider and useProducts (products shared by the screens)
   domain/           Product, expiration status, filtering, grouping and the port
   testing/          in-memory repository (not exported, not built)
 ```
@@ -25,7 +26,8 @@ HomeNavigator            NavigationIndependentTree > NavigationContainer
    ├─ Tabs (bottom-tabs)
    │  ├─ Products
    │  └─ Favorites      only with `setFavorite`; without it the bar is hidden
-   └─ AddProduct         pushed with a back header
+   ├─ AddProduct         pushed with a back header
+   └─ EditProducts       pushed with a back header
 ```
 
 The native dependencies of navigation (`react-native-screens`, `react-native-safe-area-context`) are peer dependencies: the host installs them and autolinking registers them.
@@ -38,7 +40,7 @@ import { HomeNavigator } from 'feature-home';
 <HomeNavigator productRepository={productRepository} />;
 ```
 
-`productRepository` implements the `ProductRepository` port (`list`, `create`, `updateQuantities`, `remove` and, optionally, `setFavorite`). The host provides the adapter; switching the data source never touches a screen. The events the feature sends out appear when the feature has any (see the rule).
+`productRepository` implements the `ProductRepository` port (`list`, `create`, `updateQuantities`, `remove` and, optionally, `setFavorite`). The host provides the adapter; switching the data source never touches a screen. `onMenuPress` is the event the feature sends out: the host decides what the menu is. Without it there is no menu button.
 
 `barcodeScanner` is an optional port for the camera (`BarcodeScanner`): a `Camera` view that calls `onBarcodeScanned(digits)` or `onFailure()`, and a `useCameraAccess` hook with the permission (`access`, `requestAccess`, `openSettings`). It must be a stable object. The scanning screen, with its states and texts, belongs to the feature. With the port, the add form offers an optional "scan barcode" button; without it there is no button. The code travels in `ProductDraft.barcode`; it does not fill in the form, and the host does not send it to the backend yet. The example uses `testing/FakeBarcodeScanner`.
 
@@ -46,10 +48,10 @@ import { HomeNavigator } from 'feature-home';
 
 Pure functions in `src/domain`, tested with Jest (`npm test`). Anything that depends on the current date receives it as an argument. The folder is split into `product/` (the entity and its expiration), `repository/` (the data port and its errors) and `actions/` (the rules for listing, adding and editing).
 
-- `expirationStatus(product, now)`: `expired`, `soon` (7 days or less), `upcoming` (under 30 days) or `safe`, from calendar days, so the time of day does not matter.
+- `expirationStatus(product, now)`: `expired`, `soon` (`EXPIRING_SOON_DAYS`, 10 days or less) or `ok`, from calendar days, so the time of day does not matter.
 - `filterProducts`: by category and by name, ignoring case and accents. The real backend does this on its side; the in-memory mock uses it.
 - `toListRequest`, `appendPage`, `isFilterActive`: the request for a filter and a page, adding a page without repeating products, and whether a filter is set.
-- `groupByExpiration`: "expiring soon" (including expired) and the rest, each sorted by date.
+- `groupByExpiration`: expired, expiring soon and the rest, each sorted by date.
 
 ## Example
 
@@ -63,7 +65,7 @@ npm start
 
 ## Status
 
-The products screen follows the design: search, category chips, products grouped by expiration, favorite star and the add button. The filter button in the header is disabled until its behavior is decided. The product icon is the initial of its name until there are category illustrations. The add product screen is a form (category, name, number of packages, optional packaging and optional content of each package as a size with its unit, expiration date as DD/MM/YYYY) validated by pure functions in `domain/actions/productForm.ts`; the photo of the design waits for the camera module. The products can be edited from the header menu: the edit mode changes the number of packages of each product and marks products for removal, and one save applies everything (the backend takes the counts and the removals as two all-or-nothing bulk calls). The list is paginated: `list` takes a cursor, the search text and the category, and returns a page with `nextCursor` (`null` is the only end). The search waits 300 ms after typing, a new filter starts the list again from the first page, and the next page loads when the end of the list is near, in the edit mode too. Favorites (the star and their tab, still a placeholder) show only when the repository implements `setFavorite`; otherwise the tab bar is hidden too. The example implements it, the host does not yet.
+The products screen follows the design: search, category chips, products grouped by expiration, favorite star and the add button. The product icon is the initial of its name until there are category illustrations. The add product screen is a form (category, name, number of packages, optional packaging and optional content of each package as a size with its unit, expiration date as DD/MM/YYYY) validated by pure functions in `domain/actions/productForm.ts`; the photo of the design waits for the camera module. The products can be edited from the header menu: the edit mode changes the number of packages of each product and marks products for removal, and one save applies everything (the backend takes the counts and the removals as two all-or-nothing bulk calls). The list is paginated: `list` takes a cursor, the search text and the category, and returns a page with `nextCursor` (`null` is the only end). The search waits 300 ms after typing, a new filter starts the list again from the first page, and the next page loads when the end of the list is near, in the edit mode too. Favorites (the star and their tab, still a placeholder) show only when the repository implements `setFavorite`; otherwise the tab bar is hidden too. The example implements it, the host does not yet.
 
 ## Build
 

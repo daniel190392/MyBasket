@@ -88,6 +88,6 @@ After changing any TypeScript here, run `npm run build` in this module and resta
 
 ## Known limits
 
-- The host allows Android backups and uses the default backup rules, which exclude nothing. SharedPreferences can therefore be restored on a new device while the Keystore key cannot, leaving a value nobody can decrypt. Recovery already handles it (the user signs in again). Excluding `com.mybasket.securestorage.xml` in the host backup rules would avoid it; that is a host decision.
+- The host allows Android backups but excludes `com.mybasket.securestorage.xml` from cloud backup and device transfer (`backup_rules.xml` for Android 11 and older, `data_extraction_rules.xml` for Android 12 and newer), because the Keystore key never leaves the device. The user signs in again on a new device. These rules belong to the app, not to this library: any new host must add the same exclusion.
 - The key does not require user authentication (no biometrics or screen unlock), so the app can use it at any time.
 - Every module shares one store and one key; isolation between modules is by key prefix only.
