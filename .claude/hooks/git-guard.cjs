@@ -1,0 +1,245 @@
+#!/usr/bin/env node
+'use strict';
+
+// PreToolUse hook for Bash and PowerShell: blocks git commands that break the
+// git rules (force, delete remote refs, skip hooks, rewrite history, stage
+// without naming files, run another program). Permission rules only compare
+// text, so this reads the options of each command instead.
+// It is a guard against mistakes, not a sandbox: git hidden inside a script,
+// an alias or a variable is not seen.
+// Each repository keeps its own copy of this file: change the three together.
+
+const fs = require('fs');
+
+// short: letters blocked even when bundled (-uf). valueShort: letters that take
+// a value, so the rest of the bundle is not an option.
+// long: [name, shortest abbreviation that git accepts for it].
+const RULES = {
+  push: {
+    short: { f: 'force push', d: 'deletes a remote branch' },
+    valueShort: 'o',
+    long: [
+      ['--force', '--forc'],
+      ['--force-with-lease', '--force-w'],
+      ['--force-if-includes', '--force-i'],
+      ['--mirror', '--mi'],
+      ['--delete', '--de'],
+      ['--prune', '--pru'],
+      ['--no-verify', '--no-veri'],
+      ['--receive-pack', '--rece'],
+      ['--exec', '--ex'],
+    ],
+  },
+  commit: {
+    short: { n: 'skips hooks', a: 'stages files without naming them' },
+    valueShort: 'mFCctuS',
+    valueOptions: ['-m', '-F', '-C', '-c', '-t', '--message', '--file'],
+    long: [
+      ['--no-verify', '--no-veri'],
+      ['--amend', '--am'],
+      ['--all', '--all'],
+    ],
+  },
+  merge: {
+    valueShort: 'mF',
+    valueOptions: ['-m', '-F', '--message', '--file'],
+    long: [['--no-verify', '--no-veri']],
+  },
+  pull: {
+    long: [
+      ['--no-verify', '--no-veri'],
+      ['--upload-pack', '--upl'],
+    ],
+  },
+  fetch: { long: [['--upload-pack', '--upl']] },
+  add: {
+    short: { A: 'stages every file', f: 'stages ignored files' },
+    long: [
+      ['--all', '--al'],
+      ['--force', '--forc'],
+      ['--no-ignore-removal', '--no-ignore-r'],
+    ],
+  },
+  switch: {
+    short: { f: 'discards local changes', C: 'resets an existing branch' },
+    valueShort: 'c',
+    long: [
+      ['--force', '--forc'],
+      ['--force-create', '--force-c'],
+      ['--discard-changes', '--disc'],
+    ],
+  },
+};
+
+// Global git options whose value is the next token.
+const GLOBAL_VALUE_OPTIONS = ['-C', '-c', '--git-dir', '--work-tree', '--namespace'];
+
+// Words that can precede the program name in a command.
+const PREFIXES = ['&', 'command', 'env', 'exec', 'sudo', 'time', 'then', 'do', 'else', '{', '('];
+
+// Splits a command line into commands, each one a list of unquoted tokens.
+function parseCommands(line, shell) {
+  const escape = shell === 'PowerShell' ? '`' : '\\';
+  const commands = [];
+  const heredocs = [];
+  let tokens = [];
+  let token = null;
+  let quote = null;
+
+  const append = (text) => {
+    token = (token === null ? '' : token) + text;
+  };
+  const endToken = () => {
+    if (token !== null) tokens.push(token);
+    token = null;
+  };
+  const endCommand = () => {
+    endToken();
+    if (tokens.length) commands.push(tokens);
+    tokens = [];
+  };
+
+  for (let i = 0; i < line.length; i += 1) {
+    const char = line[i];
+    const next = line[i + 1];
+
+    if (quote) {
+      if (char === quote) quote = null;
+      else if (char === escape && quote === '"' && next !== undefined) {
+        append(next);
+        i += 1;
+      } else append(char);
+      continue;
+    }
+
+    // PowerShell here-string: everything up to the closing mark is one token.
+    if (shell === 'PowerShell' && char === '@' && (next === "'" || next === '"')) {
+      const end = line.indexOf(`\n${next}@`, i + 2);
+      const stop = end === -1 ? line.length : end;
+      append(line.slice(i + 2, stop));
+      i = stop + 2;
+      continue;
+    }
+
+    // Bash heredoc: remember the delimiter and skip its body at the line end.
+    const heredoc = shell === 'Bash' && /^<<-?\s*(['"]?)([A-Za-z_]\w*)\1/.exec(line.slice(i));
+    if (heredoc && line[i - 1] !== '<') {
+      heredocs.push(heredoc[2]);
+      i += heredoc[0].length - 1;
+      continue;
+    }
+
+    if (char === '"' || char === "'") {
+      quote = char;
+      append('');
+    } else if (char === escape && next !== undefined) {
+      // An escaped line break joins two lines.
+      if (next !== '\n' && next !== '\r') append(next);
+      i += next === '\r' ? 2 : 1;
+    } else if (char === '\n') {
+      endCommand();
+      while (heredocs.length) {
+        const delimiter = heredocs.shift();
+        const closing = new RegExp(`^\\s*${delimiter}\\s*$`, 'm');
+        const match = closing.exec(line.slice(i + 1));
+        i = match ? i + 1 + match.index + match[0].length - 1 : line.length;
+      }
+    } else if (';|()'.includes(char) || (char === '&' && (next === '&' || tokens.length || token))) {
+      endCommand();
+    } else if (/\s/.test(char)) {
+      endToken();
+    } else {
+      append(char);
+    }
+  }
+  endCommand();
+  return commands;
+}
+
+// Returns { subcommand, args, globals } when the command runs git, or null.
+function parseGit(tokens) {
+  let i = 0;
+  while (i < tokens.length && (PREFIXES.includes(tokens[i]) || /^\w+=/.test(tokens[i]))) i += 1;
+  if (!/(^|[\\/])git(\.exe)?$/i.test(tokens[i] || '')) return null;
+
+  const globals = [];
+  for (i += 1; i < tokens.length && tokens[i].startsWith('-'); i += 1) {
+    globals.push(tokens[i]);
+    if (GLOBAL_VALUE_OPTIONS.includes(tokens[i])) {
+      i += 1;
+      globals.push(tokens[i] || '');
+    }
+  }
+  return { subcommand: tokens[i], args: tokens.slice(i + 1), globals };
+}
+
+function checkRefOrPath(subcommand, arg) {
+  if (subcommand === 'push') {
+    if (arg.startsWith('+')) return 'force push';
+    if (arg.startsWith(':')) return 'deletes a remote branch';
+    if (arg.includes('://') || /^[^/]+@[^/]+:/.test(arg)) return 'pushes to another address';
+  }
+  if (subcommand === 'add' && ['.', './', '*', ':/'].includes(arg)) {
+    return 'stages files without naming them';
+  }
+  return null;
+}
+
+function checkArgs(subcommand, args) {
+  const rule = RULES[subcommand];
+  if (!rule) return null;
+  let optionsEnded = false;
+
+  for (let i = 0; i < args.length; i += 1) {
+    const arg = args[i];
+    if (arg === '--' && !optionsEnded) {
+      optionsEnded = true;
+    } else if (!optionsEnded && arg.startsWith('--')) {
+      const name = arg.split('=')[0];
+      const found = rule.long.find(([full, min]) => full.startsWith(name) && name.startsWith(min));
+      if (found) return `${found[0]} is not allowed`;
+      if ((rule.valueOptions || []).includes(arg)) i += 1;
+    } else if (!optionsEnded && arg.startsWith('-')) {
+      const letters = arg.slice(1);
+      for (let j = 0; j < letters.length; j += 1) {
+        const reason = (rule.short || {})[letters[j]];
+        if (reason) return `-${letters[j]} ${reason}`;
+        if ((rule.valueShort || '').includes(letters[j])) {
+          if (j === letters.length - 1 && (rule.valueOptions || []).includes(`-${letters[j]}`)) i += 1;
+          break;
+        }
+      }
+    } else {
+      const reason = checkRefOrPath(subcommand, arg);
+      if (reason) return `${arg} ${reason}`;
+    }
+  }
+  return null;
+}
+
+// Returns why the command line is blocked, or null when it is allowed.
+function findViolation(line, shell = 'Bash') {
+  for (const tokens of parseCommands(line, shell)) {
+    const git = parseGit(tokens);
+    if (!git) continue;
+    if (git.globals.some((option) => /^core\.hookspath=/i.test(option))) {
+      return 'core.hooksPath skips hooks';
+    }
+    const reason = checkArgs(git.subcommand, git.args);
+    if (reason) return `git ${git.subcommand}: ${reason}`;
+  }
+  return null;
+}
+
+function main() {
+  const { tool_name: shell, tool_input: input } = JSON.parse(fs.readFileSync(0, 'utf8'));
+  const violation = findViolation((input && input.command) || '', shell);
+  if (!violation) return;
+  // Exit code 2 blocks the tool call and shows the message to Claude.
+  console.error(`git-guard blocked this command. ${violation}. See the git rules of the project.`);
+  process.exitCode = 2;
+}
+
+if (require.main === module) main();
+
+module.exports = { findViolation };
