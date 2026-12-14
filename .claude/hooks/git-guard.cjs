@@ -2,8 +2,9 @@
 'use strict';
 
 // PreToolUse hook for Bash and PowerShell: blocks git commands that break the
-// git rules (force, delete remote refs, skip hooks, rewrite history, stage
-// without naming files, run another program). Permission rules only compare
+// git rules (force, delete remote refs, skip hooks, amend a commit, stage
+// without naming files, run another program). Rebase and reset are not covered:
+// no permission rule allows them without asking. Permission rules only compare
 // text, so this reads the options of each command instead.
 // It is a guard against mistakes, not a sandbox: git hidden inside a script,
 // an alias or a variable is not seen.
@@ -18,6 +19,7 @@ const RULES = {
   push: {
     short: { f: 'force push', d: 'deletes a remote branch' },
     valueShort: 'o',
+    valueOptions: ['-o', '--push-option'],
     long: [
       ['--force', '--forc'],
       ['--force-with-lease', '--force-w'],
@@ -53,9 +55,14 @@ const RULES = {
   },
   fetch: { long: [['--upload-pack', '--upl']] },
   add: {
-    short: { A: 'stages every file', f: 'stages ignored files' },
+    short: {
+      A: 'stages every file',
+      u: 'stages every modified file',
+      f: 'stages ignored files',
+    },
     long: [
       ['--all', '--al'],
+      ['--update', '--up'],
       ['--force', '--forc'],
       ['--no-ignore-removal', '--no-ignore-r'],
     ],
@@ -75,7 +82,12 @@ const RULES = {
 const GLOBAL_VALUE_OPTIONS = ['-C', '-c', '--git-dir', '--work-tree', '--namespace'];
 
 // Words that can precede the program name in a command.
-const PREFIXES = ['&', 'command', 'env', 'exec', 'sudo', 'time', 'then', 'do', 'else', '{', '('];
+const PREFIXES = [
+  '&', 'command', 'env', 'exec', 'sudo', 'time', 'nohup', '!', '{', '(',
+  'if', 'elif', 'then', 'else', 'while', 'until', 'do',
+];
+
+const EVERYTHING = ['.', './', '.\\', '*', ':/'];
 
 // Splits a command line into commands, each one a list of unquoted tokens.
 function parseCommands(line, shell) {
@@ -104,11 +116,43 @@ function parseCommands(line, shell) {
     const next = line[i + 1];
 
     if (quote) {
-      if (char === quote) quote = null;
+      // "$(cat <<'EOF' ... EOF)": quotes inside the heredoc body do not count.
+      const inner =
+        shell === 'Bash' && quote === '"' && token.includes('$(') &&
+        /^<<-?\s*(['"]?)([A-Za-z_]\w*)\1[^\n]*\n/.exec(line.slice(i));
+      if (inner) {
+        const closing = new RegExp(`^\\s*${inner[2]}\\s*$`, 'm');
+        const match = closing.exec(line.slice(i + inner[0].length));
+        const end = match ? i + inner[0].length + match.index + match[0].length : line.length;
+        append(line.slice(i, end));
+        i = end - 1;
+      } else if (char === quote) quote = null;
       else if (char === escape && quote === '"' && next !== undefined) {
         append(next);
         i += 1;
       } else append(char);
+      continue;
+    }
+
+    // Comments: PowerShell blocks, then "#" at the start of a word.
+    if (shell === 'PowerShell' && char === '<' && next === '#') {
+      const end = line.indexOf('#>', i + 2);
+      i = end === -1 ? line.length : end + 1;
+      continue;
+    }
+    if (char === '#' && token === null) {
+      const end = line.indexOf('\n', i);
+      i = end === -1 ? line.length : end - 1;
+      continue;
+    }
+
+    // PowerShell braces open script blocks, except in @{...} and ${...}.
+    if (shell === 'PowerShell' && (char === '{' || char === '}')) {
+      const end = line.indexOf('}', i);
+      if (char === '{' && /[@$]$/.test(token || '') && end !== -1) {
+        append(line.slice(i, end + 1));
+        i = end;
+      } else endCommand();
       continue;
     }
 
@@ -159,8 +203,17 @@ function parseCommands(line, shell) {
 // Returns { subcommand, args, globals } when the command runs git, or null.
 function parseGit(tokens) {
   let i = 0;
-  while (i < tokens.length && (PREFIXES.includes(tokens[i]) || /^\w+=/.test(tokens[i]))) i += 1;
-  if (!/(^|[\\/])git(\.exe)?$/i.test(tokens[i] || '')) return null;
+  for (; i < tokens.length; i += 1) {
+    if (PREFIXES.includes(tokens[i]) || /^\w+=/.test(tokens[i])) continue;
+    if (tokens[i] === 'timeout') {
+      while ((tokens[i + 1] || '').startsWith('-')) i += 1;
+      i += 1; // the duration
+    } else if (/^\$[\w:]+$/.test(tokens[i]) && tokens[i + 1] === '=') {
+      i += 1; // PowerShell: $out = git ...
+    } else break;
+  }
+  const program = (tokens[i] || '').replace(/^\$[\w:]+=/, '');
+  if (!/(^|[\\/])git(\.exe)?$/i.test(program)) return null;
 
   const globals = [];
   for (i += 1; i < tokens.length && tokens[i].startsWith('-'); i += 1) {
@@ -173,13 +226,16 @@ function parseGit(tokens) {
   return { subcommand: tokens[i], args: tokens.slice(i + 1), globals };
 }
 
-function checkRefOrPath(subcommand, arg) {
+// A URL or the scp form host:path, as opposed to the name of a remote.
+const isAddress = (value) => value.includes('://') || /^[^/]+@[^/]+:/.test(value);
+
+function checkRefOrPath(subcommand, arg, isRemote) {
   if (subcommand === 'push') {
     if (arg.startsWith('+')) return 'force push';
     if (arg.startsWith(':')) return 'deletes a remote branch';
-    if (arg.includes('://') || /^[^/]+@[^/]+:/.test(arg)) return 'pushes to another address';
+    if (isAddress(arg) || (isRemote && arg.includes(':'))) return 'pushes to another address';
   }
-  if (subcommand === 'add' && ['.', './', '*', ':/'].includes(arg)) {
+  if ((subcommand === 'add' || subcommand === 'commit') && EVERYTHING.includes(arg)) {
     return 'stages files without naming them';
   }
   return null;
@@ -189,6 +245,7 @@ function checkArgs(subcommand, args) {
   const rule = RULES[subcommand];
   if (!rule) return null;
   let optionsEnded = false;
+  let positionals = 0;
 
   for (let i = 0; i < args.length; i += 1) {
     const arg = args[i];
@@ -196,6 +253,11 @@ function checkArgs(subcommand, args) {
       optionsEnded = true;
     } else if (!optionsEnded && arg.startsWith('--')) {
       const name = arg.split('=')[0];
+      if (subcommand === 'push' && name.startsWith('--rep') && '--repo'.startsWith(name)) {
+        const value = arg.includes('=') ? arg.slice(name.length + 1) : args[(i += 1)] || '';
+        if (isAddress(value) || value.includes(':')) return `${arg} pushes to another address`;
+        continue;
+      }
       const found = rule.long.find(([full, min]) => full.startsWith(name) && name.startsWith(min));
       if (found) return `${found[0]} is not allowed`;
       if ((rule.valueOptions || []).includes(arg)) i += 1;
@@ -210,11 +272,22 @@ function checkArgs(subcommand, args) {
         }
       }
     } else {
-      const reason = checkRefOrPath(subcommand, arg);
+      const reason = checkRefOrPath(subcommand, arg, positionals === 0);
+      positionals += 1;
       if (reason) return `${arg} ${reason}`;
     }
   }
   return null;
+}
+
+// Setting core.hooksPath is part of the setup; removing or emptying it is not.
+function disablesHooks(args) {
+  const key = args.findIndex((arg) => /^core\.hookspath$/i.test(arg));
+  if (key === -1) return false;
+  return (
+    args.some((arg) => arg === 'unset' || arg.startsWith('--unset')) ||
+    ['', '/dev/null'].includes(args[key + 1])
+  );
 }
 
 // Returns why the command line is blocked, or null when it is allowed.
@@ -224,6 +297,9 @@ function findViolation(line, shell = 'Bash') {
     if (!git) continue;
     if (git.globals.some((option) => /^core\.hookspath=/i.test(option))) {
       return 'core.hooksPath skips hooks';
+    }
+    if (git.subcommand === 'config' && disablesHooks(git.args)) {
+      return 'git config: turns off the versioned hooks';
     }
     const reason = checkArgs(git.subcommand, git.args);
     if (reason) return `git ${git.subcommand}: ${reason}`;

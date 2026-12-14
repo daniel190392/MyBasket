@@ -53,6 +53,20 @@ const BLOCKED = [
   '(git push -f)',
   'git push \\\n  --force',
   "cat <<'EOF' > notes.txt\ntext\nEOF\ngit push -f",
+  "# don't forget\ngit push -f",
+  'if git push -f; then echo x; fi',
+  '! git push -f',
+  'nohup git push -f',
+  'timeout 60 git push -f',
+  'git push --repo=https://example.com/r.git x',
+  'git push --repo git@example.com:r.git x',
+  'git push example.com:org/r.git x',
+  'git push -o x example.com:org/r.git',
+  'git add -u',
+  'git add --update',
+  'git commit . -m x',
+  'git config --unset core.hooksPath',
+  'git -C MyBasket config core.hooksPath /dev/null',
 ];
 
 const ALLOWED = [
@@ -80,6 +94,29 @@ const ALLOWED = [
   'git branch -d chore/x',
   'gh pr create --title x --body "git push -f"',
   'echo git push -f',
+  "git commit -m \"$(cat <<'EOF'\nBlock the \"commit -n\" shortcut\n\"git commit --amend\"\nEOF\n)\"",
+  "gh pr create --body \"$(cat <<'EOF'\nThe \"git push -f\" form\nEOF\n)\"",
+  'git push origin x # never --force',
+  'git push origin HEAD:feature/006-x',
+  'git config core.hooksPath .githooks',
+];
+
+const POWERSHELL_BLOCKED = [
+  'if ($?) {git push -f}',
+  '{ git add .}',
+  '$out = git push -f',
+  '$out=git push -f',
+  'git add .\\',
+];
+
+const POWERSHELL_ALLOWED = [
+  'git switch main; if ($?) { git pull --ff-only }',
+  'git log @{u}..HEAD',
+  'git diff HEAD@{1}',
+  'git -C ${repo} push',
+  '<# git push -f #> git push',
+  'git push # --force',
+  'git commit -m "Block git push -f"',
 ];
 
 test('blocks the commands that break the git rules', () => {
@@ -91,6 +128,15 @@ test('blocks the commands that break the git rules', () => {
 test('allows the commands of the normal flow', () => {
   for (const command of ALLOWED) {
     assert.strictEqual(findViolation(command), null, `should allow: ${command}`);
+  }
+});
+
+test('reads PowerShell syntax', () => {
+  for (const command of POWERSHELL_BLOCKED) {
+    assert.ok(findViolation(command, 'PowerShell'), `should block: ${command}`);
+  }
+  for (const command of POWERSHELL_ALLOWED) {
+    assert.strictEqual(findViolation(command, 'PowerShell'), null, `should allow: ${command}`);
   }
 });
 
