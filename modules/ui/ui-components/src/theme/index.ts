@@ -3,6 +3,7 @@ export { typography } from './typography';
 export { spacing } from './spacing';
 export { borderRadius, borderWidth } from './borders';
 export { opacity } from './opacity';
+export { motion } from './motion';
 export {
   controlHeight,
   iconButtonSize,
