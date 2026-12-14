@@ -3,7 +3,8 @@
 
 // PreToolUse hook for Bash and PowerShell: blocks git commands that break the
 // git rules (force, delete remote refs, skip hooks, amend a commit, stage
-// without naming files, run another program). Rebase and reset are not covered:
+// without naming files, run another program, or work outside the project).
+// Rebase and reset are not covered:
 // no permission rule allows them without asking. Permission rules only compare
 // text, so this reads the options of each command instead.
 // It is a guard against mistakes, not a sandbox: git hidden inside a script,
@@ -11,6 +12,14 @@
 // Each repository keeps its own copy of this file: change the three together.
 
 const fs = require('fs');
+const os = require('os');
+const path = require('path');
+
+// Repositories nested in the workspace: from them, the parent is also inside.
+const NESTED_REPOS = ['MyBasket', 'MyBasketBackend'];
+
+const CHANGE_DIR = ['cd', 'chdir', 'pushd', 'set-location', 'push-location', 'sl'];
+const RESTORE_DIR = ['popd', 'pop-location'];
 
 // short: letters blocked even when bundled (-uf). valueShort: letters that take
 // a value, so the rest of the bundle is not an option.
@@ -290,11 +299,69 @@ function disablesHooks(args) {
   );
 }
 
+// Resolves a path as written in a command. Returns null when it cannot be
+// known without running the shell (variables, "cd -").
+function resolvePath(from, target) {
+  if (target === '-' || /[$%`]/.test(target)) return null;
+  let value = target.replace(/^~(?=$|[\\/])/, () => os.homedir());
+  // Git Bash writes C:\ as /c/.
+  if (process.platform === 'win32') value = value.replace(/^\/([a-z])(?=$|\/)/i, '$1:/');
+  return path.resolve(from, value);
+}
+
+function isInside(root, dir) {
+  const relative = path.relative(root, dir);
+  return relative !== '..' && !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative);
+}
+
+function workspaceRoot(projectDir) {
+  return NESTED_REPOS.includes(path.basename(projectDir)) ? path.dirname(projectDir) : projectDir;
+}
+
+// The directories a git command works on, following -C, --git-dir and --work-tree.
+function gitDirectories(cwd, globals) {
+  let dir = cwd;
+  const others = [];
+  for (let i = 0; i < globals.length; i += 1) {
+    const [name, inline] = globals[i].split(/=(.*)/s);
+    if (name === '-C') dir = resolvePath(dir, globals[(i += 1)]) || dir;
+    else if (name === '--git-dir' || name === '--work-tree') {
+      const value = inline !== undefined ? inline : globals[(i += 1)];
+      others.push(resolvePath(dir, value) || dir);
+    }
+  }
+  return [dir, ...others];
+}
+
 // Returns why the command line is blocked, or null when it is allowed.
-function findViolation(line, shell = 'Bash') {
+// The location is only checked when both cwd and projectDir are given.
+function findViolation(line, shell = 'Bash', { cwd, projectDir } = {}) {
+  const root = cwd && projectDir ? workspaceRoot(path.resolve(projectDir)) : null;
+  const stack = [];
+  let dir = cwd;
+
   for (const tokens of parseCommands(line, shell)) {
+    // Skip what can precede the command, such as the second "&" of "&&".
+    const start = tokens.findIndex((token) => !PREFIXES.includes(token));
+    const words = start === -1 ? [] : tokens.slice(start);
+    const program = (words[0] || '').toLowerCase();
+    if (root && CHANGE_DIR.includes(program)) {
+      const target = words.slice(1).find((token) => token === '-' || !token.startsWith('-'));
+      if (program.startsWith('push')) stack.push(dir);
+      dir = resolvePath(dir, target === undefined ? '~' : target) || dir;
+      continue;
+    }
+    if (root && RESTORE_DIR.includes(program)) {
+      dir = stack.pop() || dir;
+      continue;
+    }
+
     const git = parseGit(tokens);
     if (!git) continue;
+    if (root) {
+      const outside = gitDirectories(dir, git.globals).find((used) => !isInside(root, used));
+      if (outside) return `git works outside the project: ${outside}`;
+    }
     if (git.globals.some((option) => /^core\.hookspath=/i.test(option))) {
       return 'core.hooksPath skips hooks';
     }
@@ -308,8 +375,11 @@ function findViolation(line, shell = 'Bash') {
 }
 
 function main() {
-  const { tool_name: shell, tool_input: input } = JSON.parse(fs.readFileSync(0, 'utf8'));
-  const violation = findViolation((input && input.command) || '', shell);
+  const { tool_name: shell, tool_input: input, cwd } = JSON.parse(fs.readFileSync(0, 'utf8'));
+  const violation = findViolation((input && input.command) || '', shell, {
+    cwd,
+    projectDir: process.env.CLAUDE_PROJECT_DIR,
+  });
   if (!violation) return;
   // Exit code 2 blocks the tool call and shows the message to Claude.
   console.error(`git-guard blocked this command. ${violation}. See the git rules of the project.`);

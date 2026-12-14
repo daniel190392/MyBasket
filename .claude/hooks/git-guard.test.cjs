@@ -149,11 +149,56 @@ test('reads PowerShell quoting', () => {
   );
 });
 
+test('blocks git outside the project', () => {
+  const projectDir = path.resolve('/work/Proyecto');
+  const check = (command, cwd = projectDir, shell = 'Bash') =>
+    findViolation(command, shell, { cwd, projectDir });
+
+  for (const command of [
+    'git -C .. status',
+    'git -C ../other push',
+    'git -C MyBasket -C ../.. status',
+    'git --git-dir=../other/.git log',
+    'git --work-tree ../other status',
+    'git -C ~ status',
+    'cd .. && git status',
+    'cd MyBasket; cd ../..; git push',
+    'pushd ../other && git push',
+    'cd && git status',
+    'git status && cd .. && git status',
+    'if cd ..; then git status; fi',
+  ]) {
+    assert.ok(check(command), `should block: ${command}`);
+  }
+  assert.ok(check('git status', path.resolve('/work')));
+  assert.ok(check('Set-Location ..; git status', projectDir, 'PowerShell'));
+
+  for (const command of [
+    'git status',
+    'git -C MyBasket status',
+    'git -C MyBasket -C .. status',
+    'cd MyBasket && git -C .. status',
+    'pushd .. && popd && git status',
+    'cd .. && ls',
+    'cd "$SOMEWHERE" && git status',
+  ]) {
+    assert.strictEqual(check(command), null, `should allow: ${command}`);
+  }
+});
+
+test('lets a nested repository reach the workspace, not beyond', () => {
+  const projectDir = path.resolve('/work/Proyecto/MyBasket');
+  const at = { cwd: projectDir, projectDir };
+  assert.strictEqual(findViolation('git -C .. status', 'Bash', at), null);
+  assert.ok(findViolation('git -C ../.. status', 'Bash', at));
+});
+
 test('exits with code 2 only for a blocked command', () => {
   const run = (command) =>
     spawnSync(process.execPath, [path.join(__dirname, 'git-guard.cjs')], {
       input: JSON.stringify({ tool_name: 'Bash', tool_input: { command } }),
       encoding: 'utf8',
+      env: { ...process.env, CLAUDE_PROJECT_DIR: '' },
     });
   assert.strictEqual(run('git push -f').status, 2);
   assert.match(run('git push -f').stderr, /git-guard blocked/);
