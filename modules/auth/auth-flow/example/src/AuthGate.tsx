@@ -28,6 +28,7 @@ export function AuthGate() {
   const [screen, setScreen] = useState<AuthScreen>('login');
   const [confirmedEmail, setConfirmedEmail] = useState<string | null>(null);
   const [emailToConfirm, setEmailToConfirm] = useState<string | null>(null);
+  const [passwordChanged, setPasswordChanged] = useState(false);
 
   // Leaving a flow is the host's call: back from any screen but login returns
   // to login, and on login the system default (leaving the app) applies.
@@ -43,6 +44,14 @@ export function AuthGate() {
     );
     return () => subscription.remove();
   }, [screen]);
+
+  // This gate stays mounted while signed in, so the confirmation is dropped
+  // here or it would show again after signing out.
+  useEffect(() => {
+    if (auth.status === 'signedIn') {
+      setPasswordChanged(false);
+    }
+  }, [auth.status]);
 
   if (auth.status === 'restoring') {
     return (
@@ -86,7 +95,10 @@ export function AuthGate() {
     return (
       <View style={styles.flex}>
         <PasswordRecoveryFlow
-          onFinished={() => setScreen('login')}
+          onFinished={() => {
+            setPasswordChanged(true);
+            setScreen('login');
+          }}
           onSignInPress={() => setScreen('login')}
         />
         <View style={styles.footer}>
@@ -102,12 +114,18 @@ export function AuthGate() {
     <View style={styles.flex}>
       <LoginScreen
         initialEmail={confirmedEmail ?? undefined}
-        onForgotPasswordPress={() => setScreen('recovery')}
+        passwordChanged={passwordChanged}
+        onForgotPasswordPress={() => {
+          setPasswordChanged(false);
+          setScreen('recovery');
+        }}
         onConfirmationRequired={(email) => {
+          setPasswordChanged(false);
           setEmailToConfirm(email);
           setScreen('signUp');
         }}
         onSignUpPress={() => {
+          setPasswordChanged(false);
           setEmailToConfirm(null);
           setScreen('signUp');
         }}
