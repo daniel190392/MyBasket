@@ -1,9 +1,18 @@
 # Git
 
-## Pushing to the repository
+Claude works through branches and pull requests without asking for permission:
 
-Claude **must never run `git push` on its own**, under any circumstance. Before any push (including `--force`, `--tags`, pushing new branches, and `gh pr create` when it uploads the branch) it must ask the user for explicit authorization and wait for the answer.
+- One branch per ticket, from an up to date `main`: `feature/NNN-short-title`, `fix/NNN-short-title`, or `chore/short-title` for work without a ticket.
+- Split the progress into commits that can be understood on their own.
+- Push when the task is finished, then open a pull request to `main`.
 
-- Authorization applies to that specific push only; it does not extend to later pushes.
-- Creating local commits does not imply permission to push them.
-- Before asking for authorization, state the target branch and which commits would be pushed.
+## Only with the user's explicit authorization
+
+- Merging into `main`, including merging a pull request.
+- Pushing to `main`.
+
+Authorization covers that one action. Never force-push, rewrite history or skip hooks (`--no-verify`).
+
+## Setup
+
+Enable the versioned hooks once per clone: `git config core.hooksPath .githooks`. The `pre-push` hook stops Claude from pushing to `main`.
