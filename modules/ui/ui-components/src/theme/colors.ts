@@ -52,6 +52,8 @@ export const colors = {
   statusSoonText: palette.amber900,
   statusOkSurface: palette.neutral250,
   statusOkText: palette.neutral900,
+  toastSurface: palette.neutral900,
+  toastText: palette.white,
   white: palette.white,
   shadow: palette.black,
 } as const;
