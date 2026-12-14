@@ -78,7 +78,19 @@
       "PowerShell(git * push * -f)",
       "PowerShell(git * push * -f *)",
       "PowerShell(git commit *--no-verify*)",
-      "PowerShell(git push *--no-verify*)"
+      "PowerShell(git push *--no-verify*)",
+      "Bash(git push -f)",
+      "Bash(git push -f *)",
+      "Bash(git * push -f)",
+      "Bash(git * push -f *)",
+      "Bash(git * commit *--no-verify*)",
+      "Bash(git * push *--no-verify*)",
+      "PowerShell(git push -f)",
+      "PowerShell(git push -f *)",
+      "PowerShell(git * push -f)",
+      "PowerShell(git * push -f *)",
+      "PowerShell(git * commit *--no-verify*)",
+      "PowerShell(git * push *--no-verify*)"
     ]
   }
 }
