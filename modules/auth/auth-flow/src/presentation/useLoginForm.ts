@@ -19,6 +19,8 @@ export const useLoginForm = (
     null
   );
   const [isSubmitting, setIsSubmitting] = useState(false);
+  // Unlike `submitErrorCode`, it is not cleared by the next attempt.
+  const [hasSignInFailed, setHasSignInFailed] = useState(false);
 
   const submit = async () => {
     const errors = validateCredentials({ email, password });
@@ -34,6 +36,7 @@ export const useLoginForm = (
         onConfirmationRequired(email.trim());
         return;
       }
+      setHasSignInFailed(true);
       setSubmitErrorCode(isAuthError(error) ? error.code : 'unknown');
     } finally {
       setIsSubmitting(false);
@@ -47,6 +50,7 @@ export const useLoginForm = (
     setPassword,
     fieldErrors,
     submitErrorCode,
+    hasSignInFailed,
     isSubmitting,
     submit,
   };

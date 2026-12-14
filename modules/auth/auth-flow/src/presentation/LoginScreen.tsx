@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import {
+  AccessibilityInfo,
   Image,
   KeyboardAvoidingView,
   Platform,
@@ -24,7 +25,7 @@ import { useLoginForm } from './useLoginForm';
 import type { ImageSourcePropType } from 'react-native';
 
 const LOGO_SIZE = 160;
-const SUBMIT_ERROR_MIN_HEIGHT = 48;
+const FEEDBACK_MIN_HEIGHT = 48;
 
 export type LoginScreenProps = {
   logo?: ImageSourcePropType;
@@ -34,6 +35,11 @@ export type LoginScreenProps = {
   onConfirmationRequired: (email: string) => void;
   /** Pre-fills the email, for example after confirming an account. */
   initialEmail?: string;
+  /**
+   * The user has just changed the password: confirm it until a sign in error
+   * takes its place.
+   */
+  passwordChanged?: boolean;
 };
 
 export function LoginScreen({
@@ -42,6 +48,7 @@ export function LoginScreen({
   onSignUpPress,
   onConfirmationRequired,
   initialEmail,
+  passwordChanged = false,
 }: LoginScreenProps) {
   const {
     email,
@@ -50,9 +57,16 @@ export function LoginScreen({
     setPassword,
     fieldErrors,
     submitErrorCode,
+    hasSignInFailed,
     isSubmitting,
     submit,
   } = useLoginForm(onConfirmationRequired, initialEmail);
+
+  useEffect(() => {
+    if (passwordChanged) {
+      AccessibilityInfo.announceForAccessibility(loginStrings.passwordChanged);
+    }
+  }, [passwordChanged]);
 
   const fieldError = (code?: keyof typeof loginStrings.fieldErrors) =>
     code ? loginStrings.fieldErrors[code] : undefined;
@@ -98,12 +112,17 @@ export function LoginScreen({
           autoComplete="password"
         />
 
-        <View style={styles.submitError}>
-          {submitErrorCode && (
+        {/* Fixed height: swapping the message never moves the form. */}
+        <View style={styles.feedback}>
+          {submitErrorCode ? (
             <Text style={styles.submitErrorText} accessibilityRole="alert">
               {loginStrings.submitErrors[submitErrorCode]}
             </Text>
-          )}
+          ) : passwordChanged && !hasSignInFailed ? (
+            <Text style={styles.successText}>
+              {loginStrings.passwordChanged}
+            </Text>
+          ) : null}
         </View>
 
         <PButton
@@ -154,14 +173,19 @@ const styles = StyleSheet.create({
     marginTop: spacing.lg,
     marginBottom: spacing.xxl,
   },
-  submitError: {
+  feedback: {
     width: '100%',
-    minHeight: SUBMIT_ERROR_MIN_HEIGHT,
+    minHeight: FEEDBACK_MIN_HEIGHT,
     justifyContent: 'center',
   },
   submitErrorText: {
     ...textPresets.caption,
     color: colors.error,
+    textAlign: 'center',
+  },
+  successText: {
+    ...textPresets.caption,
+    color: colors.secondary,
     textAlign: 'center',
   },
   links: {

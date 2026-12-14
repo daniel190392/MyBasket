@@ -99,7 +99,7 @@ export default function App() {
 }
 ```
 
-The module does not navigate: the screen exposes callbacks and the host decides what happens next.
+The module does not navigate: the screen exposes callbacks and the host decides what happens next. After `PasswordRecoveryFlow` calls `onFinished`, the host can pass `passwordChanged` to `LoginScreen` to confirm the change, and drop it when the user leaves the login, which includes signing in.
 
 ## Switching to a real backend
 
