@@ -19,3 +19,15 @@ Write code as a senior engineer would: simple, readable, and easy to change.
 - Prefer immutability and pure functions. Avoid shared mutable state.
 - Do not add abstractions, parameters or features "just in case". Solve the current requirement.
 - Keep the change focused: do not refactor unrelated code in the same change.
+
+## File size
+
+A safety net, not a design goal: length is a symptom, mixed concerns are the problem.
+
+- A source file has at most **300 lines**, not counting blank lines and comments. Imports and styles count.
+- Above **200 lines**, check whether the file mixes concerns. Keeping it as it is can be the right answer.
+- Exempt: tests (`__tests__/`), test support (`testing/`), `strings.ts`, data and theme tokens (`theme/`, `iconShapes.ts`) and generated code.
+- New files follow the limit.
+- A small change to a file that is already over it does not require a refactor. A new responsibility goes in its own file, so the long one does not grow.
+- Splitting an existing file is its own task, not part of an unrelated change.
+- Never split a file only to meet the number: no filler `helpers.ts` or `styles.ts`.
