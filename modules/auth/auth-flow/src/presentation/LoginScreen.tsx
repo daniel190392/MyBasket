@@ -185,7 +185,7 @@ const styles = StyleSheet.create({
   },
   successText: {
     ...textPresets.caption,
-    color: colors.secondary,
+    color: colors.secondaryPressed,
     textAlign: 'center',
   },
   links: {
