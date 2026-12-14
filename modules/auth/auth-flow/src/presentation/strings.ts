@@ -30,6 +30,7 @@ export const loginStrings = {
   forgotPassword: 'Olvidé mi contraseña',
   signUpPrompt: '¿No tienes cuenta?',
   signUp: 'Regístrate',
+  passwordChanged: 'Contraseña cambiada. Ya puedes iniciar sesión',
   logoLabel: 'PantryHub',
   fieldErrors: {
     required: 'Este campo es obligatorio',
