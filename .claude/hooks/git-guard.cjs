@@ -21,6 +21,9 @@ const NESTED_REPOS = ['MyBasket', 'MyBasketBackend'];
 const CHANGE_DIR = ['cd', 'chdir', 'pushd', 'set-location', 'push-location', 'sl'];
 const RESTORE_DIR = ['popd', 'pop-location'];
 
+// Marks where a Bash subshell starts and ends: a "cd" inside it stays inside.
+const SUBSHELL = { '(': '\0(', ')': '\0)' };
+
 // short: letters blocked even when bundled (-uf). valueShort: letters that take
 // a value, so the rest of the bundle is not an option.
 // long: [name, shortest abbreviation that git accepts for it].
@@ -199,6 +202,7 @@ function parseCommands(line, shell) {
       }
     } else if (';|()'.includes(char) || (char === '&' && (next === '&' || tokens.length || token))) {
       endCommand();
+      if (shell === 'Bash' && SUBSHELL[char]) commands.push([SUBSHELL[char]]);
     } else if (/\s/.test(char)) {
       endToken();
     } else {
@@ -338,9 +342,14 @@ function gitDirectories(cwd, globals) {
 function findViolation(line, shell = 'Bash', { cwd, projectDir } = {}) {
   const root = cwd && projectDir ? workspaceRoot(path.resolve(projectDir)) : null;
   const stack = [];
+  const subshells = [];
   let dir = cwd;
 
   for (const tokens of parseCommands(line, shell)) {
+    if (tokens[0] === SUBSHELL['(']) subshells.push(dir);
+    // A ")" with nothing open belongs to a "case" pattern.
+    if (tokens[0] === SUBSHELL[')'] && subshells.length) dir = subshells.pop();
+
     // Skip what can precede the command, such as the second "&" of "&&".
     const start = tokens.findIndex((token) => !PREFIXES.includes(token));
     const words = start === -1 ? [] : tokens.slice(start);

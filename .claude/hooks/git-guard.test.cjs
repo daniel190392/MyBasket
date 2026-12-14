@@ -166,6 +166,8 @@ test('blocks git outside the project', () => {
     'pushd ../other && git push',
     'cd && git status',
     'git status && cd .. && git status',
+    '(cd MyBasket && git status); git -C .. status',
+    '(cd .. && git status)',
     'if cd ..; then git status; fi',
   ]) {
     assert.ok(check(command), `should block: ${command}`);
@@ -180,6 +182,8 @@ test('blocks git outside the project', () => {
     'cd MyBasket && git -C .. status',
     'pushd .. && popd && git status',
     'cd .. && ls',
+    '(cd .. && ls); git status',
+    'x=$(cd .. && pwd); git status',
     'cd "$SOMEWHERE" && git status',
   ]) {
     assert.strictEqual(check(command), null, `should allow: ${command}`);
