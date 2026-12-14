@@ -83,8 +83,14 @@ export function ProductsScreen({
     toggleFavorite,
   } = useProducts();
   const [query, setQuery] = useState(filter.query);
-  const debouncedQuery = useDebouncedValue(query, SEARCH_DEBOUNCE_MS);
+  // An emptied field applies at once. Waiting would leave the old term as the
+  // debounced one, and typing it again in time would not filter.
+  const debouncedQuery = useDebouncedValue(
+    query,
+    query === '' ? 0 : SEARCH_DEBOUNCE_MS
+  );
   const { category } = filter;
+  const searchedTerm = filter.query.trim();
 
   useEffect(() => {
     changeFilter({ query: debouncedQuery });
@@ -92,6 +98,12 @@ export function ProductsScreen({
 
   const handleCategoryPress = (selected: ProductCategory | null) =>
     changeFilter({ category: selected });
+
+  // The filter is changed at once: clearing should not wait for the debounce.
+  const clearSearch = () => {
+    setQuery('');
+    changeFilter({ query: '' });
+  };
 
   const now = useNow(products);
   const sections = useMemo(
@@ -195,6 +207,8 @@ export function ProductsScreen({
             sections={sections}
             keyExtractor={(product) => product.id}
             contentContainerStyle={styles.list}
+            // Lets a button of the list work with the keyboard open.
+            keyboardShouldPersistTaps="handled"
             ItemSeparatorComponent={ItemSeparator}
             refreshControl={
               <RefreshControl
@@ -222,7 +236,7 @@ export function ProductsScreen({
             }
             ListEmptyComponent={
               !isFilterActive(filter) ? (
-                <View style={styles.emptyPantry}>
+                <View style={styles.emptyState}>
                   <Text style={styles.emptyTitle}>
                     {homeStrings.emptyPantryTitle}
                   </Text>
@@ -233,6 +247,18 @@ export function ProductsScreen({
                     title={homeStrings.addFirstProductButton}
                     icon="plus"
                     onPress={onAddProductPress}
+                  />
+                </View>
+              ) : searchedTerm !== '' ? (
+                <View style={styles.emptyState}>
+                  <Text style={styles.message}>
+                    {homeStrings.noSearchResults(searchedTerm)}
+                  </Text>
+                  <PButton
+                    title={homeStrings.clearSearch}
+                    accessibilityRole="button"
+                    variant="secondary"
+                    onPress={clearSearch}
                   />
                 </View>
               ) : (
@@ -349,7 +375,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     paddingBottom: spacing.sm,
   },
-  emptyPantry: {
+  emptyState: {
     alignItems: 'center',
     gap: spacing.md,
     paddingTop: spacing.xxl,

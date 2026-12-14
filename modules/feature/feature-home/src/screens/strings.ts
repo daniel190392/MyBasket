@@ -21,6 +21,9 @@ export const homeStrings = {
   addFavoriteLabel: 'Marcar como favorito',
   removeFavoriteLabel: 'Quitar de favoritos',
   noResults: 'No hay productos que coincidan',
+  noSearchResults: (term: string) =>
+    `No hay productos que coincidan con «${term}»`,
+  clearSearch: 'Borrar búsqueda',
   emptyPantryTitle: 'Tu despensa está vacía',
   emptyPantryCaption: 'Añade tu primer producto para controlar su caducidad',
   addFirstProductButton: 'Añadir producto',
