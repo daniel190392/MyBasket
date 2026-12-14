@@ -72,4 +72,11 @@ export const CATALOG_ITEMS = [
     description: 'Popup list of actions that opens under its trigger.',
     status: 'Ready',
   },
+  {
+    id: 'toast',
+    screenName: 'ToastScreen',
+    title: 'PToast',
+    description: 'Success confirmation that hides itself.',
+    status: 'Ready',
+  },
 ] as const;
