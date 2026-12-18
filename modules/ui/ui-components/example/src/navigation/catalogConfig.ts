@@ -79,4 +79,12 @@ export const CATALOG_ITEMS = [
     description: 'Success confirmation that hides itself.',
     status: 'Ready',
   },
+  {
+    id: 'date-field',
+    screenName: 'DateFieldScreen',
+    title: 'PDateField',
+    description:
+      'Date field that writes its separators, checks the date and opens a picker.',
+    status: 'Ready',
+  },
 ] as const;

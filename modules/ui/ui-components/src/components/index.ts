@@ -19,5 +19,11 @@ export { PFab } from './PFab';
 export type { PFabProps } from './PFab';
 export { PIconButton } from './PIconButton';
 export type { PIconButtonProps } from './PIconButton';
+export { PDateField } from './PDateField/PDateField';
+export type {
+  DateFormat,
+  PDateFieldProps,
+  PickerRequest,
+} from './PDateField/PDateField';
 export { PToast } from './PToast';
 export type { PToastProps } from './PToast';

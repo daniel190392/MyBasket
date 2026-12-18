@@ -26,6 +26,7 @@ const ICON_NAMES: IconName[] = [
   'star',
   'barcode',
   'store',
+  'calendar',
 ];
 
 export const IconScreen = () => (

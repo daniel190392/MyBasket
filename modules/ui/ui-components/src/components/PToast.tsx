@@ -101,7 +101,7 @@ export function PToast({
 
     return () => {
       isStale = true;
-      clearTimeout(timer);
+      if (timer !== undefined) clearTimeout(timer);
       enter.stop();
     };
   }, [message, messageId, opacity, offset, reduceMotion]);
