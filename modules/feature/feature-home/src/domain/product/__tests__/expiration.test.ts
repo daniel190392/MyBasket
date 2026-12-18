@@ -1,4 +1,8 @@
-import { daysUntilExpiration, expirationStatus } from '../expiration';
+import {
+  daysUntilExpiration,
+  expirationStatus,
+  latestExpirationDate,
+} from '../expiration';
 import { buildProduct, NOW } from './fixtures';
 
 describe('daysUntilExpiration', () => {
@@ -40,5 +44,16 @@ describe('expirationStatus', () => {
 
   it('leaves products with eleven days or more out of the urgent ones', () => {
     expect(statusFor('2026-10-26')).toEqual({ level: 'ok', daysLeft: 11 });
+  });
+});
+
+describe('latestExpirationDate', () => {
+  it('is today plus ten years', () => {
+    expect(latestExpirationDate(NOW)).toBe('2036-10-15');
+    expect(latestExpirationDate(new Date(2026, 11, 31))).toBe('2036-12-31');
+  });
+
+  it('falls back to the 28th when the day does not exist ten years later', () => {
+    expect(latestExpirationDate(new Date(2028, 1, 29))).toBe('2038-02-28');
   });
 });

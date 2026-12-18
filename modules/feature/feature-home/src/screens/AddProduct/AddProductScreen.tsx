@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   AccessibilityInfo,
   Keyboard,
@@ -10,6 +10,7 @@ import {
 import {
   PButton,
   PChip,
+  PDateField,
   PInput,
   colors,
   spacing,
@@ -17,6 +18,7 @@ import {
   typography,
 } from 'ui-components';
 
+import { latestExpirationDate } from '../../domain/product/expiration';
 import { BarcodeField } from './Barcode/BarcodeField';
 import { BarcodeScannerModal } from './Barcode/BarcodeScannerModal';
 import {
@@ -58,10 +60,13 @@ export function AddProductScreen({
     isSubmitting,
     submitErrorCode,
     setValue,
+    setExpiration,
     leaveField,
     submit,
   } = useAddProductForm(onProductAdded);
   const [isScanning, setIsScanning] = useState(false);
+  // Read once per visit: the form is not open across midnight in practice.
+  const latestDate = useMemo(() => latestExpirationDate(new Date()), []);
 
   const handleScanPress = () => {
     Keyboard.dismiss();
@@ -167,12 +172,14 @@ export function AddProductScreen({
         ))}
       </View>
 
-      <PInput
+      <PDateField
         label={addProductStrings.expirationLabel}
+        inputAccessibilityLabel={addProductStrings.expirationAccessibilityLabel}
+        format="DD/MM/YYYY"
         placeholder={addProductStrings.expirationPlaceholder}
-        keyboardType="numbers-and-punctuation"
+        maxDate={latestDate}
         value={values.expirationText}
-        onChangeText={(text) => setValue('expirationText', text)}
+        onChange={setExpiration}
         onBlur={() => leaveField('expirationDate')}
         error={
           errors.expirationDate ? addProductStrings.expirationError : undefined

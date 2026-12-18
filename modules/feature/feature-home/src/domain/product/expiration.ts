@@ -4,6 +4,9 @@ const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1000;
 
 export const EXPIRING_SOON_DAYS = 10;
 
+// How far ahead an expiration date can be entered.
+const MAX_EXPIRATION_YEARS = 10;
+
 export type ExpirationLevel = 'expired' | 'soon' | 'ok';
 
 export interface ExpirationStatus {
@@ -34,4 +37,15 @@ export function expirationStatus(
   if (daysLeft < 0) return { level: 'expired', daysLeft };
   if (daysLeft <= EXPIRING_SOON_DAYS) return { level: 'soon', daysLeft };
   return { level: 'ok', daysLeft };
+}
+
+// The latest date the add form accepts, as `YYYY-MM-DD`: today plus ten years.
+// A 29 February falls back to the 28th when the later year has no such day.
+export function latestExpirationDate(now: Date): string {
+  const year = now.getFullYear() + MAX_EXPIRATION_YEARS;
+  const month = now.getMonth();
+  const lastDayOfMonth = new Date(year, month + 1, 0).getDate();
+  const day = Math.min(now.getDate(), lastDayOfMonth);
+  const pad = (value: number) => String(value).padStart(2, '0');
+  return `${year}-${pad(month + 1)}-${pad(day)}`;
 }

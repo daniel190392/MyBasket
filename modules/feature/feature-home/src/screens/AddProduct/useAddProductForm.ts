@@ -1,6 +1,7 @@
 import { useState } from 'react';
 
 import {
+  editExpirationDate,
   editFormValue,
   leaveFormField,
   validateProductForm,
@@ -25,6 +26,7 @@ const INITIAL_VALUES: ProductFormValues = {
   contentSizeText: '',
   contentUnit: null,
   expirationText: '',
+  expirationDate: null,
 };
 
 const INITIAL_STATE: ProductFormState = {
@@ -44,6 +46,9 @@ export function useAddProductForm(onProductAdded: () => void) {
     field: Field,
     value: ProductFormValues[Field]
   ) => setForm((current) => editFormValue(current, field, value));
+
+  const setExpiration = (text: string, date: string | null) =>
+    setForm((current) => editExpirationDate(current, text, date));
 
   const leaveField = (field: ProductFormField) =>
     setForm((current) => leaveFormField(current, field));
@@ -78,6 +83,7 @@ export function useAddProductForm(onProductAdded: () => void) {
     isSubmitting,
     submitErrorCode,
     setValue,
+    setExpiration,
     leaveField,
     submit,
   };
