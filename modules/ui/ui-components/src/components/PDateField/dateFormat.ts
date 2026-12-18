@@ -79,6 +79,27 @@ export function formatDateInput(
   return formatDigits(extractDigits(source).slice(0, MAX_DIGITS), format);
 }
 
+// Where an edit ended in the new text, found by comparing it with the old one:
+// the cursor sits there after typing, pasting or deleting. It equals the length
+// of the text for an edit at the end. The selection events cannot give it,
+// because they arrive after the change and lag behind when typing fast.
+export function editEndPosition(previousText: string, text: string): number {
+  const shortest = Math.min(previousText.length, text.length);
+  let prefix = 0;
+  while (prefix < shortest && previousText[prefix] === text[prefix]) {
+    prefix += 1;
+  }
+  let suffix = 0;
+  while (
+    suffix < shortest - prefix &&
+    previousText[previousText.length - 1 - suffix] ===
+      text[text.length - 1 - suffix]
+  ) {
+    suffix += 1;
+  }
+  return text.length - suffix;
+}
+
 // How many digits sit before a cursor position: what survives reformatting.
 export function countDigitsBefore(text: string, position: number): number {
   return extractDigits(text.slice(0, position)).length;
