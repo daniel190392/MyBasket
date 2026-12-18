@@ -8,6 +8,24 @@ export type ProductSection = {
   data: Product[];
 };
 
+export type ProductLocation = {
+  sectionIndex: number;
+  itemIndex: number;
+};
+
+// Where the list shows a product, for scrolling to it; `null` when it is not
+// there (not loaded yet, or left out by the filter).
+export function locateProduct(
+  sections: ProductSection[],
+  productId: string
+): ProductLocation | null {
+  for (const [sectionIndex, section] of sections.entries()) {
+    const itemIndex = section.data.findIndex(({ id }) => id === productId);
+    if (itemIndex !== -1) return { sectionIndex, itemIndex };
+  }
+  return null;
+}
+
 // A section without products is left out, header included.
 export function productSections(
   products: Product[],

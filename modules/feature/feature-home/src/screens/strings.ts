@@ -49,6 +49,7 @@ export const addProductStrings = {
   expirationPlaceholder: 'DD/MM/AAAA',
   expirationError: 'Escribe una fecha válida',
   submit: 'Añadir a la despensa',
+  added: 'Producto añadido',
   requiredFieldsNote: 'Campos obligatorios marcados con *',
   submitError: 'No se pudo añadir el producto. Inténtalo de nuevo.',
 } as const;

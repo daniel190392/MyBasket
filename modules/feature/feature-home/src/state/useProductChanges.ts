@@ -29,8 +29,9 @@ export function useProductChanges(
   // starts again because the new product can belong in a page not loaded yet.
   const addProduct = useCallback(
     async (draft: ProductDraft) => {
-      await repository.create(draft);
+      const product = await repository.create(draft);
       refresh();
+      return product;
     },
     [repository, refresh]
   );
