@@ -1,6 +1,7 @@
 import {
   countDigitsBefore,
   cursorAfterDigits,
+  editEndPosition,
   formatDateInput,
   formatIsoDate,
   parseDateText,
@@ -141,6 +142,23 @@ describe('formatIsoDate', () => {
         '2027-03-05'
       );
     });
+  });
+});
+
+describe('editEndPosition', () => {
+  it('is the end of the text when typing or deleting at the end', () => {
+    expect(editEndPosition('31/1', '31/12')).toBe(5);
+    expect(editEndPosition('31/12/2', '31/12/')).toBe(6);
+    expect(editEndPosition('', '31')).toBe(2);
+  });
+
+  it('is where the edit ended when it was in the middle', () => {
+    expect(editEndPosition('31/12/2027', '31/1/2027')).toBe(4);
+    expect(editEndPosition('31/12/2027', '31/152/2027')).toBe(5);
+  });
+
+  it('does not move when nothing changed', () => {
+    expect(editEndPosition('31/12', '31/12')).toBe(5);
   });
 });
 

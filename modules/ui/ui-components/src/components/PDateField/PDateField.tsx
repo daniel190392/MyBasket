@@ -12,12 +12,13 @@ import { PInput } from '../PInput';
 import {
   countDigitsBefore,
   cursorAfterDigits,
+  editEndPosition,
   formatDateInput,
   formatIsoDate,
   parseDateText,
 } from './dateFormat';
 
-import type { TextInputSelectionChangeEvent, ViewStyle } from 'react-native';
+import type { ViewStyle } from 'react-native';
 import type { DateFormat } from './dateFormat';
 
 export type { DateFormat } from './dateFormat';
@@ -78,7 +79,6 @@ export function PDateField({
   disabled = false,
   containerStyle,
 }: PDateFieldProps) {
-  const lastSelection = useRef({ start: 0, end: 0 });
   // Set only after a reformat that must not send the cursor to the end.
   const [forcedSelection, setForcedSelection] = useState<
     { start: number; end: number } | undefined
@@ -114,24 +114,18 @@ export function PDateField({
 
   const handleChangeText = (rawText: string) => {
     const text = formatDateInput(rawText, value, format);
-    const { start, end } = lastSelection.current;
-    // Typing over a selection replaces it: its length is not added back.
-    const cursor = Math.min(
-      Math.max(start + rawText.length - value.length + (end - start), 0),
-      rawText.length
-    );
-    if (cursor < rawText.length) {
+    const editEnd = editEndPosition(value, rawText);
+    // Only a one-character edit in the middle needs the cursor put back: at the
+    // end, or after a paste, the system already leaves it in the right place.
+    const isSingleEdit = Math.abs(rawText.length - value.length) <= 1;
+    if (isSingleEdit && editEnd < rawText.length) {
       const position = cursorAfterDigits(
         text,
-        countDigitsBefore(rawText, cursor)
+        countDigitsBefore(rawText, editEnd)
       );
       setForcedSelection({ start: position, end: position });
     }
     onChange(text, parseDateText(text, format, maxDate));
-  };
-
-  const handleSelectionChange = (event: TextInputSelectionChangeEvent) => {
-    lastSelection.current = event.nativeEvent.selection;
   };
 
   const handleBlur = () => {
@@ -170,7 +164,6 @@ export function PDateField({
       label={label}
       value={value}
       onChangeText={handleChangeText}
-      onSelectionChange={handleSelectionChange}
       selection={forcedSelection}
       onBlur={handleBlur}
       placeholder={placeholder}
