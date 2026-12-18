@@ -30,7 +30,9 @@ export function useProductChanges(
   const addProduct = useCallback(
     async (draft: ProductDraft) => {
       const product = await repository.create(draft);
-      refresh();
+      // Awaited so the list already has the product when the form closes; it
+      // never rejects (a failed refresh only sets a flag).
+      await refresh();
       return product;
     },
     [repository, refresh]
