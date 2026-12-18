@@ -5,6 +5,7 @@ import {
   PCard,
   PIcon,
   borderRadius,
+  borderWidth,
   colors,
   iconSize,
   spacing,
@@ -20,6 +21,9 @@ type ProductRowProps = {
   name: string;
   quantityLabel: string;
   expiration: PBadgeProps;
+  // The product that has just been added: tinted and outlined, so the cue is
+  // not the color alone.
+  isHighlighted?: boolean;
   // Without it the row has no star.
   favorite?: {
     isFavorite: boolean;
@@ -32,10 +36,11 @@ export function ProductRow({
   name,
   quantityLabel,
   expiration,
+  isHighlighted = false,
   favorite,
 }: ProductRowProps) {
   return (
-    <PCard>
+    <PCard style={isHighlighted ? styles.highlighted : undefined}>
       <View style={styles.row}>
         <View style={styles.initialTile}>
           <Text style={styles.initial}>{name.charAt(0).toUpperCase()}</Text>
@@ -69,6 +74,11 @@ export function ProductRow({
 }
 
 const styles = StyleSheet.create({
+  highlighted: {
+    backgroundColor: colors.softHighlight,
+    borderWidth: borderWidth.thick,
+    borderColor: colors.primaryText,
+  },
   row: {
     width: '100%',
     flexDirection: 'row',

@@ -52,6 +52,7 @@ export const addProductStrings = {
   expirationAccessibilityLabel:
     'Fecha de caducidad, obligatorio, día, mes y año',
   submit: 'Añadir a la despensa',
+  added: 'Producto añadido',
   requiredFieldsNote: 'Campos obligatorios marcados con *',
   submitError: 'No se pudo añadir el producto. Inténtalo de nuevo.',
 } as const;
@@ -89,6 +90,7 @@ export const editProductsStrings = {
   keepEditing: 'Seguir editando',
   discard: 'Descartar',
   saveError: 'No se pudieron guardar los cambios. Inténtalo de nuevo.',
+  saved: 'Cambios guardados',
   save: (changeCount: number) => `Guardar cambios (${changeCount})`,
   decreaseLabel: (name: string) => `Disminuir la cantidad de ${name}`,
   increaseLabel: (name: string) => `Aumentar la cantidad de ${name}`,

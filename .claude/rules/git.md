@@ -5,6 +5,7 @@ Claude works through branches and pull requests without asking for permission:
 - One branch per ticket, from an up to date `main`: `feature/NNN-short-title`, `fix/NNN-short-title`, or `chore/short-title` for work without a ticket.
 - Split the progress into commits that can be understood on their own.
 - Push when the task is finished, then open a pull request to `main`.
+- A task that needs unmerged work branches from that task's branch and its pull request is stacked: `gh pr create --base <parent branch>`, with "Depends on #N, merge it first" in the description. GitHub retargets it to `main` when the parent is merged. Check the base after the merge.
 
 ## Only with the user's explicit authorization
 

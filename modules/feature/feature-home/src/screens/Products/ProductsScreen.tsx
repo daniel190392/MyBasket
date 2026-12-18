@@ -17,6 +17,7 @@ import {
   PIconButton,
   PMenu,
   PInput,
+  PToast,
   controlHeight,
   colors,
   iconSize,
@@ -31,6 +32,8 @@ import { SectionHeader } from '../../components/SectionHeader';
 import { isFilterActive } from '../../domain/actions/productList';
 import { useProducts } from '../../state/ProductsProvider';
 import { useDebouncedValue } from './useDebouncedValue';
+import { useListNotice } from './useListNotice';
+import { useScrollToProduct } from './useScrollToProduct';
 import { expirationBadge, quantityLabel } from '../productLabels';
 import { productSections } from '../productSections';
 import { useNow } from '../useNow';
@@ -58,8 +61,12 @@ const SEARCH_DEBOUNCE_MS = 300;
 // The next page is requested when the end is this many screens away.
 const END_REACHED_THRESHOLD = 0.5;
 const CATEGORIES = Object.keys(categoryLabels) as ProductCategory[];
-// Keeps the last row above the floating button.
-const FAB_CLEARANCE = controlHeight.md + spacing.lg * 2;
+// The toast sits above the button: its bottom edge clears the button and the
+// gap over it.
+const TOAST_BOTTOM = spacing.lg + controlHeight.md + spacing.md;
+// Keeps the last row above the floating button and the toast, so a product
+// that was just added at the end of the list is not hidden behind either.
+const LIST_BOTTOM_CLEARANCE = TOAST_BOTTOM + controlHeight.md + spacing.lg;
 
 export function ProductsScreen({
   onAddProductPress,
@@ -82,6 +89,7 @@ export function ProductsScreen({
     hasRefreshFailed,
     toggleFavorite,
   } = useProducts();
+  const { toast, hideToast, highlightedId } = useListNotice();
   const [query, setQuery] = useState(filter.query);
   // An emptied field applies at once. Waiting would leave the old term as the
   // debounced one, and typing it again in time would not filter.
@@ -109,6 +117,10 @@ export function ProductsScreen({
   const sections = useMemo(
     () => productSections(products, now),
     [products, now]
+  );
+  const { listRef, onScrollToIndexFailed } = useScrollToProduct(
+    sections,
+    highlightedId
   );
 
   return (
@@ -204,6 +216,7 @@ export function ProductsScreen({
 
         {status === 'ready' && (
           <SectionList
+            ref={listRef}
             sections={sections}
             keyExtractor={(product) => product.id}
             contentContainerStyle={styles.list}
@@ -265,6 +278,7 @@ export function ProductsScreen({
                 <Text style={styles.message}>{homeStrings.noResults}</Text>
               )
             }
+            onScrollToIndexFailed={onScrollToIndexFailed}
             stickySectionHeadersEnabled={false}
             renderSectionHeader={({ section }) => (
               <SectionHeader
@@ -275,6 +289,7 @@ export function ProductsScreen({
             renderItem={({ item }) => (
               <ProductRow
                 name={item.name}
+                isHighlighted={item.id === highlightedId}
                 quantityLabel={quantityLabel(item.quantity)}
                 expiration={expirationBadge(item, now)}
                 favorite={
@@ -290,6 +305,13 @@ export function ProductsScreen({
             )}
           />
         )}
+
+        <PToast
+          message={toast?.message ?? null}
+          messageId={toast?.id}
+          onHide={hideToast}
+          style={styles.toast}
+        />
 
         <View style={styles.fab}>
           <PFab
@@ -353,7 +375,7 @@ const styles = StyleSheet.create({
   },
   list: {
     paddingHorizontal: spacing.lg,
-    paddingBottom: FAB_CLEARANCE,
+    paddingBottom: LIST_BOTTOM_CLEARANCE,
   },
   separator: {
     height: spacing.sm,
@@ -382,6 +404,12 @@ const styles = StyleSheet.create({
   },
   emptyTitle: {
     ...textPresets.title,
+  },
+  toast: {
+    position: 'absolute',
+    left: spacing.lg,
+    right: spacing.lg,
+    bottom: TOAST_BOTTOM,
   },
   fab: {
     position: 'absolute',

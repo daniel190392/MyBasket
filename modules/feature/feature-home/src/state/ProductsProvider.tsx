@@ -1,4 +1,10 @@
-import React, { createContext, useContext, useMemo } from 'react';
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useMemo,
+  useRef,
+} from 'react';
 
 import { useProductChanges } from './useProductChanges';
 import { useProductList } from './useProductList';
@@ -13,6 +19,13 @@ import type { ProductErrorCode } from '../domain/repository/ProductRepositoryErr
 import type { ProductsStatus } from './useProductList';
 
 import type { ReactNode } from 'react';
+
+// A confirmation the list shows once it is on screen again.
+export interface ListNotice {
+  message: string;
+  // The product to bring into view and highlight, if the notice is about one.
+  highlightProductId?: string;
+}
 
 interface ProductsContextValue {
   status: ProductsStatus;
@@ -31,12 +44,17 @@ interface ProductsContextValue {
   refresh: () => Promise<void>;
   isRefreshing: boolean;
   hasRefreshFailed: boolean;
-  addProduct: (draft: ProductDraft) => Promise<void>;
+  addProduct: (draft: ProductDraft) => Promise<Product>;
   // Both reject when the repository does and leave the list as it was.
   updateQuantities: (updates: QuantityUpdate[]) => Promise<void>;
   removeProducts: (productIds: string[]) => Promise<void>;
   // Missing when favorites are not supported: screens offer no star then.
   toggleFavorite?: (productId: string) => void;
+  // Leaves a confirmation for the list. It is not shown at once: the screen
+  // that posts it is still on top, and the list takes it when it comes back.
+  postNotice: (notice: ListNotice) => void;
+  // Hands the pending confirmation over, once.
+  takeNotice: () => ListNotice | null;
 }
 
 const ProductsContext = createContext<ProductsContextValue | null>(null);
@@ -67,6 +85,16 @@ export function ProductsProvider({
   } = useProductList(repository);
   const { addProduct, updateQuantities, removeProducts, toggleFavorite } =
     useProductChanges(repository, { products, setProducts, refresh, reload });
+  // A ref: posting must not render, and only the list reads it.
+  const pendingNotice = useRef<ListNotice | null>(null);
+  const postNotice = useCallback((notice: ListNotice) => {
+    pendingNotice.current = notice;
+  }, []);
+  const takeNotice = useCallback(() => {
+    const notice = pendingNotice.current;
+    pendingNotice.current = null;
+    return notice;
+  }, []);
 
   const value = useMemo(
     () => ({
@@ -86,6 +114,8 @@ export function ProductsProvider({
       updateQuantities,
       removeProducts,
       toggleFavorite,
+      postNotice,
+      takeNotice,
     }),
     [
       status,
@@ -104,6 +134,8 @@ export function ProductsProvider({
       updateQuantities,
       removeProducts,
       toggleFavorite,
+      postNotice,
+      takeNotice,
     ]
   );
 
