@@ -53,6 +53,12 @@ describe('formatDateInput', () => {
     expect(formatDateInput('2027-12-31', '', 'YYYY-MM-DD')).toBe('2027-12-31');
   });
 
+  it('treats a paste over an existing date as a paste', () => {
+    expect(formatDateInput('5/3/2027', '31/12/2027', 'DD/MM/YYYY')).toBe(
+      '05/03/2027'
+    );
+  });
+
   it('completes a pasted day or month of one digit with a zero', () => {
     expect(formatDateInput('5/3/2027', '', 'DD/MM/YYYY')).toBe('05/03/2027');
     expect(formatDateInput('5/3/2027', '', 'MM/DD/YYYY')).toBe('05/03/2027');

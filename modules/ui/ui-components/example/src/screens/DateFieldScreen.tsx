@@ -29,9 +29,9 @@ const fakePicker = (request: PickerRequest) =>
   );
 
 // Keeps what a screen would: the text and the date the field reports.
-function useDateText(initialText = '') {
+function useDateText(initialText = '', initialDate: string | null = null) {
   const [text, setText] = useState(initialText);
-  const [date, setDate] = useState<string | null>(null);
+  const [date, setDate] = useState<string | null>(initialDate);
   return {
     text,
     date,
@@ -44,7 +44,7 @@ function useDateText(initialText = '') {
 
 export const DateFieldScreen = () => {
   const formats = [useDateText(), useDateText(), useDateText()];
-  const filled = useDateText('31/12/2027');
+  const filled = useDateText('31/12/2027', '2027-12-31');
   const invalid = useDateText('31/02/2027');
   const limited = useDateText();
   const withoutIcon = useDateText();

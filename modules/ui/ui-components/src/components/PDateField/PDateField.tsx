@@ -28,7 +28,7 @@ export interface PickerRequest {
   maxDate?: string;
 }
 
-export interface PDateFieldProps {
+interface PDateFieldBaseProps {
   label: string;
   format: DateFormat;
   /** What the field shows. */
@@ -41,18 +41,25 @@ export interface PDateFieldProps {
   /** Decided by the screen: the field only shows it. */
   error?: string;
   onBlur?: () => void;
-  /**
-   * Opens the system date picker and resolves with the chosen day as
-   * `YYYY-MM-DD`, or `null` if it was cancelled. Without it there is no icon.
-   */
-  openPicker?: (request: PickerRequest) => Promise<string | null>;
-  /** Required when `openPicker` is given. */
-  pickerAccessibilityLabel?: string;
   /** Defaults to `label`. */
   inputAccessibilityLabel?: string;
   disabled?: boolean;
   containerStyle?: ViewStyle;
 }
+
+type PickerProps =
+  | {
+      /**
+       * Opens the system date picker and resolves with the chosen day as
+       * `YYYY-MM-DD`, or `null` if it was cancelled.
+       */
+      openPicker: (request: PickerRequest) => Promise<string | null>;
+      pickerAccessibilityLabel: string;
+    }
+  // Without a picker there is no icon, so there is nothing to label.
+  | { openPicker?: undefined; pickerAccessibilityLabel?: undefined };
+
+export type PDateFieldProps = PDateFieldBaseProps & PickerProps;
 
 // Date text field that writes its own separators and checks the date. It
 // knows nothing about expiry and writes no error text: the screen does both.
@@ -79,19 +86,26 @@ export function PDateField({
   const isPickerOpen = useRef(false);
   // Pressing the icon closes the keyboard, which is not leaving the field.
   const ignoreNextBlur = useRef(false);
-  // Read when the picker answers, to drop an answer nobody can use any more.
-  const canReceiveDate = useRef(true);
+  // Each time the field stops being usable this changes, so an answer from a
+  // picker opened before is dropped even if the field is enabled again.
+  const pickGeneration = useRef(0);
 
   useEffect(() => {
-    canReceiveDate.current = !disabled;
+    if (disabled) pickGeneration.current += 1;
   }, [disabled]);
 
   useEffect(
     () => () => {
-      canReceiveDate.current = false;
+      pickGeneration.current += 1;
     },
     []
   );
+
+  // The forced cursor only has to survive the render that applies it; leaving
+  // it set would pin the cursor on later edits.
+  useEffect(() => {
+    if (forcedSelection) setForcedSelection(undefined);
+  }, [forcedSelection]);
 
   // The error is announced when it appears, without moving the focus.
   useEffect(() => {
@@ -100,9 +114,10 @@ export function PDateField({
 
   const handleChangeText = (rawText: string) => {
     const text = formatDateInput(rawText, value, format);
-    const { start } = lastSelection.current;
+    const { start, end } = lastSelection.current;
+    // Typing over a selection replaces it: its length is not added back.
     const cursor = Math.min(
-      Math.max(start + rawText.length - value.length, 0),
+      Math.max(start + rawText.length - value.length + (end - start), 0),
       rawText.length
     );
     if (cursor < rawText.length) {
@@ -116,12 +131,7 @@ export function PDateField({
   };
 
   const handleSelectionChange = (event: TextInputSelectionChangeEvent) => {
-    const { selection } = event.nativeEvent;
-    lastSelection.current = selection;
-    const isForcedOne =
-      forcedSelection?.start === selection.start &&
-      forcedSelection.end === selection.end;
-    if (isForcedOne) setForcedSelection(undefined);
+    lastSelection.current = event.nativeEvent.selection;
   };
 
   const handleBlur = () => {
@@ -136,13 +146,14 @@ export function PDateField({
     if (!openPicker || isPickerOpen.current) return;
     isPickerOpen.current = true;
     ignoreNextBlur.current = true;
+    const generation = pickGeneration.current;
     Keyboard.dismiss();
     try {
       const pickedDate = await openPicker({
         initialDate: parseDateText(value, format, maxDate),
         maxDate,
       });
-      if (pickedDate === null || !canReceiveDate.current) return;
+      if (pickedDate === null || generation !== pickGeneration.current) return;
       const text = formatIsoDate(pickedDate, format);
       onChange(text, parseDateText(text, format, maxDate));
       AccessibilityInfo.announceForAccessibility(text);

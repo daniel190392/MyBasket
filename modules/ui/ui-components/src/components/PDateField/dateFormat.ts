@@ -66,15 +66,15 @@ function completePastedGroups(text: string, format: DateFormat): string {
     .join('');
 }
 
-// The text the field shows for what the user typed or pasted. More than one
-// character added at once is a paste; a single edit never completes groups,
-// or deleting a digit from `31/12/2027` would insert a zero.
+// The text the field shows for what the user typed or pasted. A change of more
+// than one character is a paste (also over a selection); a single edit never
+// completes groups, or deleting a digit from `31/12/2027` would insert a zero.
 export function formatDateInput(
   text: string,
   previousText: string,
   format: DateFormat
 ): string {
-  const isPaste = text.length - previousText.length > 1;
+  const isPaste = Math.abs(text.length - previousText.length) > 1;
   const source = isPaste ? completePastedGroups(text, format) : text;
   return formatDigits(extractDigits(source).slice(0, MAX_DIGITS), format);
 }
