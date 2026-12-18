@@ -1,4 +1,4 @@
-import { productSections } from '../productSections';
+import { locateProduct, productSections } from '../productSections';
 import { buildProduct, NOW } from '../../domain/product/__tests__/fixtures';
 
 const titles = (dates: string[]) =>
@@ -24,5 +24,32 @@ describe('productSections', () => {
 
   it('has no sections for an empty pantry', () => {
     expect(titles([])).toEqual([]);
+  });
+});
+
+describe('locateProduct', () => {
+  const sections = productSections(
+    [
+      buildProduct({ id: 'a', expirationDate: '2026-10-01' }),
+      buildProduct({ id: 'b', expirationDate: '2027-01-01' }),
+      buildProduct({ id: 'c', expirationDate: '2027-02-01' }),
+    ],
+    NOW
+  );
+
+  it('gives the section and the position of the product', () => {
+    expect(locateProduct(sections, 'a')).toEqual({
+      sectionIndex: 0,
+      itemIndex: 0,
+    });
+    expect(locateProduct(sections, 'c')).toEqual({
+      sectionIndex: 1,
+      itemIndex: 1,
+    });
+  });
+
+  it('is null when the list does not show the product', () => {
+    expect(locateProduct(sections, 'missing')).toBeNull();
+    expect(locateProduct([], 'a')).toBeNull();
   });
 });

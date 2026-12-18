@@ -7,6 +7,7 @@ import {
 } from '../../domain/actions/productForm';
 import { productErrorCode } from '../../domain/repository/ProductRepositoryError';
 import { useProducts } from '../../state/ProductsProvider';
+import { addProductStrings } from '../strings';
 
 import type { ProductErrorCode } from '../../domain/repository/ProductRepositoryError';
 import type {
@@ -33,7 +34,7 @@ const INITIAL_STATE: ProductFormState = {
 };
 
 export function useAddProductForm(onProductAdded: () => void) {
-  const { addProduct } = useProducts();
+  const { addProduct, postNotice } = useProducts();
   const [{ values, errors }, setForm] = useState(INITIAL_STATE);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitErrorCode, setSubmitErrorCode] =
@@ -58,7 +59,12 @@ export function useAddProductForm(onProductAdded: () => void) {
     setSubmitErrorCode(null);
     setIsSubmitting(true);
     try {
-      await addProduct(result.draft);
+      const product = await addProduct(result.draft);
+      // Only after the repository answered: a failure shows no confirmation.
+      postNotice({
+        message: addProductStrings.added,
+        highlightProductId: product.id,
+      });
       onProductAdded();
     } catch (error) {
       setSubmitErrorCode(productErrorCode(error));
