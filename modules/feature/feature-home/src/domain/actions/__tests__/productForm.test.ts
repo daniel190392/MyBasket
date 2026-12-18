@@ -1,7 +1,7 @@
 import {
+  editExpirationDate,
   editFormValue,
   leaveFormField,
-  parseExpirationDate,
   parseContentSize,
   parseCount,
   validateProductForm,
@@ -18,33 +18,8 @@ const validValues: ProductFormValues = {
   contentSizeText: '',
   contentUnit: null,
   expirationText: '01/12/2026',
+  expirationDate: '2026-12-01',
 };
-
-describe('parseExpirationDate', () => {
-  it('turns DD/MM/YYYY into a plain date', () => {
-    expect(parseExpirationDate('01/12/2026')).toBe('2026-12-01');
-  });
-
-  it('accepts days and months without the leading zero', () => {
-    expect(parseExpirationDate('5/3/2026')).toBe('2026-03-05');
-  });
-
-  it('accepts the last day of a leap February', () => {
-    expect(parseExpirationDate('29/02/2028')).toBe('2028-02-29');
-  });
-
-  it.each([
-    ['31/02/2026'],
-    ['29/02/2027'],
-    ['00/01/2026'],
-    ['15/13/2026'],
-    ['2026-12-01'],
-    ['01/12/26'],
-    [''],
-  ])('rejects %s', (text) => {
-    expect(parseExpirationDate(text)).toBeNull();
-  });
-});
 
 describe('parseCount', () => {
   it.each([
@@ -157,7 +132,7 @@ describe('validateProductForm', () => {
 
   it('accepts a date in the past', () => {
     expect(
-      validateProductForm({ ...validValues, expirationText: '01/01/2020' })
+      validateProductForm({ ...validValues, expirationDate: '2020-01-01' })
         .isValid
     ).toBe(true);
   });
@@ -193,7 +168,7 @@ describe('validateProductForm', () => {
         name: '   ',
         countText: '',
         contentSizeText: '1',
-        expirationText: '31/02/2026',
+        expirationDate: null,
       })
     ).toEqual({
       isValid: false,
@@ -221,6 +196,7 @@ const rejectedForm: ProductFormState = {
     countText: '0',
     contentSizeText: '1',
     expirationText: '31/02/2026',
+    expirationDate: null,
   },
   errors: { name: true, count: true, content: true, expirationDate: true },
   editedFields: {},
@@ -259,9 +235,46 @@ describe('editFormValue', () => {
   });
 });
 
+describe('editExpirationDate', () => {
+  it('stores the text and the date the field reported', () => {
+    const state = editExpirationDate(rejectedForm, '31/12/2027', '2027-12-31');
+
+    expect(state.values.expirationText).toBe('31/12/2027');
+    expect(state.values.expirationDate).toBe('2027-12-31');
+  });
+
+  it('clears only the error of the date', () => {
+    const state = editExpirationDate(rejectedForm, '31/1', null);
+
+    expect(state.errors).toEqual({
+      ...rejectedForm.errors,
+      expirationDate: undefined,
+    });
+  });
+
+  it('is rejected on submit while the date is incomplete', () => {
+    const state = editExpirationDate(
+      { values: validValues, errors: {}, editedFields: {} },
+      '31/1',
+      null
+    );
+
+    expect(validateProductForm(state.values)).toEqual({
+      isValid: false,
+      errors: { expirationDate: true },
+    });
+  });
+});
+
 describe('leaveFormField', () => {
   const emptyForm: ProductFormState = {
-    values: { ...validValues, name: '', countText: '', expirationText: '' },
+    values: {
+      ...validValues,
+      name: '',
+      countText: '',
+      expirationText: '',
+      expirationDate: null,
+    },
     errors: {},
     editedFields: {},
   };

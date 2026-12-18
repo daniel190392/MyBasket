@@ -18,8 +18,11 @@ export interface ProductFormValues {
   // What each package holds: both parts or none.
   contentSizeText: string;
   contentUnit: MeasureUnit | null;
-  // Typed as the user reads it: DD/MM/YYYY.
+  // What the date field shows, as DD/MM/YYYY.
   expirationText: string;
+  // What the date field reports for that text: `YYYY-MM-DD`, or `null` while it
+  // is empty, incomplete or not a real day.
+  expirationDate: string | null;
 }
 
 export type ProductFormField = 'name' | 'count' | 'content' | 'expirationDate';
@@ -30,31 +33,8 @@ export type ProductFormResult =
   | { isValid: true; draft: ProductDraft }
   | { isValid: false; errors: ProductFormErrors };
 
-const DATE_PATTERN = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/;
 const COUNT_PATTERN = /^\d+$/;
 const DECIMAL_PATTERN = /^\d+([.,]\d+)?$/;
-
-function pad(value: number, length: number): string {
-  return String(value).padStart(length, '0');
-}
-
-// Returns the date as `YYYY-MM-DD`, or null when the text is not a real day
-// (31/02/2026 is rejected, not rolled over to March).
-export function parseExpirationDate(text: string): string | null {
-  const match = DATE_PATTERN.exec(text.trim());
-  if (!match) return null;
-
-  const day = Number(match[1]);
-  const month = Number(match[2]);
-  const year = Number(match[3]);
-  const date = new Date(year, month - 1, day);
-  const isRealDay =
-    date.getFullYear() === year &&
-    date.getMonth() === month - 1 &&
-    date.getDate() === day;
-
-  return isRealDay ? `${pad(year, 4)}-${pad(month, 2)}-${pad(day, 2)}` : null;
-}
 
 // Packages are whole (2 bottles, not 1.5) and a new product has at least one.
 export function parseCount(text: string): number | null {
@@ -90,7 +70,7 @@ export function validateProductForm(
   const name = values.name.trim();
   const count = parseCount(values.countText);
   const content = parseContent(values.contentSizeText, values.contentUnit);
-  const expirationDate = parseExpirationDate(values.expirationText);
+  const { expirationDate } = values;
 
   const errors: ProductFormErrors = {
     ...(name === '' && { name: true }),
@@ -157,6 +137,17 @@ export function editFormValue<Key extends keyof ProductFormValues>(
     errors: { ...state.errors, [field]: undefined },
     editedFields: { ...state.editedFields, [field]: true },
   };
+}
+
+// The date field reports the text and the date together; both are stored and
+// the error of the date is cleared like for any other edit.
+export function editExpirationDate(
+  state: ProductFormState,
+  text: string,
+  date: string | null
+): ProductFormState {
+  const edited = editFormValue(state, 'expirationText', text);
+  return { ...edited, values: { ...edited.values, expirationDate: date } };
 }
 
 export function leaveFormField(

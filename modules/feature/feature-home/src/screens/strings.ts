@@ -48,6 +48,9 @@ export const addProductStrings = {
   expirationLabel: 'Fecha de caducidad *',
   expirationPlaceholder: 'DD/MM/AAAA',
   expirationError: 'Escribe una fecha válida',
+  // Read by the screen reader instead of the label, which carries an asterisk.
+  expirationAccessibilityLabel:
+    'Fecha de caducidad, obligatorio, día, mes y año',
   submit: 'Añadir a la despensa',
   requiredFieldsNote: 'Campos obligatorios marcados con *',
   submitError: 'No se pudo añadir el producto. Inténtalo de nuevo.',
