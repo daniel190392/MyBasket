@@ -87,6 +87,7 @@ export const editProductsStrings = {
   keepEditing: 'Seguir editando',
   discard: 'Descartar',
   saveError: 'No se pudieron guardar los cambios. Inténtalo de nuevo.',
+  saved: 'Cambios guardados',
   save: (changeCount: number) => `Guardar cambios (${changeCount})`,
   decreaseLabel: (name: string) => `Disminuir la cantidad de ${name}`,
   increaseLabel: (name: string) => `Aumentar la cantidad de ${name}`,
