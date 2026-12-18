@@ -61,11 +61,12 @@ const SEARCH_DEBOUNCE_MS = 300;
 // The next page is requested when the end is this many screens away.
 const END_REACHED_THRESHOLD = 0.5;
 const CATEGORIES = Object.keys(categoryLabels) as ProductCategory[];
-// Keeps the last row above the floating button.
-const FAB_CLEARANCE = controlHeight.md + spacing.lg * 2;
 // The toast sits above the button: its bottom edge clears the button and the
 // gap over it.
 const TOAST_BOTTOM = spacing.lg + controlHeight.md + spacing.md;
+// Keeps the last row above the floating button and the toast, so a product
+// that was just added at the end of the list is not hidden behind either.
+const LIST_BOTTOM_CLEARANCE = TOAST_BOTTOM + controlHeight.md + spacing.lg;
 
 export function ProductsScreen({
   onAddProductPress,
@@ -374,7 +375,7 @@ const styles = StyleSheet.create({
   },
   list: {
     paddingHorizontal: spacing.lg,
-    paddingBottom: FAB_CLEARANCE,
+    paddingBottom: LIST_BOTTOM_CLEARANCE,
   },
   separator: {
     height: spacing.sm,
