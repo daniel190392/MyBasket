@@ -106,6 +106,8 @@ export function PBanner({
         {hasAction && (
           <TouchableOpacity
             accessibilityRole="button"
+            // Keeps the name while the indicator replaces the label.
+            accessibilityLabel={actionLabel}
             accessibilityState={{ busy: isActionLoading }}
             activeOpacity={opacity.pressed}
             disabled={isActionLoading}

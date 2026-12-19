@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ScrollView } from 'react-native';
 
 import { PBanner } from '../../../src';
@@ -18,6 +18,7 @@ const ignorePress = () => {};
 export const BannerScreen = () => {
   const [isRetrying, setIsRetrying] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
   const retry = () => {
     setIsRetrying(true);
     clearTimeout(timer.current);
