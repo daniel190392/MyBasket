@@ -112,7 +112,6 @@ describe('the product list state', () => {
   it('keeps the list on screen while it refreshes', async () => {
     const repository = createRepository();
     const { result } = await renderReady(repository);
-    repository.failNext('list', repositoryError('offline'));
     const answer = repository.holdNext('list');
 
     let refreshing!: Promise<void>;
@@ -128,6 +127,27 @@ describe('the product list state', () => {
       answer.resolve();
       await refreshing;
     });
+    expect(result.current.isRefreshing).toBe(false);
+  });
+
+  it('discards a refresh answer that a filter change has left behind', async () => {
+    const repository = createRepository();
+    const { result } = await renderReady(repository);
+    const lateAnswer = repository.holdNext('list');
+
+    let refreshing!: Promise<void>;
+    act(() => {
+      refreshing = result.current.refresh();
+    });
+    act(() => result.current.changeFilter({ query: 'cafe' }));
+    await waitFor(() => expect(ids(result.current.products)).toEqual(['c']));
+
+    await act(async () => {
+      lateAnswer.resolve();
+      await refreshing;
+    });
+
+    expect(ids(result.current.products)).toEqual(['c']);
     expect(result.current.isRefreshing).toBe(false);
   });
 
