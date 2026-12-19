@@ -71,6 +71,19 @@ export function createSampleProducts(today: Date): Product[] {
   ];
 }
 
+type RepositoryMethod =
+  | 'list'
+  | 'create'
+  | 'updateQuantities'
+  | 'remove'
+  | 'setFavorite';
+
+// A call kept waiting by `holdNext`, until the test settles it.
+export interface HeldCall {
+  resolve: () => void;
+  reject: (error: Error) => void;
+}
+
 interface InMemoryProductRepositoryOptions {
   products?: Product[];
   delayMs?: number;
@@ -82,6 +95,8 @@ export class InMemoryProductRepository implements ProductRepository {
   private readonly delayMs: number;
   private readonly pageSize: number;
   private createdCount = 0;
+  private readonly failures = new Map<RepositoryMethod, Error[]>();
+  private readonly holds = new Map<RepositoryMethod, Promise<void>[]>();
 
   constructor({
     products = createSampleProducts(new Date()),
@@ -100,7 +115,7 @@ export class InMemoryProductRepository implements ProductRepository {
     query = '',
     category,
   }: ProductListRequest = {}): Promise<ProductPage> {
-    await this.simulateLatency();
+    await this.enter('list');
     const matching = filterProducts(this.products, {
       query,
       category: category ?? null,
@@ -116,7 +131,7 @@ export class InMemoryProductRepository implements ProductRepository {
   }
 
   async create(draft: ProductDraft): Promise<Product> {
-    await this.simulateLatency();
+    await this.enter('create');
     this.createdCount += 1;
     const product: Product = {
       ...draft,
@@ -128,20 +143,45 @@ export class InMemoryProductRepository implements ProductRepository {
   }
 
   async updateQuantities(updates: QuantityUpdate[]): Promise<void> {
-    await this.simulateLatency();
+    await this.enter('updateQuantities');
     this.products = withUpdatedCounts(this.products, updates);
   }
 
   async remove(productIds: string[]): Promise<void> {
-    await this.simulateLatency();
+    await this.enter('remove');
     this.products = withoutProducts(this.products, productIds);
   }
 
   async setFavorite(productId: string, isFavorite: boolean): Promise<void> {
-    await this.simulateLatency();
+    await this.enter('setFavorite');
     this.products = this.products.map((product) =>
       product.id === productId ? { ...product, isFavorite } : product
     );
+  }
+
+  // The next call to `method` rejects with `error`, before it changes
+  // anything. Call it again to fail the calls after that one too.
+  failNext(method: RepositoryMethod, error: Error): void {
+    this.failures.set(method, [...(this.failures.get(method) ?? []), error]);
+  }
+
+  // The next call to `method` waits until the test settles it, so a test can
+  // make an answer arrive late or out of order.
+  holdNext(method: RepositoryMethod): HeldCall {
+    let control!: HeldCall;
+    const waiting = new Promise<void>((resolve, reject) => {
+      control = { resolve, reject };
+    });
+    this.holds.set(method, [...(this.holds.get(method) ?? []), waiting]);
+    return control;
+  }
+
+  // Latency first, then a hold or a failure set for this call.
+  private async enter(method: RepositoryMethod): Promise<void> {
+    await this.simulateLatency();
+    await this.holds.get(method)?.shift();
+    const error = this.failures.get(method)?.shift();
+    if (error) throw error;
   }
 
   private simulateLatency(): Promise<void> {

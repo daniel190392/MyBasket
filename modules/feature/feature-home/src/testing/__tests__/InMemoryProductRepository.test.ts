@@ -35,3 +35,40 @@ describe('InMemoryProductRepository.list', () => {
     expect(ids(await repository.list({ category: 'food' }))).toEqual(['a']);
   });
 });
+
+describe('InMemoryProductRepository test controls', () => {
+  it('fails only the next call and changes nothing', async () => {
+    const repository = createRepository(2);
+    repository.failNext('remove', new Error('failed'));
+
+    await expect(repository.remove(['a'])).rejects.toThrow('failed');
+    expect(ids(await repository.list())).toEqual(['a', 'b']);
+
+    await repository.remove(['a']);
+    expect(ids(await repository.list())).toEqual(['b', 'c']);
+  });
+
+  it('keeps the next call waiting until it is settled', async () => {
+    const repository = createRepository(2);
+    const held = repository.holdNext('list');
+    const answer = jest.fn();
+
+    const pending = repository.list().then(answer);
+    await Promise.resolve();
+    expect(answer).not.toHaveBeenCalled();
+
+    held.resolve();
+    await pending;
+    expect(answer).toHaveBeenCalledTimes(1);
+  });
+
+  it('rejects a held call when the test says so', async () => {
+    const repository = createRepository(2);
+    const held = repository.holdNext('list');
+
+    const pending = repository.list();
+    held.reject(new Error('late failure'));
+
+    await expect(pending).rejects.toThrow('late failure');
+  });
+});

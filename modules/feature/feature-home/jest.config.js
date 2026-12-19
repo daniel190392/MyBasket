@@ -1,5 +1,7 @@
 module.exports = {
-  testEnvironment: 'node',
+  // Needed to render hooks: it mocks the native side of react-native.
+  preset: 'react-native',
+  moduleNameMapper: { '^prettier$': '<rootDir>/src/testing/prettierStub.js' },
   testMatch: ['**/__tests__/**/*.test.ts'],
   transform: {
     '^.+\.[jt]sx?$': [
