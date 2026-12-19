@@ -1,6 +1,7 @@
 import {
   daysUntilExpiration,
   expirationStatus,
+  expiryWarning,
   latestExpirationDate,
 } from '../expiration';
 import { buildProduct, NOW } from './fixtures';
@@ -55,5 +56,24 @@ describe('latestExpirationDate', () => {
 
   it('falls back to the 28th when the day does not exist ten years later', () => {
     expect(latestExpirationDate(new Date(2028, 1, 29))).toBe('2038-02-28');
+  });
+});
+
+describe('expiryWarning', () => {
+  it('warns about a date before today', () => {
+    expect(expiryWarning('2026-10-14', NOW)).toBe('expired');
+  });
+
+  it('warns about today, whatever the time of day', () => {
+    expect(expiryWarning('2026-10-15', NOW)).toBe('today');
+  });
+
+  it('is silent for tomorrow and later', () => {
+    expect(expiryWarning('2026-10-16', NOW)).toBeNull();
+    expect(expiryWarning('2030-01-01', NOW)).toBeNull();
+  });
+
+  it('is silent while there is no valid date', () => {
+    expect(expiryWarning(null, NOW)).toBeNull();
   });
 });
