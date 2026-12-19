@@ -31,6 +31,7 @@ modules/
   platform/              Device capabilities exposed to React Native (native code inside)
     secure-storage/      Encrypted key-value storage (Android Keystore, iOS Keychain later)
     product-scanner/     Native camera view that reads product barcodes (CameraX + ML Kit)
+    date-picker/         Native calendar dialog (Android DatePickerDialog, in Spanish)
   data/                  Access to the backend (TypeScript only, no native code)
     api-client/          HTTP client: Bearer token, typed errors
   feature/               Business features
@@ -79,6 +80,14 @@ React Native TurboModule with native code inside (`android/` in Kotlin; `ios/` w
 React Native Fabric component with native code inside (`android/` in Kotlin; `ios/` will be added with the iOS host). `ProductScannerView` shows a live camera preview (CameraX) and emits `onBarcodeScanned` for EAN-13/EAN-8/UPC-A/UPC-E read with the bundled ML Kit model. Text recognition (expiration dates) comes later as a second analyzer. It is generic and does not depend on `feature-home`. It also handles the camera permission (`useCameraAccess`: access, ask again, open the settings) and tells apart the errors that stop the scanning (`onFailure`).
 
 - `src/ProductScannerViewNativeComponent.ts` is the contract that codegen turns into the native view manager interface.
+- The host links it by depending on it; it needs no Gradle change.
+- Build: `npm run build` inside the module.
+
+### `modules/platform/date-picker`
+
+React Native TurboModule with native code inside (`android/` in Kotlin; `ios/` will be added with the iOS host). It exposes `datePicker.pick({ initialDate, maxDate })`, which opens the framework `DatePickerDialog` in Spanish and resolves the chosen day as `YYYY-MM-DD`, or `null` when the user cancels. It is generic and does not depend on `feature-home`; the port that `feature-home` declares for it comes with task 020. See its `README.md`.
+
+- `src/NativeDatePicker.ts` is the contract that codegen turns into the native base class.
 - The host links it by depending on it; it needs no Gradle change.
 - Build: `npm run build` inside the module.
 

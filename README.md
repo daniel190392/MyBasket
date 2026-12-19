@@ -51,6 +51,7 @@ modules/
   platform/
     secure-storage/      TurboModule: encrypted key-value storage (Kotlin native code)
     product-scanner/     Native camera view that reads barcodes (CameraX + ML Kit)
+    date-picker/         TurboModule: native calendar dialog (Android DatePickerDialog)
   feature/
     feature-home/        Product list, add and edit products, with its own navigation
     feature-side-menu/   Side menu with the user and sign out
