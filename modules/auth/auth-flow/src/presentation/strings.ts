@@ -31,7 +31,7 @@ export const loginStrings = {
   signUpPrompt: '¿No tienes cuenta?',
   signUp: 'Regístrate',
   passwordChanged: 'Contraseña cambiada. Ya puedes iniciar sesión',
-  logoLabel: 'PantryHub',
+  logoLabel: 'MyBasket',
   fieldErrors: {
     required: 'Este campo es obligatorio',
     'invalid-email': 'Ingresa un email válido',
@@ -48,7 +48,7 @@ export const registerStrings = {
   submit: 'Registrarse',
   signInPrompt: '¿Ya tienes cuenta?',
   signIn: 'Inicia sesión',
-  logoLabel: 'PantryHub',
+  logoLabel: 'MyBasket',
   fieldErrors: {
     ...loginStrings.fieldErrors,
     'weak-password': submitErrors['weak-password'],
@@ -64,7 +64,7 @@ export const recoveryStrings = {
   emailPlaceholder: 'Email',
   submit: 'Enviar código',
   backToSignIn: 'Volver a iniciar sesión',
-  logoLabel: 'PantryHub',
+  logoLabel: 'MyBasket',
   fieldErrors: loginStrings.fieldErrors,
   submitErrors,
 } as const;
@@ -78,7 +78,7 @@ export const confirmationStrings = {
   resendIn: 'Reenviar código en',
   resentMessage: 'Te enviamos un nuevo código',
   backToSignIn: 'Volver a iniciar sesión',
-  logoLabel: 'PantryHub',
+  logoLabel: 'MyBasket',
   fieldErrors: {
     required: 'Este campo es obligatorio',
     'invalid-code-format': 'Ingresa el código de 6 dígitos',
@@ -97,7 +97,7 @@ export const resetPasswordStrings = {
   resendIn: confirmationStrings.resendIn,
   resentMessage: confirmationStrings.resentMessage,
   backToSignIn: 'Volver a iniciar sesión',
-  logoLabel: 'PantryHub',
+  logoLabel: 'MyBasket',
   fieldErrors: {
     ...confirmationStrings.fieldErrors,
     'weak-password': submitErrors['weak-password'],
