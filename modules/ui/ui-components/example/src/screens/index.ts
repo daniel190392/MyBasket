@@ -11,3 +11,4 @@ export { IconButtonScreen } from './IconButtonScreen';
 export { MenuScreen } from './MenuScreen';
 export { ToastScreen } from './ToastScreen';
 export { DateFieldScreen } from './DateFieldScreen';
+export { DialogScreen } from './DialogScreen';

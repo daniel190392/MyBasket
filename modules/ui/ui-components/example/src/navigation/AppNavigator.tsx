@@ -17,6 +17,7 @@ import {
   MenuScreen,
   ToastScreen,
   DateFieldScreen,
+  DialogScreen,
 } from '../screens';
 
 // Learning note: the catalog is data-driven. Each CATALOG_ITEMS entry stores a
@@ -36,6 +37,7 @@ const SCREEN_COMPONENTS: Record<CatalogScreenName, React.ComponentType> = {
   MenuScreen,
   ToastScreen,
   DateFieldScreen,
+  DialogScreen,
 };
 
 const Stack = createStackNavigator<RootStackParamList>();
