@@ -110,7 +110,11 @@ export function PDialog({
       visible={isMounted}
       onRequestClose={onSafePress}
     >
-      <Animated.View style={[styles.root, { opacity: fade }]}>
+      {/* While it fades out it takes no touches: a second tap must not repeat an action. */}
+      <Animated.View
+        pointerEvents={isVisible ? 'auto' : 'none'}
+        style={[styles.root, { opacity: fade }]}
+      >
         {/* Not an element for the screen reader: the buttons close it. */}
         <Pressable
           accessible={false}
