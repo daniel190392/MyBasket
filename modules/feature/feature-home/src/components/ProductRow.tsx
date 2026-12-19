@@ -4,6 +4,7 @@ import {
   PBadge,
   PCard,
   PIcon,
+  PIconButton,
   borderRadius,
   borderWidth,
   colors,
@@ -30,6 +31,12 @@ type ProductRowProps = {
     accessibilityLabel: string;
     onPress: () => void;
   };
+  // Without it the row has no trash button. Expired products can only be
+  // removed, so they get this and no star.
+  removal?: {
+    accessibilityLabel: string;
+    onPress: () => void;
+  };
 };
 
 export function ProductRow({
@@ -38,6 +45,7 @@ export function ProductRow({
   expiration,
   isHighlighted = false,
   favorite,
+  removal,
 }: ProductRowProps) {
   return (
     <PCard style={isHighlighted ? styles.highlighted : undefined}>
@@ -67,6 +75,13 @@ export function ProductRow({
               filled={favorite.isFavorite}
             />
           </Pressable>
+        )}
+        {removal && (
+          <PIconButton
+            icon="trash"
+            accessibilityLabel={removal.accessibilityLabel}
+            onPress={removal.onPress}
+          />
         )}
       </View>
     </PCard>

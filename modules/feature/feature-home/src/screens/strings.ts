@@ -6,7 +6,7 @@ import type {
 import type { ProductErrorCode } from '../domain/repository/ProductRepositoryError';
 
 export const homeStrings = {
-  productsTab: 'Productos',
+  productsTab: 'Despensa',
   favoritesTab: 'Favoritos',
   addProductTitle: 'Añadir producto',
   placeholderCaption: 'Pantalla en construcción',
@@ -14,7 +14,6 @@ export const homeStrings = {
   searchPlaceholder: 'Buscar producto',
   menuButtonLabel: 'Abrir menú',
   allCategories: 'Todos',
-  expiredSection: 'Caducados',
   expiringSoonSection: 'Por caducar',
   restSection: 'Resto de la despensa',
   addProductButton: 'Añadir',
@@ -31,6 +30,13 @@ export const homeStrings = {
   loadError: 'No se pudieron cargar los productos',
   loadMoreError: 'No se pudieron cargar más productos',
   retry: 'Reintentar',
+  viewExpired: 'Ver caducados',
+  noCurrentTitle: 'No tienes productos vigentes',
+  noCurrentCaption: 'Los productos caducados están en la pestaña Caducados.',
+  noCurrentSearchTitle: (term: string) =>
+    `No hay productos vigentes que coincidan con «${term}»`,
+  noCurrentCategoryTitle: 'No hay productos vigentes en esta categoría',
+  noCurrentSearchCaption: 'Los productos caducados no se buscan aquí.',
 } as const;
 
 export const addProductStrings = {
@@ -66,6 +72,53 @@ const connectionErrorMessages: Record<
   server: 'El servidor no responde. Inténtalo de nuevo en unos minutos.',
   unauthorized: 'Tu sesión ya no es válida. Cierra sesión y vuelve a entrar.',
 };
+
+export const expiredStrings = {
+  tab: 'Caducados',
+  tabWithExpired: 'Caducados, hay productos caducados',
+  title: 'Caducados',
+  emptyTitle: 'No tienes productos caducados',
+  emptyCaption: 'Cuando algo caduque, aparecerá aquí.',
+  removeLabel: (name: string) => `Eliminar ${name}, caducado`,
+  removeTitle: '¿Eliminar este producto?',
+  removeMessage: (name: string) =>
+    `«${name}» se eliminará de la despensa. No se puede deshacer.`,
+  cancel: 'Cancelar',
+  remove: 'Eliminar',
+  removed: 'Producto eliminado',
+  addedToExpired: 'Producto añadido a Caducados',
+} as const;
+
+const REMOVE_FAILURE = 'No se pudo eliminar el producto.';
+
+export function removeErrorMessage(code: ProductErrorCode): string {
+  switch (code) {
+    case 'offline':
+      return `Sin conexión. ${REMOVE_FAILURE}`;
+    case 'server':
+      return `El servidor no responde. ${REMOVE_FAILURE}`;
+    case 'unauthorized':
+      return connectionErrorMessages.unauthorized;
+    default:
+      return `${REMOVE_FAILURE} Inténtalo de nuevo.`;
+  }
+}
+
+const LOAD_FAILURE = 'No se pudieron cargar tus productos.';
+
+// The banner says what failed and why; the retry is its own button.
+export function expiredLoadErrorMessage(code: ProductErrorCode): string {
+  switch (code) {
+    case 'offline':
+      return `Sin conexión. ${LOAD_FAILURE}`;
+    case 'server':
+      return `El servidor no responde. ${LOAD_FAILURE}`;
+    case 'unauthorized':
+      return connectionErrorMessages.unauthorized;
+    default:
+      return LOAD_FAILURE;
+  }
+}
 
 export function loadErrorMessage(code: ProductErrorCode): string {
   return code === 'unknown'

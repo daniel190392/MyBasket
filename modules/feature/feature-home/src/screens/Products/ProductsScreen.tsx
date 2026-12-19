@@ -27,6 +27,7 @@ import {
 } from 'ui-components';
 
 import { LoadMoreFooter } from '../../components/LoadMoreFooter';
+import { ProductsEmptyState } from './ProductsEmptyState';
 import { ProductRow } from '../../components/ProductRow';
 import { SectionHeader } from '../../components/SectionHeader';
 import { isFilterActive } from '../../domain/actions/productList';
@@ -51,10 +52,10 @@ import type { ProductCategory } from '../../domain/product/product';
 type ProductsScreenProps = {
   onAddProductPress: () => void;
   onEditProductsPress: () => void;
+  // Switches to the expired tab, for the empty states that point there.
+  onViewExpiredPress: () => void;
   // The menu belongs to the host: without this event there is no menu button.
   onMenuPress?: () => void;
-  // The tab bar covers the bottom inset; without it the screen must.
-  hasTabBar: boolean;
 };
 
 // Waits for the user to stop typing before asking the backend.
@@ -72,8 +73,8 @@ const LIST_BOTTOM_CLEARANCE = TOAST_BOTTOM + controlHeight.md + spacing.lg;
 export function ProductsScreen({
   onAddProductPress,
   onEditProductsPress,
+  onViewExpiredPress,
   onMenuPress,
-  hasTabBar,
 }: ProductsScreenProps) {
   const {
     status,
@@ -90,6 +91,7 @@ export function ProductsScreen({
     isRefreshing,
     hasRefreshFailed,
     toggleFavorite,
+    hasExpired,
   } = useProducts();
   const { toast, hideToast, highlightedId } = useListNotice();
   const [query, setQuery] = useState(filter.query);
@@ -126,10 +128,8 @@ export function ProductsScreen({
   );
 
   return (
-    <SafeAreaView
-      style={styles.screen}
-      edges={hasTabBar ? ['top'] : ['top', 'bottom']}
-    >
+    // The tab bar covers the bottom inset.
+    <SafeAreaView style={styles.screen} edges={['top']}>
       {/* The button is placed from this view, so it stays above the inset. */}
       <View style={styles.content}>
         <View style={styles.header}>
@@ -148,7 +148,9 @@ export function ProductsScreen({
                 label: editProductsStrings.editMenuItem,
                 icon: 'edit',
                 onPress: onEditProductsPress,
-                isDisabled: products.length === 0,
+                // Only with products already loaded: there is nothing to edit while the
+                // list loads or has failed.
+                isDisabled: status !== 'ready' || products.length === 0,
               },
             ]}
             renderTrigger={(open) => (
@@ -250,35 +252,14 @@ export function ProductsScreen({
               />
             }
             ListEmptyComponent={
-              !isFilterActive(filter) ? (
-                <View style={styles.emptyState}>
-                  <Text style={styles.emptyTitle}>
-                    {homeStrings.emptyPantryTitle}
-                  </Text>
-                  <Text style={styles.message}>
-                    {homeStrings.emptyPantryCaption}
-                  </Text>
-                  <PButton
-                    title={homeStrings.addFirstProductButton}
-                    icon="plus"
-                    onPress={onAddProductPress}
-                  />
-                </View>
-              ) : searchedTerm !== '' ? (
-                <View style={styles.emptyState}>
-                  <Text style={styles.message}>
-                    {homeStrings.noSearchResults(searchedTerm)}
-                  </Text>
-                  <PButton
-                    title={homeStrings.clearSearch}
-                    accessibilityRole="button"
-                    variant="secondary"
-                    onPress={clearSearch}
-                  />
-                </View>
-              ) : (
-                <Text style={styles.message}>{homeStrings.noResults}</Text>
-              )
+              <ProductsEmptyState
+                searchedTerm={searchedTerm}
+                isFilterActive={isFilterActive(filter)}
+                hasExpired={hasExpired}
+                onAddProductPress={onAddProductPress}
+                onViewExpiredPress={onViewExpiredPress}
+                onClearSearchPress={clearSearch}
+              />
             }
             onScrollToIndexFailed={onScrollToIndexFailed}
             stickySectionHeadersEnabled={false}

@@ -6,9 +6,10 @@ import {
   leaveFormField,
   validateProductForm,
 } from '../../domain/actions/productForm';
+import { expirationStatus } from '../../domain/product/expiration';
 import { productErrorCode } from '../../domain/repository/ProductRepositoryError';
 import { useProducts } from '../../state/ProductsProvider';
-import { addProductStrings } from '../strings';
+import { addProductStrings, expiredStrings } from '../strings';
 
 import type { ProductErrorCode } from '../../domain/repository/ProductRepositoryError';
 import type {
@@ -66,10 +67,16 @@ export function useAddProductForm(onProductAdded: () => void) {
     try {
       const product = await addProduct(result.draft);
       // Only after the repository answered: a failure shows no confirmation.
-      postNotice({
-        message: addProductStrings.added,
-        highlightProductId: product.id,
-      });
+      // An expired product goes to the other tab: there is no row to bring
+      // into view here, so the text says where it went.
+      if (expirationStatus(product, new Date()).level === 'expired') {
+        postNotice({ message: expiredStrings.addedToExpired });
+      } else {
+        postNotice({
+          message: addProductStrings.added,
+          highlightProductId: product.id,
+        });
+      }
       onProductAdded();
     } catch (error) {
       setSubmitErrorCode(productErrorCode(error));

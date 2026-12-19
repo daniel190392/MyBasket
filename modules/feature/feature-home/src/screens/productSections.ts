@@ -26,15 +26,17 @@ export function locateProduct(
   return null;
 }
 
-// A section without products is left out, header included.
+// The pantry shows only what can still be used. A section without products is
+// left out, header included.
 export function productSections(
   products: Product[],
   now: Date
 ): ProductSection[] {
-  const { expired, expiringSoon, rest } = groupByExpiration(products, now);
+  // The expired products have a tab of their own: the repository does not
+  // list them here, and one that crosses midnight leaves at the next load.
+  const { expiringSoon, rest } = groupByExpiration(products, now);
 
   return [
-    { title: homeStrings.expiredSection, data: expired },
     { title: homeStrings.expiringSoonSection, data: expiringSoon },
     { title: homeStrings.restSection, data: rest },
   ].filter((section) => section.data.length > 0);
