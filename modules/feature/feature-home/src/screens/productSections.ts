@@ -43,7 +43,9 @@ export function productSections(
 }
 
 // Products come ordered by expiration date, so while pages remain only the
-// last section can still grow; the others are already complete.
+// last section can still grow; the others are already complete. This holds
+// for the pantry list (`scope: current`, ascending); it would not for a list
+// that comes the other way, like the expired one.
 export function isSectionIncomplete(
   sections: ProductSection[],
   sectionIndex: number,

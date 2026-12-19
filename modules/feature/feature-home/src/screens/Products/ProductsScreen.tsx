@@ -140,7 +140,9 @@ export function ProductsScreen({
               onPress={onMenuPress}
             />
           )}
-          <Text style={styles.title}>{homeStrings.productsTitle}</Text>
+          <Text style={styles.title} accessibilityRole="header">
+            {homeStrings.productsTitle}
+          </Text>
           <View style={styles.headerSpacer} />
           <PMenu
             items={[
@@ -388,14 +390,6 @@ const styles = StyleSheet.create({
     color: colors.error,
     textAlign: 'center',
     paddingBottom: spacing.sm,
-  },
-  emptyState: {
-    alignItems: 'center',
-    gap: spacing.md,
-    paddingTop: spacing.xxl,
-  },
-  emptyTitle: {
-    ...textPresets.title,
   },
   toast: {
     position: 'absolute',

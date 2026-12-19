@@ -111,6 +111,24 @@ describe('the expired products state', () => {
     expect(result.current.hasExpired).toBe(false);
   });
 
+  it('reads the expired list again after removing one', async () => {
+    const repository = createRepository();
+    const { result } = await renderReady(repository);
+    const list = jest.spyOn(repository, 'list');
+
+    await act(async () => {
+      await result.current.removeExpiredProduct('old');
+    });
+
+    await waitFor(() =>
+      expect(list).toHaveBeenCalledWith(
+        expect.objectContaining({
+          scope: { kind: 'expired', today: '2026-10-15' },
+        })
+      )
+    );
+  });
+
   it('keeps the product when removing it fails', async () => {
     const repository = createRepository();
     const { result } = await renderReady(repository);

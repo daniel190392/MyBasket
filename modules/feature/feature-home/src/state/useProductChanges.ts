@@ -71,6 +71,10 @@ export function useProductChanges(
     async (productId: string) => {
       await repository.remove([productId]);
       expired.setProducts((current) => withoutProducts(current, [productId]));
+      // Read again, without waiting: it drops an older answer still in flight
+      // that would bring the product back, and tells whether more expired
+      // products remain in pages not loaded (the dot depends on it).
+      void expired.refresh();
     },
     [repository, expired]
   );
