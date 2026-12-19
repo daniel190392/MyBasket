@@ -12,3 +12,4 @@ export { MenuScreen } from './MenuScreen';
 export { ToastScreen } from './ToastScreen';
 export { BannerScreen } from './BannerScreen';
 export { DateFieldScreen } from './DateFieldScreen';
+export { DialogScreen } from './DialogScreen';

@@ -94,4 +94,12 @@ export const CATALOG_ITEMS = [
       'Date field that writes its separators, checks the date and opens a picker.',
     status: 'Ready',
   },
+  {
+    id: 'dialog',
+    screenName: 'DialogScreen',
+    title: 'PDialog',
+    description:
+      'Modal question with a safe action and a destructive or confirming one.',
+    status: 'Ready',
+  },
 ] as const;

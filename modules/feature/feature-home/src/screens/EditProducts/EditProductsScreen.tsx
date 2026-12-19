@@ -1,8 +1,9 @@
-import React, { useEffect, useMemo, useRef } from 'react';
-import { Alert, SectionList, StyleSheet, Text, View } from 'react-native';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { SectionList, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, usePreventRemove } from '@react-navigation/native';
-import { PButton, colors, spacing, textPresets } from 'ui-components';
+
+import { PButton, PDialog, colors, spacing, textPresets } from 'ui-components';
 
 import { LoadMoreFooter } from '../../components/LoadMoreFooter';
 import { EditableProductRow } from '../../components/EditableProductRow';
@@ -27,6 +28,8 @@ import {
 } from '../strings';
 import { useEditProducts } from './useEditProducts';
 
+import type { NavigationAction } from '@react-navigation/native';
+
 // The next page is requested when the end is this many screens away.
 const END_REACHED_THRESHOLD = 0.5;
 
@@ -46,21 +49,17 @@ export function EditProductsScreen({ onSaved }: EditProductsScreenProps) {
     [products, now]
   );
 
-  // Leaving with edits that were not saved asks first.
+  // Leaving with edits that were not saved asks first: the blocked exit waits
+  // here while the dialog is open.
+  const [blockedExit, setBlockedExit] = useState<NavigationAction | null>(null);
   usePreventRemove(edit.changeCount > 0 && !edit.isSaved, ({ data }) => {
-    Alert.alert(
-      editProductsStrings.discardTitle,
-      editProductsStrings.discardMessage,
-      [
-        { text: editProductsStrings.keepEditing, style: 'cancel' },
-        {
-          text: editProductsStrings.discard,
-          style: 'destructive',
-          onPress: () => navigation.dispatch(data.action),
-        },
-      ]
-    );
+    setBlockedExit(data.action);
   });
+  const keepEditing = () => setBlockedExit(null);
+  const discard = () => {
+    if (blockedExit) navigation.dispatch(blockedExit);
+    setBlockedExit(null);
+  };
 
   const onSavedRef = useRef(onSaved);
   onSavedRef.current = onSaved;
@@ -134,6 +133,17 @@ export function EditProductsScreen({ onSaved }: EditProductsScreenProps) {
           onPress={edit.save}
         />
       </SafeAreaView>
+
+      <PDialog
+        isVisible={blockedExit !== null}
+        variant="destructive"
+        title={editProductsStrings.discardTitle}
+        message={editProductsStrings.discardMessage}
+        safeLabel={editProductsStrings.keepEditing}
+        onSafePress={keepEditing}
+        actionLabel={editProductsStrings.discard}
+        onActionPress={discard}
+      />
     </View>
   );
 }
