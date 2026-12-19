@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "types": ["react-native"] },
+  "exclude": ["node_modules", "lib", "android", "src/**/__tests__"]
+}
