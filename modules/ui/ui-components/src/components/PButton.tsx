@@ -28,16 +28,21 @@ export interface PButtonProps extends Omit<
 > {
   title: string;
   onPress: (event: GestureResponderEvent) => void;
-  variant?: 'primary' | 'secondary';
+  /** `destructive` looks like `secondary` with the error color: for actions that delete or lose something. */
+  variant?: 'primary' | 'secondary' | 'destructive';
   /** Shown before the title, in the same color as the text. */
   icon?: IconName;
   isLoading?: boolean;
   isDisabled?: boolean;
 }
 
-function getTextColor(isPrimary: boolean, isDisabled: boolean): string {
+function getTextColor(
+  variant: NonNullable<PButtonProps['variant']>,
+  isDisabled: boolean
+): string {
   if (isDisabled) return colors.textDisabled;
-  return isPrimary ? colors.onPrimary : colors.primaryText;
+  if (variant === 'primary') return colors.onPrimary;
+  return variant === 'destructive' ? colors.error : colors.primaryText;
 }
 
 export function PButton({
@@ -50,9 +55,8 @@ export function PButton({
   style,
   ...rest
 }: PButtonProps) {
-  const isPrimary = variant === 'primary';
   const isInteractive = !isDisabled && !isLoading;
-  const textColor = getTextColor(isPrimary, isDisabled);
+  const textColor = getTextColor(variant, isDisabled);
 
   return (
     <TouchableOpacity
@@ -62,15 +66,13 @@ export function PButton({
       disabled={!isInteractive}
       style={[
         styles.base,
-        isPrimary ? styles.primaryContainer : styles.secondaryContainer,
+        variantStyles[variant],
         isDisabled && styles.disabledContainer,
         style,
       ]}
     >
       {isLoading ? (
-        <ActivityIndicator
-          color={isPrimary ? colors.onPrimary : colors.primaryText}
-        />
+        <ActivityIndicator color={getTextColor(variant, false)} />
       ) : (
         <View style={styles.content}>
           {icon && <PIcon name={icon} size={iconSize.md} color={textColor} />}
@@ -100,6 +102,11 @@ const styles = StyleSheet.create({
     borderWidth: borderWidth.medium,
     borderColor: colors.primaryText,
   },
+  destructiveContainer: {
+    backgroundColor: colors.surfaceInput,
+    borderWidth: borderWidth.medium,
+    borderColor: colors.error,
+  },
   disabledContainer: {
     backgroundColor: colors.backgroundDisabled,
     borderWidth: borderWidth.thin,
@@ -116,3 +123,9 @@ const styles = StyleSheet.create({
     fontWeight: typography.weights.medium,
   },
 });
+
+const variantStyles = {
+  primary: styles.primaryContainer,
+  secondary: styles.secondaryContainer,
+  destructive: styles.destructiveContainer,
+};

@@ -16,6 +16,9 @@ export const ButtonScreen = () => (
     <ShowcaseSection title="Secondary Button">
       <PButton title="Cancel" variant="secondary" onPress={ignorePress} />
     </ShowcaseSection>
+    <ShowcaseSection title="Destructive Button">
+      <PButton title="Discard" variant="destructive" onPress={ignorePress} />
+    </ShowcaseSection>
     <ShowcaseSection title="Button with Icon">
       <PButton
         title="Log out"

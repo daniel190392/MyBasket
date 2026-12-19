@@ -27,3 +27,5 @@ export type {
 } from './PDateField/PDateField';
 export { PToast } from './PToast';
 export type { PToastProps } from './PToast';
+export { PDialog } from './PDialog/PDialog';
+export type { PDialogProps } from './PDialog/PDialog';
