@@ -43,7 +43,7 @@ The folders under `modules/` are **families**. The first version is a monorepo, 
 
 ### `modules/ui/ui-components`
 
-UI library with the `P` prefix (`PButton`, `PCard`, `PBadge`, `PInput`, `PLink`, `PIcon`, `PChip`, `PFab`, `PIconButton`, `PMenu`, `PToast`, `PDateField`) and a theme (`colors`, `spacing`, typography, borders, shadows, `textPresets`). Built with `react-native-builder-bob` (`module` and `commonjs` targets, types via `tsc`) into `lib/`.
+UI library with the `P` prefix (`PButton`, `PCard`, `PBadge`, `PInput`, `PLink`, `PIcon`, `PChip`, `PFab`, `PIconButton`, `PMenu`, `PToast`, `PDateField`, `PDialog`) and a theme (`colors`, `spacing`, typography, borders, shadows, `textPresets`). Built with `react-native-builder-bob` (`module` and `commonjs` targets, types via `tsc`) into `lib/`.
 
 - Source code: `src/components` and `src/theme`; everything is exported from `src/index.ts`.
 - `example/` is an Expo showcase app with one screen per component.
