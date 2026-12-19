@@ -78,6 +78,21 @@ describe('createApiProductRepository', () => {
     );
   });
 
+  it('sends the scope together with the day on the device', async () => {
+    const { apiClient, request } = createApiClientReturning({
+      products: [],
+      nextCursor: null,
+    });
+
+    await createApiProductRepository(apiClient).list({
+      scope: { kind: 'expired', today: '2026-12-19' },
+    });
+
+    expect(request).toHaveBeenCalledWith(
+      '/products?scope=expired&today=2026-12-19'
+    );
+  });
+
   it('creates a product with a POST and returns it mapped', async () => {
     const { apiClient, request } = createApiClientReturning({
       productId: 'b2',

@@ -12,6 +12,7 @@ export type {
   ProductRepositoryError,
 } from './domain/repository/ProductRepositoryError';
 export type {
+  ListScope,
   ProductListRequest,
   ProductPage,
   ProductRepository,
