@@ -16,6 +16,7 @@ import {
   IconButtonScreen,
   MenuScreen,
   ToastScreen,
+  BannerScreen,
   DateFieldScreen,
   DialogScreen,
 } from '../screens';
@@ -36,6 +37,7 @@ const SCREEN_COMPONENTS: Record<CatalogScreenName, React.ComponentType> = {
   IconButtonScreen,
   MenuScreen,
   ToastScreen,
+  BannerScreen,
   DateFieldScreen,
   DialogScreen,
 };

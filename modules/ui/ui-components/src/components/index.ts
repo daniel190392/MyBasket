@@ -27,5 +27,7 @@ export type {
 } from './PDateField/PDateField';
 export { PToast } from './PToast';
 export type { PToastProps } from './PToast';
+export { PBanner } from './PBanner/PBanner';
+export type { PBannerProps, BannerVariant } from './PBanner/PBanner';
 export { PDialog } from './PDialog/PDialog';
 export type { PDialogProps } from './PDialog/PDialog';
