@@ -1,16 +1,22 @@
 import { act, waitFor } from '@testing-library/react-native';
 
-import { buildProduct } from '../../domain/product/__tests__/fixtures';
+import {
+  NOW,
+  buildProduct,
+} from '../../domain/product/__tests__/fixtures';
 import { InMemoryProductRepository } from '../../testing/InMemoryProductRepository';
+import { pinTodayTo } from '../../testing/fixedToday';
 import {
   renderProducts,
   repositoryError,
 } from '../../testing/renderProducts';
 
+pinTodayTo(NOW);
+
 const products = [
-  buildProduct({ id: 'a', name: 'Arroz', expirationDate: '2026-10-01' }),
-  buildProduct({ id: 'b', name: 'Bebida', expirationDate: '2026-10-02' }),
-  buildProduct({ id: 'c', name: 'Café', expirationDate: '2026-10-03' }),
+  buildProduct({ id: 'a', name: 'Arroz', expirationDate: '2026-11-01' }),
+  buildProduct({ id: 'b', name: 'Bebida', expirationDate: '2026-11-02' }),
+  buildProduct({ id: 'c', name: 'Café', expirationDate: '2026-11-03' }),
 ];
 
 const createRepository = (pageSize = 20) =>

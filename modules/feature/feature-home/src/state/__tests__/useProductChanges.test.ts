@@ -1,7 +1,11 @@
 import { act, waitFor } from '@testing-library/react-native';
 
-import { buildProduct } from '../../domain/product/__tests__/fixtures';
+import {
+  NOW,
+  buildProduct,
+} from '../../domain/product/__tests__/fixtures';
 import { InMemoryProductRepository } from '../../testing/InMemoryProductRepository';
+import { pinTodayTo } from '../../testing/fixedToday';
 import {
   renderProducts,
   repositoryError,
@@ -9,18 +13,20 @@ import {
 
 import type { ProductDraft } from '../../domain/product/product';
 
+pinTodayTo(NOW);
+
 const products = [
   buildProduct({
     id: 'a',
     name: 'Arroz',
     quantity: { count: 2 },
-    expirationDate: '2026-10-01',
+    expirationDate: '2026-11-01',
   }),
   buildProduct({
     id: 'b',
     name: 'Bebida',
     quantity: { count: 5 },
-    expirationDate: '2026-10-02',
+    expirationDate: '2026-11-02',
   }),
 ];
 
@@ -28,7 +34,7 @@ const draft: ProductDraft = {
   name: 'Zumo',
   category: 'drinks',
   quantity: { count: 1 },
-  expirationDate: '2026-10-03',
+  expirationDate: '2026-11-03',
 };
 
 const createRepository = () =>
