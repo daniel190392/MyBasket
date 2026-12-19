@@ -115,6 +115,8 @@ export function useProductList(repository: ProductRepository) {
     filter,
     changeFilter,
     reload,
+    // Pages are left on the server: the sections may still grow.
+    hasMorePages: nextCursor !== null,
     isLoadingMore,
     hasLoadMoreFailed,
     loadMore,
