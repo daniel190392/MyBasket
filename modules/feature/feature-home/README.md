@@ -15,7 +15,7 @@ src/
   ports/            BarcodeScanner, the camera port
   state/            ProductsProvider and useProducts (products shared by the screens)
   domain/           Product, expiration status, filtering, grouping and the port
-  testing/          in-memory repository (not exported, not built)
+  testing/          in-memory repository with `failNext` and `holdNext` for tests, and `renderProducts` (not exported, not built)
 ```
 
 ## Navigation
@@ -43,6 +43,10 @@ import { HomeNavigator } from 'feature-home';
 `productRepository` implements the `ProductRepository` port (`list`, `create`, `updateQuantities`, `remove` and, optionally, `setFavorite`). The host provides the adapter; switching the data source never touches a screen. `onMenuPress` is the event the feature sends out: the host decides what the menu is. Without it there is no menu button.
 
 `barcodeScanner` is an optional port for the camera (`BarcodeScanner`): a `Camera` view that calls `onBarcodeScanned(digits)` or `onFailure()`, and a `useCameraAccess` hook with the permission (`access`, `requestAccess`, `openSettings`). It must be a stable object. The scanning screen, with its states and texts, belongs to the feature. With the port, the add form offers an optional "scan barcode" button; without it there is no button. The code travels in `ProductDraft.barcode`; it does not fill in the form, and the host does not send it to the backend yet. The example uses `testing/FakeBarcodeScanner`.
+
+## State tests
+
+`state/__tests__` tests the products state through `ProductsProvider` and `useProducts` (rendered by `testing/renderProducts`), so the tests do not depend on how the state is split into hooks. They use `@testing-library/react-native` and `react-test-renderer` (development only) and the `react-native` Jest preset. That preset mocks `prettier`, which is not installed, so `jest.config.js` maps it to `testing/prettierStub.js`: do not use inline snapshots here. `InMemoryProductRepository.failNext(method, error)` makes the next call reject, and `holdNext(method)` keeps it waiting until the test settles it, to make an answer arrive late.
 
 ## Domain
 
