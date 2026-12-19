@@ -10,7 +10,6 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
-  PButton,
   PChip,
   PFab,
   PIcon,
@@ -22,11 +21,11 @@ import {
   colors,
   iconSize,
   spacing,
-  textPresets,
   typography,
 } from 'ui-components';
 
 import { LoadMoreFooter } from '../../components/LoadMoreFooter';
+import { ListErrorBanner } from './ListErrorBanner';
 import { ProductsEmptyState } from './ProductsEmptyState';
 import { ProductRow } from '../../components/ProductRow';
 import { SectionHeader } from '../../components/SectionHeader';
@@ -42,7 +41,6 @@ import {
   categoryLabels,
   editProductsStrings,
   homeStrings,
-  loadErrorMessage,
   productCountLabel,
   productCountSpoken,
 } from '../strings';
@@ -82,14 +80,15 @@ export function ProductsScreen({
     products,
     filter,
     changeFilter,
-    reload,
+    retryLoad,
     hasMorePages,
     isLoadingMore,
     hasLoadMoreFailed,
     loadMore,
     refresh,
     isRefreshing,
-    hasRefreshFailed,
+    refreshErrorCode,
+    isReloading,
     toggleFavorite,
     hasExpired,
   } = useProducts();
@@ -203,19 +202,30 @@ export function ProductsScreen({
           ))}
         </ScrollView>
 
-        {status === 'loading' && (
+        {status === 'loading' && !isReloading && (
           <View style={styles.centered}>
             <ActivityIndicator color={colors.primaryText} />
           </View>
         )}
 
-        {status === 'error' && (
+        {(status === 'error' || (status === 'loading' && isReloading)) && (
           <View style={styles.centered}>
-            <Text style={styles.message}>{loadErrorMessage(errorCode)}</Text>
-            <PButton
-              title={homeStrings.retry}
-              variant="secondary"
-              onPress={reload}
+            <ListErrorBanner
+              code={errorCode}
+              hasProducts={false}
+              isRetrying={isReloading}
+              onRetryPress={retryLoad}
+            />
+          </View>
+        )}
+
+        {status === 'ready' && refreshErrorCode !== null && (
+          <View style={styles.refreshBanner}>
+            <ListErrorBanner
+              code={refreshErrorCode}
+              hasProducts
+              isRetrying={isRefreshing}
+              onRetryPress={refresh}
             />
           </View>
         )}
@@ -231,18 +241,12 @@ export function ProductsScreen({
             ItemSeparatorComponent={ItemSeparator}
             refreshControl={
               <RefreshControl
-                refreshing={isRefreshing}
+                // The banner shows its own busy indicator while it retries.
+                refreshing={isRefreshing && refreshErrorCode === null}
                 onRefresh={refresh}
                 colors={[colors.primaryText]}
                 tintColor={colors.primaryText}
               />
-            }
-            ListHeaderComponent={
-              hasRefreshFailed ? (
-                <Text style={styles.refreshError}>
-                  {homeStrings.refreshError}
-                </Text>
-              ) : null
             }
             onEndReached={hasLoadMoreFailed ? undefined : loadMore}
             onEndReachedThreshold={END_REACHED_THRESHOLD}
@@ -378,18 +382,11 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: spacing.lg,
     paddingHorizontal: spacing.lg,
   },
-  message: {
-    ...textPresets.caption,
-    textAlign: 'center',
-  },
-  refreshError: {
-    ...textPresets.caption,
-    color: colors.error,
-    textAlign: 'center',
-    paddingBottom: spacing.sm,
+  refreshBanner: {
+    marginHorizontal: spacing.lg,
+    marginBottom: spacing.sm,
   },
   toast: {
     position: 'absolute',

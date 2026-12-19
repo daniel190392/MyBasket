@@ -40,10 +40,12 @@ interface ExpiredListState {
   isLoadingMore: boolean;
   hasLoadMoreFailed: boolean;
   loadMore: () => Promise<void>;
-  reload: () => void;
+  retryLoad: () => void;
+  isReloading: boolean;
   refresh: () => Promise<void>;
   isRefreshing: boolean;
-  hasRefreshFailed: boolean;
+  // Why the last refresh failed; `null` when it did not.
+  refreshErrorCode: ProductErrorCode | null;
 }
 
 interface ProductsContextValue {
@@ -56,6 +58,9 @@ interface ProductsContextValue {
   // Starts the list again from its first page.
   changeFilter: (change: Partial<ProductFilter>) => void;
   reload: () => void;
+  // The retry of a failed first load, and whether it is running.
+  retryLoad: () => void;
+  isReloading: boolean;
   // True while the server still has pages to give for this filter.
   hasMorePages: boolean;
   isLoadingMore: boolean;
@@ -64,7 +69,8 @@ interface ProductsContextValue {
   // Pull to refresh: keeps showing the list while it loads again.
   refresh: () => Promise<void>;
   isRefreshing: boolean;
-  hasRefreshFailed: boolean;
+  // Why the last refresh failed; `null` when it did not.
+  refreshErrorCode: ProductErrorCode | null;
   addProduct: (draft: ProductDraft) => Promise<Product>;
   // Both reject when the repository does and leave the list as it was.
   updateQuantities: (updates: QuantityUpdate[]) => Promise<void>;
@@ -104,13 +110,15 @@ export function ProductsProvider({
     filter,
     changeFilter,
     reload,
+    retryLoad,
+    isReloading,
     hasMorePages,
     isLoadingMore,
     hasLoadMoreFailed,
     loadMore,
     refresh,
     isRefreshing,
-    hasRefreshFailed,
+    refreshErrorCode,
   } = useProductList(repository, 'current', today);
   const expiredList = useProductList(repository, 'expired', today);
   const {
@@ -144,9 +152,10 @@ export function ProductsProvider({
     isLoadingMore: isLoadingMoreExpired,
     hasLoadMoreFailed: hasLoadMoreExpiredFailed,
     loadMore: loadMoreExpired,
-    reload: reloadExpired,
+    retryLoad: retryExpiredLoad,
+    isReloading: isReloadingExpired,
     isRefreshing: isRefreshingExpired,
-    hasRefreshFailed: hasRefreshExpiredFailed,
+    refreshErrorCode: refreshExpiredErrorCode,
   } = expiredList;
   const expired = useMemo(
     () => ({
@@ -157,10 +166,11 @@ export function ProductsProvider({
       isLoadingMore: isLoadingMoreExpired,
       hasLoadMoreFailed: hasLoadMoreExpiredFailed,
       loadMore: loadMoreExpired,
-      reload: reloadExpired,
+      retryLoad: retryExpiredLoad,
+      isReloading: isReloadingExpired,
       refresh: refreshExpired,
       isRefreshing: isRefreshingExpired,
-      hasRefreshFailed: hasRefreshExpiredFailed,
+      refreshErrorCode: refreshExpiredErrorCode,
     }),
     [
       expiredStatus,
@@ -170,10 +180,11 @@ export function ProductsProvider({
       isLoadingMoreExpired,
       hasLoadMoreExpiredFailed,
       loadMoreExpired,
-      reloadExpired,
+      retryExpiredLoad,
+      isReloadingExpired,
       refreshExpired,
       isRefreshingExpired,
-      hasRefreshExpiredFailed,
+      refreshExpiredErrorCode,
     ]
   );
   const hasExpired = expired.products.length > 0;
@@ -196,13 +207,15 @@ export function ProductsProvider({
       filter,
       changeFilter,
       reload,
+      retryLoad,
+      isReloading,
       hasMorePages,
       isLoadingMore,
       hasLoadMoreFailed,
       loadMore,
       refresh,
       isRefreshing,
-      hasRefreshFailed,
+      refreshErrorCode,
       addProduct,
       updateQuantities,
       removeProducts,
@@ -220,13 +233,15 @@ export function ProductsProvider({
       filter,
       changeFilter,
       reload,
+      retryLoad,
+      isReloading,
       hasMorePages,
       isLoadingMore,
       hasLoadMoreFailed,
       loadMore,
       refresh,
       isRefreshing,
-      hasRefreshFailed,
+      refreshErrorCode,
       addProduct,
       updateQuantities,
       removeProducts,

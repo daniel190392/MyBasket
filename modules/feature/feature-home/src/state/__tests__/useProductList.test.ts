@@ -1,15 +1,9 @@
 import { act, waitFor } from '@testing-library/react-native';
 
-import {
-  NOW,
-  buildProduct,
-} from '../../domain/product/__tests__/fixtures';
+import { NOW, buildProduct } from '../../domain/product/__tests__/fixtures';
 import { InMemoryProductRepository } from '../../testing/InMemoryProductRepository';
 import { pinTodayTo } from '../../testing/fixedToday';
-import {
-  renderProducts,
-  repositoryError,
-} from '../../testing/renderProducts';
+import { renderProducts, repositoryError } from '../../testing/renderProducts';
 
 pinTodayTo(NOW);
 
@@ -74,6 +68,56 @@ describe('the product list state', () => {
     expect(ids(result.current.products)).toEqual(['a', 'b', 'c']);
   });
 
+  it('marks the retry of a failed load while it runs', async () => {
+    const repository = createRepository();
+    repository.failNext('list', repositoryError('offline'));
+    const { result } = renderProducts(repository);
+    await waitFor(() => expect(result.current.status).toBe('error'));
+    expect(result.current.isReloading).toBe(false);
+
+    act(() => result.current.retryLoad());
+    expect(result.current.isReloading).toBe(true);
+
+    await waitFor(() => expect(result.current.status).toBe('ready'));
+    expect(result.current.isReloading).toBe(false);
+  });
+
+  it('does not mark a plain reload as a retry', async () => {
+    const { result } = await renderReady();
+
+    act(() => result.current.reload());
+
+    expect(result.current.status).toBe('loading');
+    expect(result.current.isReloading).toBe(false);
+    await waitFor(() => expect(result.current.status).toBe('ready'));
+  });
+
+  it('shows the failure again when a retry fails too', async () => {
+    const repository = createRepository();
+    repository.failNext('list', repositoryError('offline'));
+    const { result } = renderProducts(repository);
+    await waitFor(() => expect(result.current.status).toBe('error'));
+    repository.failNext('list', repositoryError('server'));
+
+    act(() => result.current.retryLoad());
+
+    await waitFor(() => expect(result.current.errorCode).toBe('server'));
+    expect(result.current.status).toBe('error');
+    expect(result.current.isReloading).toBe(false);
+  });
+
+  it('drops the list and shows the error when a filter fails to load', async () => {
+    const repository = createRepository();
+    const { result } = await renderReady(repository);
+    repository.failNext('list', repositoryError('offline'));
+
+    act(() => result.current.changeFilter({ category: 'dairy' }));
+
+    await waitFor(() => expect(result.current.status).toBe('error'));
+    expect(result.current.filter.category).toBe('dairy');
+    expect(result.current.errorCode).toBe('offline');
+  });
+
   it('does not load again for an identical filter', async () => {
     const repository = createRepository();
     const list = jest.spyOn(repository, 'list');
@@ -92,9 +136,7 @@ describe('the product list state', () => {
 
     act(() => result.current.changeFilter({ query: 'cafe' }));
 
-    await waitFor(() =>
-      expect(ids(result.current.products)).toEqual(['c'])
-    );
+    await waitFor(() => expect(ids(result.current.products)).toEqual(['c']));
     expect(result.current.filter.query).toBe('cafe');
   });
 
@@ -166,7 +208,7 @@ describe('the product list state', () => {
       await result.current.refresh();
     });
 
-    expect(result.current.hasRefreshFailed).toBe(true);
+    expect(result.current.refreshErrorCode).toBe('offline');
     expect(result.current.isRefreshing).toBe(false);
     expect(result.current.status).toBe('ready');
     expect(ids(result.current.products)).toEqual(['a', 'b', 'c']);
@@ -184,7 +226,29 @@ describe('the product list state', () => {
       await result.current.refresh();
     });
 
-    expect(result.current.hasRefreshFailed).toBe(false);
+    expect(result.current.refreshErrorCode).toBeNull();
+  });
+
+  it('keeps the failure cause while the retry of a refresh runs', async () => {
+    const repository = createRepository();
+    const { result } = await renderReady(repository);
+    repository.failNext('list', repositoryError('offline'));
+    await act(async () => {
+      await result.current.refresh();
+    });
+    const answer = repository.holdNext('list');
+    let retrying: Promise<void> = Promise.resolve();
+    act(() => {
+      retrying = result.current.refresh();
+    });
+
+    expect(result.current.isRefreshing).toBe(true);
+    expect(result.current.refreshErrorCode).toBe('offline');
+    await act(async () => {
+      answer.resolve();
+      await retrying;
+    });
+    expect(result.current.refreshErrorCode).toBeNull();
   });
 
   it('appends the next page on loadMore', async () => {
