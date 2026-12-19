@@ -80,6 +80,13 @@ export const CATALOG_ITEMS = [
     status: 'Ready',
   },
   {
+    id: 'banner',
+    screenName: 'BannerScreen',
+    title: 'PBanner',
+    description: 'Box with an icon and a message, with an optional action.',
+    status: 'Ready',
+  },
+  {
     id: 'date-field',
     screenName: 'DateFieldScreen',
     title: 'PDateField',
