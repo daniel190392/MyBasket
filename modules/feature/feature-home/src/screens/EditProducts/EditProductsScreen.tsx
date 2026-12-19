@@ -19,11 +19,12 @@ import {
   quantityLabel,
   quantityUnitLabel,
 } from '../productLabels';
-import { productSections } from '../productSections';
+import { isSectionIncomplete, productSections } from '../productSections';
 import { useNow } from '../useNow';
 import {
   editProductsStrings,
   productCountLabel,
+  productCountSpoken,
   saveErrorMessage,
 } from '../strings';
 import { useEditProducts } from './useEditProducts';
@@ -39,7 +40,7 @@ type EditProductsScreenProps = {
 
 export function EditProductsScreen({ onSaved }: EditProductsScreenProps) {
   const navigation = useNavigation();
-  const { products, isLoadingMore, hasLoadMoreFailed, loadMore } =
+  const { products, hasMorePages, isLoadingMore, hasLoadMoreFailed, loadMore } =
     useProducts();
   const edit = useEditProducts();
 
@@ -84,12 +85,21 @@ export function EditProductsScreen({ onSaved }: EditProductsScreenProps) {
             onRetryPress={loadMore}
           />
         }
-        renderSectionHeader={({ section }) => (
-          <SectionHeader
-            title={section.title}
-            countLabel={productCountLabel(section.data.length)}
-          />
-        )}
+        renderSectionHeader={({ section }) => {
+          const count = section.data.length;
+          const isIncomplete = isSectionIncomplete(
+            sections,
+            sections.indexOf(section),
+            hasMorePages
+          );
+          return (
+            <SectionHeader
+              title={section.title}
+              countLabel={productCountLabel(count, isIncomplete)}
+              spokenCount={productCountSpoken(count, isIncomplete)}
+            />
+          );
+        }}
         renderItem={({ item }) => {
           const count = currentCount(edit.changes, item);
           return (
