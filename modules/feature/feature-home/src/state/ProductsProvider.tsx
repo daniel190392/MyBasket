@@ -81,6 +81,12 @@ interface ProductsContextValue {
   hasExpired: boolean;
   // Rejects when the repository does and leaves the list as it was.
   removeExpiredProduct: (productId: string) => Promise<void>;
+  // Removes the given expired products in steps that report how many are
+  // gone. Rejects when a step fails for good; the earlier ones stay removed.
+  removeExpiredProducts: (
+    productIds: string[],
+    onProgress: (removed: number) => void
+  ) => Promise<void>;
   // Missing when favorites are not supported: screens offer no star then.
   toggleFavorite?: (productId: string) => void;
   // Leaves a confirmation for the list. It is not shown at once: the screen
@@ -126,6 +132,7 @@ export function ProductsProvider({
     updateQuantities,
     removeProducts,
     removeExpiredProduct,
+    removeExpiredProducts,
     toggleFavorite,
   } = useProductChanges(
     repository,
@@ -222,6 +229,7 @@ export function ProductsProvider({
       expired,
       hasExpired,
       removeExpiredProduct,
+      removeExpiredProducts,
       toggleFavorite,
       postNotice,
       takeNotice,
@@ -248,6 +256,7 @@ export function ProductsProvider({
       expired,
       hasExpired,
       removeExpiredProduct,
+      removeExpiredProducts,
       toggleFavorite,
       postNotice,
       takeNotice,
