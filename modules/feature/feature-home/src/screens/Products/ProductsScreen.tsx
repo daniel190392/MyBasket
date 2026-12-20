@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  ActivityIndicator,
   RefreshControl,
   ScrollView,
   SectionList,
@@ -24,6 +23,7 @@ import {
   typography,
 } from 'ui-components';
 
+import { ListSkeleton } from '../../components/ListSkeleton';
 import { LoadMoreFooter } from '../../components/LoadMoreFooter';
 import { ListErrorBanner } from './ListErrorBanner';
 import { ProductsEmptyState } from './ProductsEmptyState';
@@ -202,11 +202,7 @@ export function ProductsScreen({
           ))}
         </ScrollView>
 
-        {status === 'loading' && !isReloading && (
-          <View style={styles.centered}>
-            <ActivityIndicator color={colors.primaryText} />
-          </View>
-        )}
+        {status === 'loading' && !isReloading && <ListSkeleton />}
 
         {(status === 'error' || (status === 'loading' && isReloading)) && (
           <View style={styles.centered}>

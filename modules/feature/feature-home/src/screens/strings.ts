@@ -28,6 +28,7 @@ export const homeStrings = {
   addFirstProductButton: 'Añadir producto',
   loadMoreError: 'No se pudieron cargar más productos',
   retry: 'Reintentar',
+  loadingProducts: 'Cargando productos',
   viewExpired: 'Ver caducados',
   noCurrentTitle: 'No tienes productos vigentes',
   noCurrentCaption: 'Los productos caducados están en la pestaña Caducados.',
