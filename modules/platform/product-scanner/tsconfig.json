@@ -13,7 +13,8 @@
     "moduleResolution": "bundler",
     "allowSyntheticDefaultImports": true,
     "esModuleInterop": true,
-    "skipLibCheck": true
+    "skipLibCheck": true,
+    "types": ["jest", "react-native"]
   },
   "include": ["src/**/*"],
   "exclude": ["node_modules", "lib", "android"]

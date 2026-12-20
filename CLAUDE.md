@@ -81,7 +81,7 @@ React Native Fabric component with native code inside (`android/` in Kotlin; `io
 
 - `src/ProductScannerViewNativeComponent.ts` is the contract that codegen turns into the native view manager interface.
 - The host links it by depending on it; it needs no Gradle change.
-- Build: `npm run build` inside the module.
+- Build: `npm run build` inside the module. Tests: `npm test` (Jest, for the permission translation and the error classification).
 
 ### `modules/platform/date-picker`
 

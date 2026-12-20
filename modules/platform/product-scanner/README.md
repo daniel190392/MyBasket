@@ -54,7 +54,7 @@ Add `"product-scanner": "^1.0.0"` to the host `package.json` and run `npm instal
 
 ## Testing
 
-The module needs the native runtime, so it has no unit tests or example app; it is checked in a host. Not verified yet on a device.
+The camera itself needs the native runtime, so there is no example app and it is checked in a host. The pure logic has Jest tests (`npm test`): `toCameraAccess` (permission result to `granted`, `denied` or `blocked`) and `isBlockingScannerError`. `useCameraAccess` is not covered: it needs `PermissionsAndroid`, `AppState` and `Linking`, which would call for a mock library.
 
 ### Pending checks when a host uses the view
 
