@@ -19,6 +19,9 @@ const REPOSITORY_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '
 const HOST_DIRECTORY = join(REPOSITORY_ROOT, 'apps', 'host-android');
 const STATE_DIRECTORY = join(REPOSITORY_ROOT, 'scripts', 'host');
 const LAUNCH_ACTIVITY = 'com.example.androidhostapp/.AuthActivity';
+const EXIT_FAILURE = 1;
+const EXIT_USAGE = 2;
+const EXIT_SETUP = 3;
 const GRADLE_WRAPPER = join(HOST_DIRECTORY, process.platform === 'win32' ? 'gradlew.bat' : 'gradlew');
 
 function log(message) {
@@ -32,6 +35,11 @@ function requireDevice(adbPath) {
     .filter((line) => line.trim().endsWith('device'));
   if (devices.length === 0) {
     throw new SetupError('No emulator or device is connected. Start one and run the command again.');
+  }
+  if (devices.length > 1 && !process.env.ANDROID_SERIAL) {
+    throw new SetupError(
+      'More than one emulator or device is connected. Disconnect the others or set ANDROID_SERIAL to the one to use.',
+    );
   }
 }
 
@@ -74,13 +82,12 @@ async function prepare() {
 }
 
 async function metro() {
-  const adbPath = findAdb(readLocalProperties(HOST_DIRECTORY));
   const { pid, logPath } = await startMetro({
     hostDirectory: HOST_DIRECTORY,
     stateDirectory: STATE_DIRECTORY,
   });
   try {
-    reverseMetroPort(adbPath);
+    reverseMetroPort(findAdb(readLocalProperties(HOST_DIRECTORY, [])));
   } catch {
     log('Metro is up, but adb reverse failed: connect an emulator or device and run it again.');
   }
@@ -88,8 +95,8 @@ async function metro() {
   log('Stop it with "npm run host:metro:stop".');
 }
 
-function metroStop() {
-  const stopped = stopMetro({ stateDirectory: STATE_DIRECTORY });
+async function metroStop() {
+  const stopped = await stopMetro({ stateDirectory: STATE_DIRECTORY });
   if (!stopped) {
     log('No Metro started by this script was found.');
     return;
@@ -103,12 +110,12 @@ const commandName = process.argv[2];
 const command = COMMANDS[commandName];
 if (!command) {
   console.error(`Usage: node scripts/host/host.mjs <${Object.keys(COMMANDS).join('|')}>`);
-  process.exit(2);
+  process.exit(EXIT_USAGE);
 }
 
 try {
   await command();
 } catch (error) {
   console.error(`[host] ${error.message}`);
-  process.exit(error instanceof SetupError ? 3 : 1);
+  process.exit(error instanceof SetupError ? EXIT_SETUP : EXIT_FAILURE);
 }

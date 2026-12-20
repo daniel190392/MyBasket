@@ -26,9 +26,10 @@ export function isPortInUse(port) {
   });
 }
 
-async function waitUntilListening(port) {
+/** Resolves true when the port listens, false on timeout or when the process exits first. */
+async function waitUntilListening(port, hasExited) {
   const deadline = Date.now() + STARTUP_TIMEOUT_MS;
-  while (Date.now() < deadline) {
+  while (Date.now() < deadline && !hasExited()) {
     if (await isPortInUse(port)) return true;
     await sleep(POLL_INTERVAL_MS);
   }
@@ -66,25 +67,35 @@ export async function startMetro({ hostDirectory, stateDirectory }) {
   });
   child.unref();
   closeSync(logDescriptor);
-  writeFileSync(join(stateDirectory, '.metro.pid'), String(child.pid));
+  let exited = false;
+  child.once('exit', () => {
+    exited = true;
+  });
+  const pidPath = join(stateDirectory, '.metro.pid');
+  writeFileSync(pidPath, String(child.pid));
 
-  if (!(await waitUntilListening(METRO_PORT))) {
-    killProcessTree(child.pid);
-    throw new Error(`Metro did not listen on ${METRO_PORT} in time. See ${logPath}.`);
+  if (!(await waitUntilListening(METRO_PORT, () => exited))) {
+    rmSync(pidPath, { force: true });
+    if (!exited) killProcessTree(child.pid);
+    throw new Error(`Metro did not start listening on ${METRO_PORT}. See ${logPath}.`);
   }
   return { pid: child.pid, logPath };
 }
 
-/** Stops the Metro this script started, by its recorded PID. */
-export function stopMetro({ stateDirectory }) {
+/**
+ * Stops the Metro this script started, by its recorded PID. If nothing listens on the
+ * port any more the PID may belong to an unrelated process, so it is not killed.
+ * The PID file is removed only when it is safe: after the kill worked or the port is free.
+ */
+export async function stopMetro({ stateDirectory, port = METRO_PORT }) {
   const pidPath = join(stateDirectory, '.metro.pid');
   if (!existsSync(pidPath)) return null;
   const pid = Number(readFileSync(pidPath, 'utf8'));
-  rmSync(pidPath);
-  try {
-    killProcessTree(pid);
-  } catch {
+  if (!(await isPortInUse(port))) {
+    rmSync(pidPath);
     return { pid, alreadyStopped: true };
   }
+  killProcessTree(pid);
+  rmSync(pidPath);
   return { pid, alreadyStopped: false };
 }

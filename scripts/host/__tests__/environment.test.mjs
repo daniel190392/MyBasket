@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { SetupError, findAdb, findJdk, parseProperties } from '../environment.mjs';
+import { SetupError, findAdb, findJdk, javaMajorVersion, parseProperties } from '../environment.mjs';
 
 test('parses properties, skipping comments and unescaping Windows paths', () => {
   const properties = parseProperties(
@@ -37,4 +37,18 @@ test('findAdb uses the sdk.dir of local.properties first', () => {
 
 test('findAdb explains what to set when the SDK is not found', () => {
   assert.throws(() => findAdb({}, {}, () => false), SetupError);
+});
+
+test('reads the major version of old and new release files', () => {
+  assert.equal(javaMajorVersion('/jdk', () => 'JAVA_VERSION="17.0.9"\n'), 17);
+  assert.equal(javaMajorVersion('/jdk', () => 'JAVA_VERSION="1.8.0_392"\n'), 8);
+  assert.equal(javaMajorVersion('/jdk', () => null), null);
+});
+
+test('findJdk skips a JAVA_HOME older than 17 and takes the next valid JDK', () => {
+  const exists = () => true;
+  const readRelease = (jdkHome) =>
+    jdkHome === '/old-jdk' ? 'JAVA_VERSION="11.0.2"' : 'JAVA_VERSION="21.0.1"';
+  const jdk = findJdk({ JAVA_HOME: '/old-jdk' }, exists, readRelease);
+  assert.notEqual(jdk, '/old-jdk');
 });
