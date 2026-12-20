@@ -8,11 +8,11 @@ Architecture rule: `.claude/rules/feature-module-architecture.md`.
 
 ```
 src/
-  index.ts          public API: HomeNavigator and the ProductRepository and BarcodeScanner ports
+  index.ts          public API: HomeNavigator and the ProductRepository, BarcodeScanner and DatePicker ports
   navigation/       HomeNavigator (container, stack, tabs) and typed param lists
   screens/          one folder per screen, their strings and the label helpers
   components/       the pieces of the lists (product rows, section header, load-more footer)
-  ports/            BarcodeScanner, the camera port
+  ports/            BarcodeScanner (the camera) and DatePicker (the system calendar)
   state/            ProductsProvider and useProducts (products shared by the screens)
   domain/           Product, expiration status, filtering, grouping and the port
   testing/          in-memory repository with `failNext` and `holdNext` for tests, and `renderProducts` (not exported, not built)
@@ -43,6 +43,8 @@ import { HomeNavigator } from 'feature-home';
 `productRepository` implements the `ProductRepository` port (`list`, `create`, `updateQuantities`, `remove` and, optionally, `setFavorite`). The host provides the adapter; switching the data source never touches a screen. `onMenuPress` is the event the feature sends out: the host decides what the menu is. Without it there is no menu button.
 
 `barcodeScanner` is an optional port for the camera (`BarcodeScanner`): a `Camera` view that calls `onBarcodeScanned(digits)` or `onFailure()`, and a `useCameraAccess` hook with the permission (`access`, `requestAccess`, `openSettings`). It must be a stable object. The scanning screen, with its states and texts, belongs to the feature. With the port, the add form offers an optional "scan barcode" button; without it there is no button. The code travels in `ProductDraft.barcode`; it does not fill in the form, and the host does not send it to the backend yet. The example uses `testing/FakeBarcodeScanner`.
+
+`datePicker` is an optional port for the system calendar (`DatePicker`): `pick({ initialDate?, maxDate? })` resolves the chosen day as `YYYY-MM-DD`, resolves `null` when the user cancels and rejects when the calendar cannot be shown. The platform `date-picker` module already has this shape, so the host passes it as it is. With the port, the date field of the add form shows a calendar button that opens on the typed date (today when it is empty or not a valid date) and does not let choose beyond today plus ten years; a day chosen there goes through the same checks and the same expiry warning as a typed one. Without the port the date is only typed and there is no button. If the calendar fails to open, the typed date stays as it was. The example and the tests use `testing/FakeDatePicker`.
 
 ## State tests
 
