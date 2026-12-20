@@ -129,6 +129,7 @@ AI is treated as a team member that has to follow the project's engineering stan
   - `create-auth-module` scaffolds a new auth module that follows the architecture.
   - `create-design-system-module` scaffolds a new UI library.
   - `upgrade-react-native` bumps React Native across the monorepo and verifies the Android host with a script.
+  - `run-host` prepares and runs the Android host with the `host:*` scripts.
 - **Specialized subagent**: an independent, read-only security auditor that checks the whole repository against the project's security rules and OWASP MASVS and reports unmet controls with `path:line` evidence. It never edits files; its findings drive the hardening commits. It is kept outside this repository.
 - **Guardrails.** The assistant must ask for explicit authorization before every `git push`, scan every commit for secrets, and cannot write credentials into code or configuration.
 
@@ -148,11 +149,13 @@ npm run build --workspace modules/ui/ui-components
 npm test --workspace modules/auth/auth-flow
 npm test --workspace modules/feature/feature-home
 
-# Run the Android host
-cd apps/host-android
-npm start                        # starts Metro
-# then run the app from Android Studio, or ./gradlew installDebug
+# Run the Android host (with an emulator or device connected)
+npm run host:prepare              # rebuilds stale module libs, installs and launches the app
+npm run host:metro                # starts Metro with a clean cache in the background
+npm run host:metro:stop           # stops that Metro by its PID
 ```
+
+`host:prepare` rebuilds only the modules whose sources changed since their last build, and the modules that consume them, so the host never runs a stale `lib/`. It finds the JDK (`JAVA_HOME`, Android Studio's bundled one or `~/.jdks`) and `adb` on its own and fails with a message that says what is missing. It needs `apps/host-android/local.properties` and never writes it. The scripts live in `scripts/host/`; their tests run with `npm run test:scripts`. You can still start Metro by hand with `npm start` in `apps/host-android` and build from Android Studio.
 
 Copy `apps/host-android/local.properties.example` to `local.properties` and fill in the authentication client and endpoint and the API base URL of your backend; that file is git-ignored. Each module has its own `example/` showcase app (Expo) that can be run independently, for example the home feature on an in-memory repository:
 
