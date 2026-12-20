@@ -114,16 +114,16 @@ export const removeLoadedStrings = {
   menuItem: 'Eliminar productos',
   confirmTitle: '¿Eliminar productos?',
   confirmMessage: (count: number, hasMorePages: boolean) => {
+    const loaded = hasMorePages ? ' cargados en la lista' : ' de la lista';
     const what = plural(
       count,
-      'Se eliminará el producto caducado',
-      `Se eliminarán los ${count} productos caducados`
+      `Se eliminará el producto caducado${loaded}.`,
+      `Se eliminarán los ${count} productos caducados${loaded}.`
     );
-    const where = hasMorePages ? 'que ves en la lista' : 'de la lista';
     const moreNotice = hasMorePages
-      ? ' Puede haber más caducados que aún no se han cargado y esos no se eliminarán.'
+      ? ' Hay más caducados sin cargar y no se eliminarán.'
       : '';
-    return `${what} ${where}.${moreNotice} No se puede deshacer.`;
+    return `${what}${moreNotice} No se puede deshacer.`;
   },
   confirmAction: (count: number) => `Eliminar ${count}`,
   progress: (removed: number, total: number) =>

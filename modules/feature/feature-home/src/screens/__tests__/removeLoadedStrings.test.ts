@@ -17,8 +17,8 @@ describe('the confirmation of removing the products on screen', () => {
   it('warns that unloaded expired products are not removed', () => {
     const message = removeLoadedStrings.confirmMessage(20, true);
 
-    expect(message).toContain('que ves en la lista');
-    expect(message).toContain('esos no se eliminarán');
+    expect(message).toContain('cargados en la lista');
+    expect(message).toContain('y no se eliminarán');
     expect(removeLoadedStrings.removed(20, true)).toBe(
       '20 productos eliminados. Quedan más caducados.'
     );
