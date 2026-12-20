@@ -127,8 +127,19 @@ export const categoryLabels: Record<ProductCategory, string> = {
   dairy: 'Lácteos',
 };
 
-export function productCountLabel(count: number): string {
+// An incomplete count ("12+ productos") is a lower bound: more pages remain.
+export function productCountLabel(count: number, isIncomplete = false): string {
+  if (isIncomplete) return `${count}+ productos`;
   return count === 1 ? '1 producto' : `${count} productos`;
+}
+
+// "+" is not read aloud reliably by screen readers.
+export function productCountSpoken(
+  count: number,
+  isIncomplete = false
+): string {
+  if (isIncomplete) return `${count} o más productos`;
+  return productCountLabel(count);
 }
 
 export function unitsWord(count: number): string {

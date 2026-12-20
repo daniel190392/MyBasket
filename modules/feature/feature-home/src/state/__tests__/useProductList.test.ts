@@ -193,6 +193,17 @@ describe('the product list state', () => {
     expect(result.current.isLoadingMore).toBe(false);
   });
 
+  it('says whether more pages remain', async () => {
+    const { result } = await renderReady(createRepository(2));
+    expect(result.current.hasMorePages).toBe(true);
+
+    await act(async () => {
+      await result.current.loadMore();
+    });
+
+    expect(result.current.hasMorePages).toBe(false);
+  });
+
   it('does not repeat a product the next page returns again', async () => {
     const repository = createRepository(2);
     const { result } = await renderReady(repository);

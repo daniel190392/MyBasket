@@ -39,3 +39,13 @@ export function productSections(
     { title: homeStrings.restSection, data: rest },
   ].filter((section) => section.data.length > 0);
 }
+
+// Products come ordered by expiration date, so while pages remain only the
+// last section can still grow; the others are already complete.
+export function isSectionIncomplete(
+  sections: ProductSection[],
+  sectionIndex: number,
+  hasMorePages: boolean
+): boolean {
+  return hasMorePages && sectionIndex === sections.length - 1;
+}

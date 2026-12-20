@@ -37,6 +37,8 @@ interface ProductsContextValue {
   // Starts the list again from its first page.
   changeFilter: (change: Partial<ProductFilter>) => void;
   reload: () => void;
+  // True while the server still has pages to give for this filter.
+  hasMorePages: boolean;
   isLoadingMore: boolean;
   hasLoadMoreFailed: boolean;
   loadMore: () => Promise<void>;
@@ -76,6 +78,7 @@ export function ProductsProvider({
     filter,
     changeFilter,
     reload,
+    hasMorePages,
     isLoadingMore,
     hasLoadMoreFailed,
     loadMore,
@@ -104,6 +107,7 @@ export function ProductsProvider({
       filter,
       changeFilter,
       reload,
+      hasMorePages,
       isLoadingMore,
       hasLoadMoreFailed,
       loadMore,
@@ -124,6 +128,7 @@ export function ProductsProvider({
       filter,
       changeFilter,
       reload,
+      hasMorePages,
       isLoadingMore,
       hasLoadMoreFailed,
       loadMore,

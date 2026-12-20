@@ -1,4 +1,8 @@
-import { locateProduct, productSections } from '../productSections';
+import {
+  isSectionIncomplete,
+  locateProduct,
+  productSections,
+} from '../productSections';
 import { buildProduct, NOW } from '../../domain/product/__tests__/fixtures';
 
 const titles = (dates: string[]) =>
@@ -51,5 +55,24 @@ describe('locateProduct', () => {
   it('is null when the list does not show the product', () => {
     expect(locateProduct(sections, 'missing')).toBeNull();
     expect(locateProduct([], 'a')).toBeNull();
+  });
+});
+
+describe('isSectionIncomplete', () => {
+  const sections = productSections(
+    [
+      buildProduct({ id: 'a', expirationDate: '2026-10-01' }),
+      buildProduct({ id: 'b', expirationDate: '2027-01-01' }),
+    ],
+    NOW
+  );
+
+  it('marks only the last section while pages remain', () => {
+    expect(isSectionIncomplete(sections, 0, true)).toBe(false);
+    expect(isSectionIncomplete(sections, 1, true)).toBe(true);
+  });
+
+  it('marks none once everything is loaded', () => {
+    expect(isSectionIncomplete(sections, 1, false)).toBe(false);
   });
 });

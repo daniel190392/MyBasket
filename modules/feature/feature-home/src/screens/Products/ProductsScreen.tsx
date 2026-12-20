@@ -35,7 +35,7 @@ import { useDebouncedValue } from './useDebouncedValue';
 import { useListNotice } from './useListNotice';
 import { useScrollToProduct } from './useScrollToProduct';
 import { expirationBadge, quantityLabel } from '../productLabels';
-import { productSections } from '../productSections';
+import { isSectionIncomplete, productSections } from '../productSections';
 import { useNow } from '../useNow';
 import {
   categoryLabels,
@@ -43,6 +43,7 @@ import {
   homeStrings,
   loadErrorMessage,
   productCountLabel,
+  productCountSpoken,
 } from '../strings';
 
 import type { ProductCategory } from '../../domain/product/product';
@@ -81,6 +82,7 @@ export function ProductsScreen({
     filter,
     changeFilter,
     reload,
+    hasMorePages,
     isLoadingMore,
     hasLoadMoreFailed,
     loadMore,
@@ -280,12 +282,21 @@ export function ProductsScreen({
             }
             onScrollToIndexFailed={onScrollToIndexFailed}
             stickySectionHeadersEnabled={false}
-            renderSectionHeader={({ section }) => (
-              <SectionHeader
-                title={section.title}
-                countLabel={productCountLabel(section.data.length)}
-              />
-            )}
+            renderSectionHeader={({ section }) => {
+              const count = section.data.length;
+              const isIncomplete = isSectionIncomplete(
+                sections,
+                sections.indexOf(section),
+                hasMorePages
+              );
+              return (
+                <SectionHeader
+                  title={section.title}
+                  countLabel={productCountLabel(count, isIncomplete)}
+                  spokenCount={productCountSpoken(count, isIncomplete)}
+                />
+              );
+            }}
             renderItem={({ item }) => (
               <ProductRow
                 name={item.name}
