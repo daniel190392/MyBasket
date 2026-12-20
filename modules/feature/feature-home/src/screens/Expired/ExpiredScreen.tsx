@@ -108,7 +108,7 @@ export function ExpiredScreen({ onMenuPress }: ExpiredScreenProps) {
                 refreshing={
                   expired.isRefreshing && expired.refreshErrorCode === null
                 }
-                onRefresh={expired.refresh}
+                onRefresh={removeLoaded.isBusy ? undefined : expired.refresh}
                 colors={[colors.primaryText]}
                 tintColor={colors.primaryText}
               />

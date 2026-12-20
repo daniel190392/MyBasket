@@ -112,7 +112,6 @@ const plural = (count: number, one: string, many: string) =>
 
 export const removeLoadedStrings = {
   menuItem: 'Eliminar productos',
-  menuItemLabel: 'Eliminar los productos caducados que se muestran en pantalla',
   confirmTitle: '¿Eliminar productos?',
   confirmMessage: (count: number, hasMorePages: boolean) => {
     const what = plural(
