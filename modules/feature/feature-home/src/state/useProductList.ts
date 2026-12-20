@@ -29,13 +29,18 @@ export function useProductList(
   const [status, setStatus] = useState<ProductsStatus>('loading');
   const [errorCode, setErrorCode] = useState<ProductErrorCode>('unknown');
   const [isRefreshing, setIsRefreshing] = useState(false);
-  const [hasRefreshFailed, setHasRefreshFailed] = useState(false);
+  // Why the last refresh failed, kept while the retry runs so the banner does
+  // not blink; `null` once a refresh or a new load succeeds.
+  const [refreshErrorCode, setRefreshErrorCode] =
+    useState<ProductErrorCode | null>(null);
   const [products, setProducts] = useState<Product[]>([]);
   const [filter, setFilter] = useState<ProductFilter>(NO_FILTER);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [hasLoadMoreFailed, setHasLoadMoreFailed] = useState(false);
   const [reloadCount, setReloadCount] = useState(0);
+  // A retry of a failed load: the screen keeps the banner (busy) meanwhile.
+  const [isReloading, setIsReloading] = useState(false);
   // Counts the times the list starts again, so an answer to a request made
   // for an older list (another filter, a refresh) is thrown away.
   const listVersion = useRef(0);
@@ -44,6 +49,7 @@ export function useProductList(
     let isCancelled = false;
     listVersion.current += 1;
     setStatus('loading');
+    setRefreshErrorCode(null);
     setIsLoadingMore(false);
     setHasLoadMoreFailed(false);
 
@@ -54,11 +60,13 @@ export function useProductList(
         setProducts(page.products);
         setNextCursor(page.nextCursor);
         setStatus('ready');
+        setIsReloading(false);
       })
       .catch((error: unknown) => {
         if (isCancelled) return;
         setErrorCode(productErrorCode(error));
         setStatus('error');
+        setIsReloading(false);
       });
 
     return () => {
@@ -80,10 +88,16 @@ export function useProductList(
     setReloadCount((count) => count + 1);
   }, []);
 
+  // The retry offered by the error banner, which stays on screen (busy) while
+  // the list loads again. `reload` alone shows the plain loading indicator.
+  const retryLoad = useCallback(() => {
+    setIsReloading(true);
+    reload();
+  }, [reload]);
+
   const refresh = useCallback(async () => {
     const version = (listVersion.current += 1);
     setIsRefreshing(true);
-    setHasRefreshFailed(false);
     setIsLoadingMore(false);
     setHasLoadMoreFailed(false);
     try {
@@ -93,8 +107,11 @@ export function useProductList(
       if (version !== listVersion.current) return;
       setProducts(page.products);
       setNextCursor(page.nextCursor);
-    } catch {
-      if (version === listVersion.current) setHasRefreshFailed(true);
+      setRefreshErrorCode(null);
+    } catch (error) {
+      if (version === listVersion.current) {
+        setRefreshErrorCode(productErrorCode(error));
+      }
     } finally {
       setIsRefreshing(false);
     }
@@ -129,6 +146,8 @@ export function useProductList(
     filter,
     changeFilter,
     reload,
+    retryLoad,
+    isReloading,
     // Pages are left on the server: the sections may still grow.
     hasMorePages: nextCursor !== null,
     isLoadingMore,
@@ -136,6 +155,6 @@ export function useProductList(
     loadMore,
     refresh,
     isRefreshing,
-    hasRefreshFailed,
+    refreshErrorCode,
   };
 }

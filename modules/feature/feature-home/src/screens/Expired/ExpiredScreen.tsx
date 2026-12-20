@@ -21,14 +21,10 @@ import {
 
 import { LoadMoreFooter } from '../../components/LoadMoreFooter';
 import { ProductRow } from '../../components/ProductRow';
+import { ListErrorBanner } from '../Products/ListErrorBanner';
 import { useProducts } from '../../state/ProductsProvider';
 import { expirationBadge, quantityLabel } from '../productLabels';
-import {
-  expiredLoadErrorMessage,
-  expiredStrings,
-  homeStrings,
-  removeErrorMessage,
-} from '../strings';
+import { expiredStrings, homeStrings, removeErrorMessage } from '../strings';
 import { useNow } from '../useNow';
 import { useExpiredRemoval } from './useExpiredRemoval';
 
@@ -70,21 +66,32 @@ export function ExpiredScreen({ onMenuPress }: ExpiredScreenProps) {
           </View>
         )}
 
-        {expired.status === 'loading' && (
+        {expired.status === 'loading' && !expired.isReloading && (
           <View style={styles.centered}>
             <ActivityIndicator color={colors.primaryText} />
           </View>
         )}
 
-        {expired.status === 'error' && (
+        {(expired.status === 'error' ||
+          (expired.status === 'loading' && expired.isReloading)) && (
           // Never "no expired products": nothing is known yet.
           <View style={styles.centered}>
-            <PBanner
-              variant="danger"
-              icon="alertTriangle"
-              message={expiredLoadErrorMessage(expired.errorCode)}
-              actionLabel={homeStrings.retry}
-              onActionPress={expired.reload}
+            <ListErrorBanner
+              code={expired.errorCode}
+              hasProducts={false}
+              isRetrying={expired.isReloading}
+              onRetryPress={expired.retryLoad}
+            />
+          </View>
+        )}
+
+        {expired.status === 'ready' && expired.refreshErrorCode !== null && (
+          <View style={styles.refreshBanner}>
+            <ListErrorBanner
+              code={expired.refreshErrorCode}
+              hasProducts
+              isRetrying={expired.isRefreshing}
+              onRetryPress={expired.refresh}
             />
           </View>
         )}
@@ -97,22 +104,13 @@ export function ExpiredScreen({ onMenuPress }: ExpiredScreenProps) {
             ItemSeparatorComponent={ItemSeparator}
             refreshControl={
               <RefreshControl
-                refreshing={expired.isRefreshing}
+                refreshing={
+                  expired.isRefreshing && expired.refreshErrorCode === null
+                }
                 onRefresh={expired.refresh}
                 colors={[colors.primaryText]}
                 tintColor={colors.primaryText}
               />
-            }
-            ListHeaderComponent={
-              expired.hasRefreshFailed ? (
-                <View style={styles.refreshBanner}>
-                  <PBanner
-                    variant="warning"
-                    icon="alertTriangle"
-                    message={homeStrings.refreshError}
-                  />
-                </View>
-              ) : null
             }
             onEndReached={
               expired.hasLoadMoreFailed ? undefined : expired.loadMore
@@ -202,7 +200,8 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.sm,
   },
   refreshBanner: {
-    paddingBottom: spacing.sm,
+    marginHorizontal: spacing.lg,
+    marginBottom: spacing.sm,
   },
   list: {
     paddingHorizontal: spacing.lg,

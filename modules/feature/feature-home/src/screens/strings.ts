@@ -26,8 +26,6 @@ export const homeStrings = {
   emptyPantryTitle: 'Tu despensa está vacía',
   emptyPantryCaption: 'Añade tu primer producto para controlar su caducidad',
   addFirstProductButton: 'Añadir producto',
-  refreshError: 'No se pudo actualizar. Desliza hacia abajo para reintentar.',
-  loadError: 'No se pudieron cargar los productos',
   loadMoreError: 'No se pudieron cargar más productos',
   retry: 'Reintentar',
   viewExpired: 'Ver caducados',
@@ -107,26 +105,39 @@ export function removeErrorMessage(code: ProductErrorCode): string {
   }
 }
 
-const LOAD_FAILURE = 'No se pudieron cargar tus productos.';
+// The list failed to load or refresh. With products on screen the banner only
+// warns (the list still serves); without them it is the whole answer.
+// `unauthorized` has no retry: trying again cannot fix it.
+const LAST_DATA = 'Mostrando los últimos datos cargados.';
+const listErrorMessages: Record<
+  ProductErrorCode,
+  { withProducts: string; withoutProducts: string }
+> = {
+  offline: {
+    withProducts: `Sin conexión. ${LAST_DATA}`,
+    withoutProducts: 'Sin conexión. No se pudieron cargar tus productos.',
+  },
+  server: {
+    withProducts: `El servidor no responde. ${LAST_DATA}`,
+    withoutProducts:
+      'El servidor no responde. Inténtalo de nuevo en unos minutos.',
+  },
+  unknown: {
+    withProducts: `No se pudo actualizar. ${LAST_DATA}`,
+    withoutProducts: 'No se pudieron cargar tus productos.',
+  },
+  unauthorized: {
+    withProducts: connectionErrorMessages.unauthorized,
+    withoutProducts: connectionErrorMessages.unauthorized,
+  },
+};
 
-// The banner says what failed and why; the retry is its own button.
-export function expiredLoadErrorMessage(code: ProductErrorCode): string {
-  switch (code) {
-    case 'offline':
-      return `Sin conexión. ${LOAD_FAILURE}`;
-    case 'server':
-      return `El servidor no responde. ${LOAD_FAILURE}`;
-    case 'unauthorized':
-      return connectionErrorMessages.unauthorized;
-    default:
-      return LOAD_FAILURE;
-  }
-}
-
-export function loadErrorMessage(code: ProductErrorCode): string {
-  return code === 'unknown'
-    ? homeStrings.loadError
-    : connectionErrorMessages[code];
+export function listErrorMessage(
+  code: ProductErrorCode,
+  hasProducts: boolean
+): string {
+  const messages = listErrorMessages[code];
+  return hasProducts ? messages.withProducts : messages.withoutProducts;
 }
 
 export function addErrorMessage(code: ProductErrorCode): string {
