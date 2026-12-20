@@ -2,7 +2,10 @@ import { expirationStatus } from '../product/expiration';
 
 import type { ExpirationLevel } from '../product/expiration';
 import type { Product, ProductCategory } from '../product/product';
-import type { ProductListRequest } from '../repository/ProductRepository';
+import type {
+  ListScope,
+  ProductListRequest,
+} from '../repository/ProductRepository';
 
 export interface ProductFilter {
   query: string;
@@ -32,10 +35,12 @@ export function isFilterActive(filter: ProductFilter): boolean {
 // The first page of a filter; the cursor is added to ask for the next ones.
 export function toListRequest(
   filter: ProductFilter,
-  cursor?: string
+  cursor?: string,
+  scope?: ListScope
 ): ProductListRequest {
   return {
     cursor,
+    scope,
     query: filter.query.trim() || undefined,
     category: filter.category ?? undefined,
   };

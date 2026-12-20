@@ -31,8 +31,20 @@ const ERROR_CODES: Partial<Record<ApiErrorCode, ProductErrorCode>> = {
 // The values are sent as they come: the backend normalizes the query and
 // takes the category and the cursor as they are. URLSearchParams is avoided
 // because React Native does not implement all of it.
-function listPath({ cursor, query, category }: ProductListRequest): string {
-  const parameters = Object.entries({ cursor, q: query, category })
+function listPath({
+  cursor,
+  query,
+  category,
+  scope,
+}: ProductListRequest): string {
+  // The backend takes the scope and the day together or not at all.
+  const parameters = Object.entries({
+    cursor,
+    q: query,
+    category,
+    scope: scope?.kind,
+    today: scope?.today,
+  })
     .filter(([, value]) => value !== undefined)
     .map(([name, value]) => `${name}=${encodeURIComponent(String(value))}`);
   return parameters.length === 0

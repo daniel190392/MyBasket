@@ -7,12 +7,18 @@ import {
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { PIcon, colors, iconSize, textPresets } from 'ui-components';
 
+import { ExpiredTabIcon } from '../components/ExpiredTabIcon';
 import { AddProductScreen } from '../screens/AddProduct/AddProductScreen';
 import { EditProductsScreen } from '../screens/EditProducts/EditProductsScreen';
 import { FavoritesScreen } from '../screens/Favorites/FavoritesScreen';
+import { ExpiredScreen } from '../screens/Expired/ExpiredScreen';
 import { ProductsScreen } from '../screens/Products/ProductsScreen';
-import { editProductsStrings, homeStrings } from '../screens/strings';
-import { ProductsProvider } from '../state/ProductsProvider';
+import {
+  editProductsStrings,
+  expiredStrings,
+  homeStrings,
+} from '../screens/strings';
+import { ProductsProvider, useProducts } from '../state/ProductsProvider';
 import type { BarcodeScanner } from '../ports/BarcodeScanner';
 import type { ProductRepository } from '../domain/repository/ProductRepository';
 import type { HomeStackParamList, HomeTabParamList } from './types';
@@ -20,17 +26,15 @@ import type { HomeStackParamList, HomeTabParamList } from './types';
 const Stack = createNativeStackNavigator<HomeStackParamList>();
 const Tab = createBottomTabNavigator<HomeTabParamList>();
 
-// With a single destination the bar would be a control that goes nowhere.
-const renderNoTabBar = () => null;
-
 type HomeTabsProps = Pick<HomeNavigatorProps, 'onMenuPress'> & {
   hasFavorites: boolean;
 };
 
 function HomeTabs({ onMenuPress, hasFavorites }: HomeTabsProps) {
+  const { hasExpired } = useProducts();
+
   return (
     <Tab.Navigator
-      tabBar={hasFavorites ? undefined : renderNoTabBar}
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: colors.primaryText,
@@ -54,8 +58,8 @@ function HomeTabs({ onMenuPress, hasFavorites }: HomeTabsProps) {
             onEditProductsPress={() =>
               navigation.getParent()?.navigate('EditProducts')
             }
+            onViewExpiredPress={() => navigation.navigate('Expired')}
             onMenuPress={onMenuPress}
-            hasTabBar={hasFavorites}
           />
         )}
       </Tab.Screen>
@@ -76,6 +80,21 @@ function HomeTabs({ onMenuPress, hasFavorites }: HomeTabsProps) {
           }}
         />
       )}
+      <Tab.Screen
+        name="Expired"
+        options={{
+          title: expiredStrings.tab,
+          // The dot is read as part of the label, not as an element.
+          tabBarAccessibilityLabel: hasExpired
+            ? expiredStrings.tabWithExpired
+            : expiredStrings.tab,
+          tabBarIcon: ({ color }) => (
+            <ExpiredTabIcon color={color} hasDot={hasExpired} />
+          ),
+        }}
+      >
+        {() => <ExpiredScreen onMenuPress={onMenuPress} />}
+      </Tab.Screen>
     </Tab.Navigator>
   );
 }

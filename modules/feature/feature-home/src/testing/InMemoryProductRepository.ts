@@ -114,14 +114,25 @@ export class InMemoryProductRepository implements ProductRepository {
     cursor,
     query = '',
     category,
+    scope,
   }: ProductListRequest = {}): Promise<ProductPage> {
     await this.enter('list');
+    const direction = scope?.kind === 'expired' ? -1 : 1;
     const matching = filterProducts(this.products, {
       query,
       category: category ?? null,
-    }).sort((first, second) =>
-      first.expirationDate.localeCompare(second.expirationDate)
-    );
+    })
+      .filter(
+        ({ expirationDate }) =>
+          scope === undefined ||
+          (scope.kind === 'expired'
+            ? expirationDate < scope.today
+            : expirationDate >= scope.today)
+      )
+      .sort(
+        (first, second) =>
+          direction * first.expirationDate.localeCompare(second.expirationDate)
+      );
     const start = cursor === undefined ? 0 : Number(cursor);
     const end = start + this.pageSize;
     return {

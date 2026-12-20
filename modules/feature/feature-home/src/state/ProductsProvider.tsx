@@ -2,12 +2,15 @@ import React, {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useRef,
 } from 'react';
+import { AppState } from 'react-native';
 
 import { useProductChanges } from './useProductChanges';
 import { useProductList } from './useProductList';
+import { useToday } from './useToday';
 
 import type { ProductFilter } from '../domain/actions/productList';
 import type { Product, ProductDraft } from '../domain/product/product';
@@ -25,6 +28,22 @@ export interface ListNotice {
   message: string;
   // The product to bring into view and highlight, if the notice is about one.
   highlightProductId?: string;
+}
+
+// The expired products: a list of its own, with no filter, in its own tab.
+interface ExpiredListState {
+  status: ProductsStatus;
+  errorCode: ProductErrorCode;
+  // The latest expired first.
+  products: Product[];
+  hasMorePages: boolean;
+  isLoadingMore: boolean;
+  hasLoadMoreFailed: boolean;
+  loadMore: () => Promise<void>;
+  reload: () => void;
+  refresh: () => Promise<void>;
+  isRefreshing: boolean;
+  hasRefreshFailed: boolean;
 }
 
 interface ProductsContextValue {
@@ -50,6 +69,12 @@ interface ProductsContextValue {
   // Both reject when the repository does and leave the list as it was.
   updateQuantities: (updates: QuantityUpdate[]) => Promise<void>;
   removeProducts: (productIds: string[]) => Promise<void>;
+  expired: ExpiredListState;
+  // True once the list of expired products is loaded and holds any. It is the
+  // dot on the tab: a failed load says nothing, so it shows no dot either.
+  hasExpired: boolean;
+  // Rejects when the repository does and leaves the list as it was.
+  removeExpiredProduct: (productId: string) => Promise<void>;
   // Missing when favorites are not supported: screens offer no star then.
   toggleFavorite?: (productId: string) => void;
   // Leaves a confirmation for the list. It is not shown at once: the screen
@@ -70,6 +95,7 @@ export function ProductsProvider({
   repository,
   children,
 }: ProductsProviderProps) {
+  const today = useToday();
   const {
     status,
     errorCode,
@@ -85,9 +111,72 @@ export function ProductsProvider({
     refresh,
     isRefreshing,
     hasRefreshFailed,
-  } = useProductList(repository);
-  const { addProduct, updateQuantities, removeProducts, toggleFavorite } =
-    useProductChanges(repository, { products, setProducts, refresh, reload });
+  } = useProductList(repository, 'current', today);
+  const expiredList = useProductList(repository, 'expired', today);
+  const {
+    addProduct,
+    updateQuantities,
+    removeProducts,
+    removeExpiredProduct,
+    toggleFavorite,
+  } = useProductChanges(
+    repository,
+    { products, setProducts, refresh, reload },
+    { setProducts: expiredList.setProducts, refresh: expiredList.refresh },
+    today
+  );
+
+  // Coming back to the front may bring expired products (or remove some on
+  // another device): the dot is checked again.
+  const refreshExpired = expiredList.refresh;
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') refreshExpired();
+    });
+    return () => subscription.remove();
+  }, [refreshExpired]);
+
+  const {
+    status: expiredStatus,
+    errorCode: expiredErrorCode,
+    products: expiredProducts,
+    hasMorePages: hasMoreExpiredPages,
+    isLoadingMore: isLoadingMoreExpired,
+    hasLoadMoreFailed: hasLoadMoreExpiredFailed,
+    loadMore: loadMoreExpired,
+    reload: reloadExpired,
+    isRefreshing: isRefreshingExpired,
+    hasRefreshFailed: hasRefreshExpiredFailed,
+  } = expiredList;
+  const expired = useMemo(
+    () => ({
+      status: expiredStatus,
+      errorCode: expiredErrorCode,
+      products: expiredProducts,
+      hasMorePages: hasMoreExpiredPages,
+      isLoadingMore: isLoadingMoreExpired,
+      hasLoadMoreFailed: hasLoadMoreExpiredFailed,
+      loadMore: loadMoreExpired,
+      reload: reloadExpired,
+      refresh: refreshExpired,
+      isRefreshing: isRefreshingExpired,
+      hasRefreshFailed: hasRefreshExpiredFailed,
+    }),
+    [
+      expiredStatus,
+      expiredErrorCode,
+      expiredProducts,
+      hasMoreExpiredPages,
+      isLoadingMoreExpired,
+      hasLoadMoreExpiredFailed,
+      loadMoreExpired,
+      reloadExpired,
+      refreshExpired,
+      isRefreshingExpired,
+      hasRefreshExpiredFailed,
+    ]
+  );
+  const hasExpired = expired.products.length > 0;
   // A ref: posting must not render, and only the list reads it.
   const pendingNotice = useRef<ListNotice | null>(null);
   const postNotice = useCallback((notice: ListNotice) => {
@@ -117,6 +206,9 @@ export function ProductsProvider({
       addProduct,
       updateQuantities,
       removeProducts,
+      expired,
+      hasExpired,
+      removeExpiredProduct,
       toggleFavorite,
       postNotice,
       takeNotice,
@@ -138,6 +230,9 @@ export function ProductsProvider({
       addProduct,
       updateQuantities,
       removeProducts,
+      expired,
+      hasExpired,
+      removeExpiredProduct,
       toggleFavorite,
       postNotice,
       takeNotice,

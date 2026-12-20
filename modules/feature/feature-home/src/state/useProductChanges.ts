@@ -13,6 +13,12 @@ import type {
 
 import type { Dispatch, SetStateAction } from 'react';
 
+// The list of expired products, which a change in the pantry can touch.
+type ExpiredList = {
+  setProducts: Dispatch<SetStateAction<Product[]>>;
+  refresh: () => Promise<void>;
+};
+
 type LoadedList = {
   products: Product[];
   setProducts: Dispatch<SetStateAction<Product[]>>;
@@ -23,7 +29,9 @@ type LoadedList = {
 // What is written to the repository, and how the loaded list follows.
 export function useProductChanges(
   repository: ProductRepository,
-  { products, setProducts, refresh, reload }: LoadedList
+  { products, setProducts, refresh, reload }: LoadedList,
+  expired: ExpiredList,
+  today: string
 ) {
   // Rejects when the repository does, so the form can tell the user. The list
   // starts again because the new product can belong in a page not loaded yet.
@@ -32,10 +40,13 @@ export function useProductChanges(
       const product = await repository.create(draft);
       // Awaited so the list already has the product when the form closes; it
       // never rejects (a failed refresh only sets a flag).
-      await refresh();
+      // A product already expired belongs to the other list, and so does the
+      // dot on its tab.
+      const isExpired = product.expirationDate < today;
+      await Promise.all([refresh(), isExpired ? expired.refresh() : undefined]);
       return product;
     },
-    [repository, refresh]
+    [repository, refresh, expired, today]
   );
 
   const updateQuantities = useCallback(
@@ -52,6 +63,20 @@ export function useProductChanges(
       setProducts((current) => withoutProducts(current, productIds));
     },
     [repository, setProducts]
+  );
+
+  // Expired products can only be removed, one at a time. Rejects when the
+  // repository does and leaves the list as it was.
+  const removeExpiredProduct = useCallback(
+    async (productId: string) => {
+      await repository.remove([productId]);
+      expired.setProducts((current) => withoutProducts(current, [productId]));
+      // Read again, without waiting: it drops an older answer still in flight
+      // that would bring the product back, and tells whether more expired
+      // products remain in pages not loaded (the dot depends on it).
+      void expired.refresh();
+    },
+    [repository, expired]
   );
 
   // The star answers right away; if the repository rejects the change the
@@ -76,6 +101,7 @@ export function useProductChanges(
     addProduct,
     updateQuantities,
     removeProducts,
+    removeExpiredProduct,
     // Missing when the repository cannot store favorites.
     toggleFavorite: repository.setFavorite ? toggleFavorite : undefined,
   };

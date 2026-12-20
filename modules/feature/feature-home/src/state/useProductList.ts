@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import {
   NO_FILTER,
@@ -9,13 +9,23 @@ import { productErrorCode } from '../domain/repository/ProductRepositoryError';
 
 import type { ProductFilter } from '../domain/actions/productList';
 import type { Product } from '../domain/product/product';
-import type { ProductRepository } from '../domain/repository/ProductRepository';
+import type {
+  ListScope,
+  ProductRepository,
+} from '../domain/repository/ProductRepository';
 import type { ProductErrorCode } from '../domain/repository/ProductRepositoryError';
 
 export type ProductsStatus = 'loading' | 'ready' | 'error';
 
 // What is read from the repository: first load, filter, refresh and pages.
-export function useProductList(repository: ProductRepository) {
+// `today` is an input: when the day changes the list starts again, because
+// the products that crossed midnight belong to the other scope now.
+export function useProductList(
+  repository: ProductRepository,
+  scopeKind: ListScope['kind'],
+  today: string
+) {
+  const scope = useMemo(() => ({ kind: scopeKind, today }), [scopeKind, today]);
   const [status, setStatus] = useState<ProductsStatus>('loading');
   const [errorCode, setErrorCode] = useState<ProductErrorCode>('unknown');
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -38,7 +48,7 @@ export function useProductList(repository: ProductRepository) {
     setHasLoadMoreFailed(false);
 
     repository
-      .list(toListRequest(filter))
+      .list(toListRequest(filter, undefined, scope))
       .then((page) => {
         if (isCancelled) return;
         setProducts(page.products);
@@ -54,7 +64,7 @@ export function useProductList(repository: ProductRepository) {
     return () => {
       isCancelled = true;
     };
-  }, [repository, filter, reloadCount]);
+  }, [repository, filter, reloadCount, scope]);
 
   const changeFilter = useCallback((change: Partial<ProductFilter>) => {
     setFilter((current) => {
@@ -77,7 +87,9 @@ export function useProductList(repository: ProductRepository) {
     setIsLoadingMore(false);
     setHasLoadMoreFailed(false);
     try {
-      const page = await repository.list(toListRequest(filter));
+      const page = await repository.list(
+        toListRequest(filter, undefined, scope)
+      );
       if (version !== listVersion.current) return;
       setProducts(page.products);
       setNextCursor(page.nextCursor);
@@ -86,7 +98,7 @@ export function useProductList(repository: ProductRepository) {
     } finally {
       setIsRefreshing(false);
     }
-  }, [repository, filter]);
+  }, [repository, filter, scope]);
 
   const loadMore = useCallback(async () => {
     if (nextCursor === null || isLoadingMore) return;
@@ -94,7 +106,9 @@ export function useProductList(repository: ProductRepository) {
     setIsLoadingMore(true);
     setHasLoadMoreFailed(false);
     try {
-      const page = await repository.list(toListRequest(filter, nextCursor));
+      const page = await repository.list(
+        toListRequest(filter, nextCursor, scope)
+      );
       if (version !== listVersion.current) return;
       setProducts((current) => appendPage(current, page.products));
       setNextCursor(page.nextCursor);
@@ -104,7 +118,7 @@ export function useProductList(repository: ProductRepository) {
       setHasLoadMoreFailed(true);
       setIsLoadingMore(false);
     }
-  }, [repository, filter, nextCursor, isLoadingMore]);
+  }, [repository, filter, scope, nextCursor, isLoadingMore]);
 
   return {
     status,

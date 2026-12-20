@@ -14,10 +14,15 @@ const titles = (dates: string[]) =>
   ).map((section) => section.title);
 
 describe('productSections', () => {
-  it('goes from expired to the rest of the pantry', () => {
-    expect(titles(['2027-01-01', '2026-10-16', '2026-10-01'])).toEqual([
-      'Caducados',
+  it('goes from expiring soon to the rest of the pantry', () => {
+    expect(titles(['2027-01-01', '2026-10-16'])).toEqual([
       'Por caducar',
+      'Resto de la despensa',
+    ]);
+  });
+
+  it('leaves the expired to their own tab', () => {
+    expect(titles(['2026-10-01', '2027-01-01'])).toEqual([
       'Resto de la despensa',
     ]);
   });
@@ -34,7 +39,7 @@ describe('productSections', () => {
 describe('locateProduct', () => {
   const sections = productSections(
     [
-      buildProduct({ id: 'a', expirationDate: '2026-10-01' }),
+      buildProduct({ id: 'a', expirationDate: '2026-10-16' }),
       buildProduct({ id: 'b', expirationDate: '2027-01-01' }),
       buildProduct({ id: 'c', expirationDate: '2027-02-01' }),
     ],
@@ -61,7 +66,7 @@ describe('locateProduct', () => {
 describe('isSectionIncomplete', () => {
   const sections = productSections(
     [
-      buildProduct({ id: 'a', expirationDate: '2026-10-01' }),
+      buildProduct({ id: 'a', expirationDate: '2026-10-16' }),
       buildProduct({ id: 'b', expirationDate: '2027-01-01' }),
     ],
     NOW

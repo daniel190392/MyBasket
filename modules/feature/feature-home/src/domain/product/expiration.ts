@@ -39,6 +39,12 @@ export function expirationStatus(
   return { level: 'ok', daysLeft };
 }
 
+// A date as `YYYY-MM-DD`, in the device's calendar.
+export function toIsoDate(date: Date): string {
+  const pad = (value: number) => String(value).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
 // The latest date the add form accepts, as `YYYY-MM-DD`: today plus ten years.
 // A 29 February falls back to the 28th when the later year has no such day.
 export function latestExpirationDate(now: Date): string {
@@ -46,6 +52,5 @@ export function latestExpirationDate(now: Date): string {
   const month = now.getMonth();
   const lastDayOfMonth = new Date(year, month + 1, 0).getDate();
   const day = Math.min(now.getDate(), lastDayOfMonth);
-  const pad = (value: number) => String(value).padStart(2, '0');
-  return `${year}-${pad(month + 1)}-${pad(day)}`;
+  return toIsoDate(new Date(year, month, day));
 }
