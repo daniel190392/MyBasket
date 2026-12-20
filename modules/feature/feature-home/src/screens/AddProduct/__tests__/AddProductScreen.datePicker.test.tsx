@@ -49,7 +49,7 @@ describe('AddProductScreen date picker', () => {
     );
   });
 
-  it('opens on the typed date and limits the choice to today plus ten years', async () => {
+  it('opens on the typed date, limited to today plus ten years', async () => {
     const datePicker = createFakeDatePicker('2027-03-15');
     const { getByLabelText } = renderForm(datePicker);
 
@@ -89,7 +89,9 @@ describe('AddProductScreen date picker', () => {
   });
 
   it('keeps the form usable when the calendar cannot be opened', async () => {
-    const failing: DatePicker = { pick: jest.fn().mockRejectedValue(new Error('no-activity')) };
+    const failing: DatePicker = {
+      pick: jest.fn().mockRejectedValue(new Error('no-activity')),
+    };
     const { getByLabelText } = renderForm(failing);
 
     fireEvent.changeText(getByLabelText(DATE_FIELD_LABEL), '01062027');

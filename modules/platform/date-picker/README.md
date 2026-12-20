@@ -57,7 +57,7 @@ android/
 
 ## Linking it to a host
 
-Add `"date-picker": "^1.0.0"` to the host `package.json` and run `npm install` at the repo root. No Gradle change is needed: autolinking finds the `android/` folder. `feature-home` does not import this package; it declares a port and the host connects both (task 020).
+Add `"date-picker": "^1.0.0"` to the host `package.json` and run `npm install` at the repo root. No Gradle change is needed: autolinking finds the `android/` folder. `feature-home` does not import this package; it declares a `DatePicker` port and the host connects both (`HomeRoot` passes `datePicker` to `HomeNavigator`).
 
 ## Testing
 
