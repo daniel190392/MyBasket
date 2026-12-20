@@ -105,6 +105,64 @@ export function removeErrorMessage(code: ProductErrorCode): string {
   }
 }
 
+// "Eliminar productos": removes the expired products that are on screen. The
+// menu says it plainly and the dialog gives the detail.
+const plural = (count: number, one: string, many: string) =>
+  count === 1 ? one : many;
+
+export const removeLoadedStrings = {
+  menuItem: 'Eliminar productos',
+  menuItemLabel: 'Eliminar los productos caducados que se muestran en pantalla',
+  confirmTitle: '¿Eliminar productos?',
+  confirmMessage: (count: number, hasMorePages: boolean) => {
+    const what = plural(
+      count,
+      'Se eliminará el producto caducado',
+      `Se eliminarán los ${count} productos caducados`
+    );
+    const where = hasMorePages ? 'que ves en la lista' : 'de la lista';
+    const moreNotice = hasMorePages
+      ? ' Puede haber más caducados que aún no se han cargado y esos no se eliminarán.'
+      : '';
+    return `${what} ${where}.${moreNotice} No se puede deshacer.`;
+  },
+  confirmAction: (count: number) => `Eliminar ${count}`,
+  progress: (removed: number, total: number) =>
+    `Eliminando ${removed} de ${total}…`,
+  removed: (count: number, hasMorePages: boolean) => {
+    const done = plural(
+      count,
+      'Producto eliminado',
+      `${count} productos eliminados`
+    );
+    return hasMorePages ? `${done}. Quedan más caducados.` : done;
+  },
+} as const;
+
+function removedSoFar(removed: number, total: number): string {
+  return removed === 0
+    ? 'No se eliminó ningún producto.'
+    : `Se eliminaron ${removed} de ${total}.`;
+}
+
+export function removeLoadedErrorMessage(
+  code: ProductErrorCode,
+  removed: number,
+  total: number
+): string {
+  const progress = removedSoFar(removed, total);
+  switch (code) {
+    case 'offline':
+      return `Sin conexión. ${progress} Revisa tu internet y vuelve a intentarlo.`;
+    case 'server':
+      return `El servidor no responde. ${progress} Espera unos segundos y vuelve a intentarlo.`;
+    case 'unauthorized':
+      return connectionErrorMessages.unauthorized;
+    default:
+      return `No se pudieron eliminar todos los productos. ${progress} Inténtalo de nuevo.`;
+  }
+}
+
 // The list failed to load or refresh. With products on screen the banner only
 // warns (the list still serves); without them it is the whole answer.
 // `unauthorized` has no retry: trying again cannot fix it.
