@@ -48,7 +48,14 @@ export function ProductRow({
   removal,
 }: ProductRowProps) {
   return (
-    <PCard style={isHighlighted ? styles.highlighted : undefined}>
+    // The key makes the card a new native view when the highlight starts or
+    // ends. Observed on Android: changing the background and border of an
+    // elevated view leaves gray shadow stripes at its sides; a fresh view
+    // does not.
+    <PCard
+      key={isHighlighted ? 'highlighted' : 'plain'}
+      style={isHighlighted ? styles.highlighted : undefined}
+    >
       <View style={styles.row}>
         <View style={styles.initialTile}>
           <Text style={styles.initial}>{name.charAt(0).toUpperCase()}</Text>
