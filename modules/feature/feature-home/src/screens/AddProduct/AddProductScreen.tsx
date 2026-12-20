@@ -18,7 +18,10 @@ import {
   typography,
 } from 'ui-components';
 
-import { latestExpirationDate } from '../../domain/product/expiration';
+import {
+  expiryWarning,
+  latestExpirationDate,
+} from '../../domain/product/expiration';
 import { BarcodeField } from './Barcode/BarcodeField';
 import { BarcodeScannerModal } from './Barcode/BarcodeScannerModal';
 import {
@@ -29,7 +32,9 @@ import {
   packagingLabels,
 } from '../strings';
 import { barcodeStrings } from './Barcode/strings';
+import { ExpiryWarningBanner } from './ExpiryWarningBanner';
 import { useAddProductForm } from './useAddProductForm';
+import { useScrollToEndOnAppear } from './useScrollToEndOnAppear';
 
 import type { BarcodeScanner } from '../../ports/BarcodeScanner';
 import type {
@@ -67,6 +72,14 @@ export function AddProductScreen({
   const [isScanning, setIsScanning] = useState(false);
   // Read once per visit: the form is not open across midnight in practice.
   const latestDate = useMemo(() => latestExpirationDate(new Date()), []);
+  // Read again only when the date changes, so the box does not flip by itself.
+  const warning = useMemo(
+    () => expiryWarning(values.expirationDate, new Date()),
+    [values.expirationDate]
+  );
+  const { scrollRef, onContentSizeChange } = useScrollToEndOnAppear(
+    warning !== null
+  );
 
   const handleScanPress = () => {
     Keyboard.dismiss();
@@ -81,6 +94,8 @@ export function AddProductScreen({
 
   return (
     <ScrollView
+      ref={scrollRef}
+      onContentSizeChange={onContentSizeChange}
       style={styles.screen}
       contentContainerStyle={styles.content}
       keyboardShouldPersistTaps="handled"
@@ -185,6 +200,7 @@ export function AddProductScreen({
           errors.expirationDate ? addProductStrings.expirationError : undefined
         }
       />
+      <ExpiryWarningBanner warning={warning} />
 
       {submitErrorCode && (
         <Text style={styles.submitError}>

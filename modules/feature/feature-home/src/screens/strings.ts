@@ -61,6 +61,9 @@ export const addProductStrings = {
   added: 'Producto añadido',
   requiredFieldsNote: 'Campos obligatorios marcados con *',
   submitError: 'No se pudo añadir el producto. Inténtalo de nuevo.',
+  expiredWarning:
+    'Este producto ya está caducado y se guardará en Caducados. Puedes añadirlo igualmente.',
+  todayWarning: 'Este producto caduca hoy. Puedes añadirlo igualmente.',
 } as const;
 
 // What the user can do about each cause is the same whatever failed.

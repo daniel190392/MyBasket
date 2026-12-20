@@ -39,6 +39,20 @@ export function expirationStatus(
   return { level: 'ok', daysLeft };
 }
 
+export type ExpiryWarning = 'expired' | 'today';
+
+// What the add form tells about the date typed: it never blocks, it only warns
+// of a likely typing mistake. `null` is no date yet, or one for later.
+export function expiryWarning(
+  expirationDate: string | null,
+  now: Date
+): ExpiryWarning | null {
+  if (expirationDate === null) return null;
+  const today = toIsoDate(now);
+  if (expirationDate < today) return 'expired';
+  return expirationDate === today ? 'today' : null;
+}
+
 // A date as `YYYY-MM-DD`, in the device's calendar.
 export function toIsoDate(date: Date): string {
   const pad = (value: number) => String(value).padStart(2, '0');
