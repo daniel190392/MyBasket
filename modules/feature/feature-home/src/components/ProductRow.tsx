@@ -39,6 +39,19 @@ type ProductRowProps = {
   };
 };
 
+// One spoken sentence for the whole product, for example
+// "Pollo fresco, 1 unidad, Caduca mañana". The middle dot of the quantity is a
+// visual separator and would be read aloud, so it becomes a comma.
+export function productRowAccessibilityLabel(
+  name: string,
+  quantityLabel: string,
+  expirationTitle: string
+): string {
+  return [name, quantityLabel.replace(/\s*·\s*/g, ', '), expirationTitle].join(
+    ', '
+  );
+}
+
 export function ProductRow({
   name,
   quantityLabel,
@@ -57,13 +70,26 @@ export function ProductRow({
       style={isHighlighted ? styles.highlighted : undefined}
     >
       <View style={styles.row}>
-        <View style={styles.initialTile}>
-          <Text style={styles.initial}>{name.charAt(0).toUpperCase()}</Text>
-        </View>
-        <View style={styles.details}>
-          <Text style={styles.name}>{name}</Text>
-          <Text style={styles.quantity}>{quantityLabel}</Text>
-          <PBadge {...expiration} />
+        {/* A single stop for the screen reader: the initial, name, quantity and
+            expiry are read together. The star and the trash stay outside so
+            they remain reachable on their own. */}
+        <View
+          accessible
+          accessibilityLabel={productRowAccessibilityLabel(
+            name,
+            quantityLabel,
+            expiration.title
+          )}
+          style={styles.info}
+        >
+          <View style={styles.initialTile}>
+            <Text style={styles.initial}>{name.charAt(0).toUpperCase()}</Text>
+          </View>
+          <View style={styles.details}>
+            <Text style={styles.name}>{name}</Text>
+            <Text style={styles.quantity}>{quantityLabel}</Text>
+            <PBadge {...expiration} />
+          </View>
         </View>
         {favorite && (
           <Pressable
@@ -103,6 +129,12 @@ const styles = StyleSheet.create({
   },
   row: {
     width: '100%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.lg,
+  },
+  info: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.lg,

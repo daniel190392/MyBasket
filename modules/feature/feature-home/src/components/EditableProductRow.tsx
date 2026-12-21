@@ -59,7 +59,13 @@ export function EditableProductRow({
     <PCard>
       <View style={styles.row}>
         <View style={[styles.content, isRemoved && styles.removedContent]}>
-          <View style={styles.initialTile}>
+          {/* Decorative: the name is read right after it. The stepper and the
+              trash stay as separate stops, so the row is not grouped. */}
+          <View
+            style={styles.initialTile}
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+          >
             <Text style={styles.initial}>{name.charAt(0).toUpperCase()}</Text>
           </View>
 
