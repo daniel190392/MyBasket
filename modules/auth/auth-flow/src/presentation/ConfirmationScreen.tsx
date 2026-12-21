@@ -13,6 +13,7 @@ import {
   PInput,
   PLink,
   colors,
+  logoSize,
   spacing,
   textPresets,
   typography,
@@ -24,7 +25,6 @@ import { useConfirmationForm } from './useConfirmationForm';
 
 import type { ImageSourcePropType } from 'react-native';
 
-const LOGO_SIZE = 160;
 const FEEDBACK_MIN_HEIGHT = 48;
 
 export type ConfirmationScreenProps = {
@@ -147,13 +147,11 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.xxl,
   },
   logo: {
-    width: LOGO_SIZE,
-    height: LOGO_SIZE,
+    width: logoSize,
+    height: logoSize,
   },
   title: {
-    ...textPresets.title,
-    fontSize: typography.sizes['4xl'],
-    fontWeight: typography.weights.regular,
+    ...textPresets.screenTitle,
     marginTop: spacing.lg,
     marginBottom: spacing.md,
     textAlign: 'center',

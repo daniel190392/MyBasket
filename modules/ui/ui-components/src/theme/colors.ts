@@ -64,4 +64,6 @@ export const colors = {
   toastText: palette.white,
   white: palette.white,
   shadow: palette.black,
+  // The veil behind a dialog or a side panel: what it covers is inactive.
+  scrim: 'rgba(0, 0, 0, 0.5)',
 } as const;

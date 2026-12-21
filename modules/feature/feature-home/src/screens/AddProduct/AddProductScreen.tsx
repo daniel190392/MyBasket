@@ -15,7 +15,6 @@ import {
   colors,
   spacing,
   textPresets,
-  typography,
 } from 'ui-components';
 
 import {
@@ -245,9 +244,7 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   requiredFieldsNote: {
-    ...textPresets.caption,
-    fontSize: typography.sizes.xs,
-    color: colors.textMuted,
+    ...textPresets.captionSmall,
     textAlign: 'center',
   },
   submitError: {

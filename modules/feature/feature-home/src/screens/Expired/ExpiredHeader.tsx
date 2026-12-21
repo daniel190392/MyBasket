@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { PIconButton, PMenu, colors, spacing, typography } from 'ui-components';
+import { PIconButton, PMenu, spacing, textPresets } from 'ui-components';
 
 import {
   editProductsStrings,
@@ -65,9 +65,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
   },
   title: {
-    fontSize: typography.sizes['3xl'],
-    fontWeight: typography.weights.bold,
-    color: colors.primaryText,
+    ...textPresets.screenTitle,
   },
   spacer: {
     flex: 1,

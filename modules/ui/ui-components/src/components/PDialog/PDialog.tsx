@@ -15,7 +15,6 @@ import {
   borderRadius,
   colors,
   motion,
-  opacity,
   shadows,
   spacing,
   textPresets,
@@ -168,8 +167,7 @@ const styles = StyleSheet.create({
   },
   backdrop: {
     flex: 1,
-    backgroundColor: colors.shadow,
-    opacity: opacity.muted,
+    backgroundColor: colors.scrim,
   },
   card: {
     width: '100%',

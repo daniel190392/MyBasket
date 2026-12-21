@@ -7,7 +7,7 @@ import {
   colors,
   iconSize,
   spacing,
-  typography,
+  textPresets,
 } from '../theme';
 import { PIcon } from './PIcon';
 
@@ -82,9 +82,8 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
   },
   badgeText: {
+    ...textPresets.badge,
     flexShrink: 1,
-    fontSize: typography.sizes.xs,
-    fontWeight: typography.weights.bold,
     textTransform: 'uppercase',
   },
 });

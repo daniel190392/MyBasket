@@ -11,12 +11,11 @@ import {
   iconSize,
   spacing,
   textPresets,
+  tileSize,
   typography,
 } from 'ui-components';
 
 import type { PBadgeProps } from 'ui-components';
-
-const INITIAL_TILE_SIZE = 56;
 
 type ProductRowProps = {
   name: string;
@@ -141,8 +140,8 @@ const styles = StyleSheet.create({
     gap: spacing.lg,
   },
   initialTile: {
-    width: INITIAL_TILE_SIZE,
-    height: INITIAL_TILE_SIZE,
+    width: tileSize,
+    height: tileSize,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: borderRadius.md,
