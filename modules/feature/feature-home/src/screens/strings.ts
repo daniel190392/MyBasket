@@ -41,9 +41,12 @@ export const homeStrings = {
 export const addProductStrings = {
   categoryLabel: 'Categoría',
   nameLabel: 'Nombre del producto *',
+  // Read by the screen reader instead of the label, which carries an asterisk.
+  nameAccessibilityLabel: 'Nombre del producto, obligatorio',
   namePlaceholder: 'Ej. Arroz integral',
   nameError: 'Escribe el nombre del producto',
   countLabel: 'Cantidad *',
+  countAccessibilityLabel: 'Cantidad, obligatorio',
   countPlaceholder: 'Ej. 2',
   countError: 'Indica cuántas unidades hay',
   packagingLabel: 'Envase',
