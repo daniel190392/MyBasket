@@ -8,7 +8,11 @@
   ],
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "test:scripts": "node --test \"scripts/host/**/*.test.mjs\"",
+    "host:prepare": "node scripts/host/host.mjs prepare",
+    "host:metro": "node scripts/host/host.mjs metro",
+    "host:metro:stop": "node scripts/host/host.mjs metro-stop"
   },
   "repository": {
     "type": "git",

@@ -1,6 +1,10 @@
 node_modules/
 apps/host-android/.idea/
 
+# State of the host helper scripts (Metro PID and log)
+scripts/host/.metro.pid
+scripts/host/.metro.log
+
 # Personal study notes and diagrams, not shared
 docs/diagrams-local/
 
