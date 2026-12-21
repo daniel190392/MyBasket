@@ -13,9 +13,9 @@ import {
   PInput,
   PLink,
   colors,
+  logoSize,
   spacing,
   textPresets,
-  typography,
 } from 'ui-components';
 
 import { registerStrings } from './strings';
@@ -23,7 +23,6 @@ import { useRegisterForm } from './useRegisterForm';
 
 import type { ImageSourcePropType } from 'react-native';
 
-const LOGO_SIZE = 160;
 const SUBMIT_ERROR_MIN_HEIGHT = 48;
 
 export type RegisterScreenProps = {
@@ -156,13 +155,11 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.xxl,
   },
   logo: {
-    width: LOGO_SIZE,
-    height: LOGO_SIZE,
+    width: logoSize,
+    height: logoSize,
   },
   title: {
-    ...textPresets.title,
-    fontSize: typography.sizes['4xl'],
-    fontWeight: typography.weights.regular,
+    ...textPresets.screenTitle,
     marginTop: spacing.lg,
     marginBottom: spacing.xxl,
   },

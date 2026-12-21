@@ -6,9 +6,12 @@ export { opacity } from './opacity';
 export { motion } from './motion';
 export {
   controlHeight,
+  avatarSize,
   iconButtonSize,
   iconSize,
+  logoSize,
   minTouchTarget,
+  tileSize,
 } from './sizes';
 export { shadows } from './shadows';
 export { textPresets } from './textPresets';

@@ -19,7 +19,6 @@ import {
   controlHeight,
   opacity,
   textPresets,
-  typography,
 } from '../theme';
 
 import type { ReactNode } from 'react';
@@ -127,9 +126,7 @@ const styles = StyleSheet.create({
     marginBottom: spacing.md,
   },
   label: {
-    ...textPresets.caption,
-    color: colors.textPrimary,
-    fontWeight: typography.weights.medium,
+    ...textPresets.label,
     marginBottom: spacing.xs,
   },
   inputContainer: {

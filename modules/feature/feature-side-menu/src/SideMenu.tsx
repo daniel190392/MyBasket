@@ -11,13 +11,13 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   PButton,
+  avatarSize,
   borderRadius,
   colors,
   shadows,
   spacing,
   textPresets,
   typography,
-  withOpacity,
 } from 'ui-components';
 
 import { userInitial } from './domain/userInitial';
@@ -33,8 +33,6 @@ export type SideMenuProps = {
 
 const PANEL_WIDTH_RATIO = 0.8;
 const MAX_PANEL_WIDTH = 360;
-const AVATAR_SIZE = 56;
-const SCRIM_OPACITY = 0.42;
 
 // A modal keeps the menu above the host's native chrome and gives Android's
 // back button a meaning (`onRequestClose`) without any navigation library.
@@ -112,7 +110,7 @@ const styles = StyleSheet.create({
   },
   scrim: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: withOpacity(colors.shadow, SCRIM_OPACITY),
+    backgroundColor: colors.scrim,
   },
   scrimTouchArea: {
     flex: 1,
@@ -141,9 +139,9 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.border,
   },
   avatar: {
-    width: AVATAR_SIZE,
-    height: AVATAR_SIZE,
-    borderRadius: AVATAR_SIZE / 2,
+    width: avatarSize,
+    height: avatarSize,
+    borderRadius: avatarSize / 2,
     backgroundColor: colors.softHighlight,
     alignItems: 'center',
     justifyContent: 'center',

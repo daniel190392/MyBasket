@@ -20,7 +20,7 @@ import {
   colors,
   iconSize,
   spacing,
-  typography,
+  textPresets,
 } from 'ui-components';
 
 import { ListSkeleton } from '../../components/ListSkeleton';
@@ -346,9 +346,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
   },
   title: {
-    fontSize: typography.sizes['3xl'],
-    fontWeight: typography.weights.bold,
-    color: colors.primaryText,
+    ...textPresets.screenTitle,
   },
   search: {
     paddingHorizontal: spacing.lg,
