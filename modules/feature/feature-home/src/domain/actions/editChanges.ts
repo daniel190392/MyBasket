@@ -25,7 +25,9 @@ export function currentCount(changes: EditChanges, product: Product): number {
   return changes.counts[product.id] ?? product.quantity.count;
 }
 
-// A count can reach zero but never goes below it. Going back to the saved
+// A count that reaches zero is not saved as zero: the product is marked for
+// removal, as with the trash, because one that ran out is no longer in stock.
+// Undoing the removal brings back the saved count. Going back to the saved
 // count is not a change.
 export function setCount(
   changes: EditChanges,
@@ -38,6 +40,14 @@ export function setCount(
     )
   );
   const newCount = Math.max(0, Math.floor(count));
+  if (newCount === 0) {
+    return {
+      counts: otherCounts,
+      removedIds: isRemoved(changes, product.id)
+        ? changes.removedIds
+        : [...changes.removedIds, product.id],
+    };
+  }
   return {
     ...changes,
     counts:
@@ -47,16 +57,22 @@ export function setCount(
   };
 }
 
+// Marking drops a pending count: a removed product never saves one. Undoing
+// leaves the saved count.
 export function toggleRemoval(
   changes: EditChanges,
   productId: string
 ): EditChanges {
-  return {
-    ...changes,
-    removedIds: isRemoved(changes, productId)
-      ? changes.removedIds.filter((id) => id !== productId)
-      : [...changes.removedIds, productId],
-  };
+  const { [productId]: _dropped, ...otherCounts } = changes.counts;
+  return isRemoved(changes, productId)
+    ? {
+        ...changes,
+        removedIds: changes.removedIds.filter((id) => id !== productId),
+      }
+    : {
+        counts: otherCounts,
+        removedIds: [...changes.removedIds, productId],
+      };
 }
 
 // A removed product no longer needs its count saved, so it counts once.

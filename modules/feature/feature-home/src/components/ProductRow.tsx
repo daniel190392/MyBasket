@@ -112,6 +112,7 @@ export function ProductRow({
         {removal && (
           <PIconButton
             icon="trash"
+            variant="destructive"
             accessibilityLabel={removal.accessibilityLabel}
             onPress={removal.onPress}
           />

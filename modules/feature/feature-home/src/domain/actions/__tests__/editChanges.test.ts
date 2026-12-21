@@ -33,9 +33,46 @@ describe('setCount', () => {
     expect(countChanges(changes)).toBe(0);
   });
 
-  it('allows zero but never goes below it', () => {
-    expect(currentCount(setCount(NO_CHANGES, milk, 0), milk)).toBe(0);
-    expect(currentCount(setCount(NO_CHANGES, milk, -3), milk)).toBe(0);
+  it('marks the product for removal when the count reaches zero', () => {
+    const changes = setCount(NO_CHANGES, milk, 0);
+
+    expect(isRemoved(changes, 'milk')).toBe(true);
+    expect(isCountChanged(changes, 'milk')).toBe(false);
+    expect(toRequests(changes)).toEqual({ updates: [], removedIds: ['milk'] });
+  });
+
+  it('never goes below zero', () => {
+    expect(isRemoved(setCount(NO_CHANGES, milk, -3), 'milk')).toBe(true);
+  });
+
+  it('drops the pending count when it reaches zero and counts one change', () => {
+    const changes = setCount(setCount(NO_CHANGES, milk, 1), milk, 0);
+
+    expect(isCountChanged(changes, 'milk')).toBe(false);
+    expect(countChanges(changes)).toBe(1);
+  });
+
+  it('marks a product that was saved with zero when - is pressed', () => {
+    const empty = buildProduct({ id: 'empty', quantity: { count: 0 } });
+
+    const changes = setCount(NO_CHANGES, empty, empty.quantity.count - 1);
+
+    expect(isRemoved(changes, 'empty')).toBe(true);
+    expect(toRequests(changes).updates).toEqual([]);
+  });
+
+  it('marks the product once when zero is set again', () => {
+    const changes = setCount(setCount(NO_CHANGES, milk, 0), milk, 0);
+
+    expect(changes.removedIds).toEqual(['milk']);
+  });
+
+  it('gives back the saved count when the removal is undone', () => {
+    const changes = toggleRemoval(setCount(NO_CHANGES, milk, 0), 'milk');
+
+    expect(isRemoved(changes, 'milk')).toBe(false);
+    expect(currentCount(changes, milk)).toBe(2);
+    expect(countChanges(changes)).toBe(0);
   });
 
   it('keeps whole packages only', () => {
@@ -57,6 +94,13 @@ describe('currentCount', () => {
 });
 
 describe('toggleRemoval', () => {
+  it('forgets a pending count when marking, so undoing shows the saved one', () => {
+    const changes = toggleRemoval(setCount(NO_CHANGES, milk, 5), 'milk');
+    const undone = toggleRemoval(changes, 'milk');
+
+    expect(currentCount(undone, milk)).toBe(2);
+  });
+
   it('marks a product and unmarks it on the second call', () => {
     const marked = toggleRemoval(NO_CHANGES, 'milk');
     expect(isRemoved(marked, 'milk')).toBe(true);

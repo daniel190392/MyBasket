@@ -25,16 +25,25 @@ export interface PIconButtonProps extends Omit<
   // Required because the button has no visible text for screen readers.
   accessibilityLabel: string;
   isDisabled?: boolean;
+  // `destructive` is for an action that removes something, like the trash.
+  variant?: 'default' | 'destructive';
 }
+
+const VARIANT_COLORS = {
+  default: { icon: colors.primaryText, background: colors.softHighlight },
+  destructive: { icon: colors.error, background: colors.dangerSurface },
+} as const;
 
 export function PIconButton({
   icon,
   onPress,
   accessibilityLabel,
   isDisabled = false,
+  variant = 'default',
   style,
   ...rest
 }: PIconButtonProps) {
+  const variantColors = VARIANT_COLORS[variant];
   return (
     <TouchableOpacity
       activeOpacity={opacity.pressedLight}
@@ -44,9 +53,14 @@ export function PIconButton({
       accessibilityState={{ disabled: isDisabled }}
       onPress={onPress}
       disabled={isDisabled}
-      style={[styles.base, isDisabled && styles.disabledContainer, style]}
+      style={[
+        styles.base,
+        { backgroundColor: variantColors.background },
+        isDisabled && styles.disabledContainer,
+        style,
+      ]}
     >
-      <PIcon name={icon} size={iconSize.lg} color={colors.primaryText} />
+      <PIcon name={icon} size={iconSize.lg} color={variantColors.icon} />
     </TouchableOpacity>
   );
 }
@@ -58,7 +72,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: borderRadius.md,
-    backgroundColor: colors.softHighlight,
   },
   disabledContainer: {
     opacity: opacity.disabled,
