@@ -1,11 +1,19 @@
 import React from 'react';
+import { StyleSheet, Text } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import {
   NavigationContainer,
   NavigationIndependentTree,
 } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { PIcon, colors, iconSize, textPresets } from 'ui-components';
+import {
+  PIcon,
+  PLink,
+  colors,
+  iconSize,
+  spacing,
+  textPresets,
+} from 'ui-components';
 
 import { ExpiredTabIcon } from '../components/ExpiredTabIcon';
 import { AddProductScreen } from '../screens/AddProduct/AddProductScreen';
@@ -152,9 +160,36 @@ export function HomeNavigator({
                 />
               )}
             </Stack.Screen>
+            {/* "Cancelar" replaces the back arrow: here the gesture is to leave
+                what was edited. It goes back like the system button, so with
+                unsaved changes the screen asks first. */}
             <Stack.Screen
               name="EditProducts"
-              options={{ title: editProductsStrings.title }}
+              options={({ navigation }) => ({
+                title: editProductsStrings.title,
+                headerBackVisible: false,
+                // The title is drawn here to leave a gap after "Cancelar": the
+                // native header ignores the link's own spacing.
+                headerTitle: ({ children }) => (
+                  <Text
+                    accessibilityRole="header"
+                    numberOfLines={1}
+                    style={styles.editTitle}
+                  >
+                    {children}
+                  </Text>
+                ),
+                headerLeft: () => (
+                  <PLink
+                    link={editProductsStrings.cancel}
+                    accessibilityRole="button"
+                    accessibilityLabel={
+                      editProductsStrings.cancelAccessibilityLabel
+                    }
+                    onPress={navigation.goBack}
+                  />
+                ),
+              })}
             >
               {({ navigation }) => (
                 <EditProductsScreen onSaved={navigation.goBack} />
@@ -166,3 +201,12 @@ export function HomeNavigator({
     </ProductsProvider>
   );
 }
+
+const styles = StyleSheet.create({
+  // Keeps "Cancelar" apart from the title that follows it.
+  editTitle: {
+    ...textPresets.title,
+    color: colors.primaryText,
+    marginLeft: spacing.md,
+  },
+});

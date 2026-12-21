@@ -108,6 +108,9 @@ export function EditProductsScreen({ onSaved }: EditProductsScreenProps) {
               count={count}
               unitLabel={quantityUnitLabel(item.quantity, count)}
               isCountChanged={isCountChanged(edit.changes, item.id)}
+              changedCountAccessibilityLabel={editProductsStrings.changedCount(
+                count
+              )}
               isRemoved={isRemoved(edit.changes, item.id)}
               removedQuantityLabel={quantityLabel(item.quantity)}
               expiration={expirationBadge(item, now)}
@@ -131,10 +134,17 @@ export function EditProductsScreen({ onSaved }: EditProductsScreenProps) {
       />
 
       <SafeAreaView edges={['bottom']} style={styles.saveBar}>
-        {edit.saveErrorCode && (
+        {/* One line at a time: the error replaces the pending changes. */}
+        {edit.saveErrorCode ? (
           <Text style={styles.saveError}>
             {saveErrorMessage(edit.saveErrorCode)}
           </Text>
+        ) : (
+          edit.changeCount > 0 && (
+            <Text style={styles.pendingChanges}>
+              {editProductsStrings.pendingChanges(edit.changeCount)}
+            </Text>
+          )
         )}
         <PButton
           title={editProductsStrings.save(edit.changeCount)}
@@ -181,6 +191,11 @@ const styles = StyleSheet.create({
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: colors.border,
     backgroundColor: colors.background,
+  },
+  pendingChanges: {
+    ...textPresets.caption,
+    color: colors.textSecondary,
+    textAlign: 'center',
   },
   saveError: {
     ...textPresets.caption,

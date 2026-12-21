@@ -211,6 +211,11 @@ export const editProductsStrings = {
   title: 'Editar despensa',
   undoRemoval: 'Deshacer',
   willBeRemoved: 'Se eliminará al guardar',
+  cancel: 'Cancelar',
+  cancelAccessibilityLabel: 'Cancelar la edición',
+  changedCount: (count: number) => `${count}, modificado`,
+  pendingChanges: (changeCount: number) =>
+    `${changeCount === 1 ? '1 cambio pendiente' : `${changeCount} cambios pendientes`} · Se aplican todos a la vez al guardar`,
   discardTitle: '¿Descartar los cambios?',
   discardMessage: 'Los cambios sin guardar se perderán.',
   keepEditing: 'Seguir editando',

@@ -1,5 +1,5 @@
-import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { AccessibilityInfo, StyleSheet, Text, View } from 'react-native';
 import {
   PBadge,
   PCard,
@@ -15,8 +15,8 @@ import {
 
 import type { PBadgeProps } from 'ui-components';
 
-const INITIAL_TILE_SIZE = 56;
 const COUNT_MIN_WIDTH = 32;
+const CHANGED_BAR_WIDTH = 4;
 
 type EditableProductRowProps = {
   name: string;
@@ -24,6 +24,8 @@ type EditableProductRowProps = {
   // What the count counts, for example "botellas · 1 l".
   unitLabel: string;
   isCountChanged: boolean;
+  // Said by the screen reader instead of the bare number when it was changed.
+  changedCountAccessibilityLabel: string;
   isRemoved: boolean;
   // Shown instead of the stepper while the product is marked for removal.
   removedQuantityLabel: string;
@@ -38,11 +40,15 @@ type EditableProductRowProps = {
   onRemovalTogglePress: () => void;
 };
 
+// Two lines, no initial: when editing, the quantity matters and the name
+// already says which product it is. Line 1 is the name and its expiration;
+// line 2 is the stepper, the unit and the trash (or the undo).
 export function EditableProductRow({
   name,
   count,
   unitLabel,
   isCountChanged,
+  changedCountAccessibilityLabel,
   isRemoved,
   removedQuantityLabel,
   expiration,
@@ -55,110 +61,129 @@ export function EditableProductRow({
   onIncreasePress,
   onRemovalTogglePress,
 }: EditableProductRowProps) {
-  return (
-    <PCard>
-      <View style={styles.row}>
-        <View style={[styles.content, isRemoved && styles.removedContent]}>
-          {/* Decorative: the name is read right after it. The stepper and the
-              trash stay as separate stops, so the row is not grouped. */}
-          <View
-            style={styles.initialTile}
-            accessibilityElementsHidden
-            importantForAccessibility="no-hide-descendants"
-          >
-            <Text style={styles.initial}>{name.charAt(0).toUpperCase()}</Text>
-          </View>
+  // The row changes under the user's finger: say what it became. The first
+  // render is not a change.
+  const wasRemoved = useRef(isRemoved);
+  useEffect(() => {
+    if (isRemoved && !wasRemoved.current) {
+      AccessibilityInfo.announceForAccessibility(
+        `${removedBadgeLabel}. ${undoRemovalLabel}`
+      );
+    }
+    wasRemoved.current = isRemoved;
+  }, [isRemoved, removedBadgeLabel, undoRemovalLabel]);
 
-          <View style={styles.details}>
-            <Text style={[styles.name, isRemoved && styles.removedName]}>
-              {name}
-            </Text>
-            {isRemoved ? (
-              <>
-                <Text style={styles.unit}>{removedQuantityLabel}</Text>
-                <PBadge title={removedBadgeLabel} />
-              </>
-            ) : (
-              <>
-                <View style={styles.stepper}>
-                  <PIconButton
-                    icon="minus"
-                    accessibilityLabel={decreaseAccessibilityLabel}
-                    onPress={onDecreasePress}
-                  />
-                  <Text
-                    style={[styles.count, isCountChanged && styles.changed]}
-                  >
-                    {count}
-                  </Text>
-                  <PIconButton
-                    icon="plus"
-                    accessibilityLabel={increaseAccessibilityLabel}
-                    onPress={onIncreasePress}
-                  />
-                </View>
-                <Text style={styles.unit}>{unitLabel}</Text>
-                <PBadge {...expiration} />
-              </>
-            )}
-          </View>
+  return (
+    <PCard style={styles.card}>
+      {/* A shape, not only a color, tells the count was changed. */}
+      {isCountChanged && !isRemoved && (
+        <View
+          style={styles.changedBar}
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+        />
+      )}
+      <View style={styles.rows}>
+        <View style={[styles.line, isRemoved && styles.removedContent]}>
+          <Text
+            style={[styles.name, isRemoved && styles.removedName]}
+            numberOfLines={2}
+          >
+            {name}
+          </Text>
+          {isRemoved ? (
+            <PBadge title={removedBadgeLabel} />
+          ) : (
+            <PBadge {...expiration} />
+          )}
         </View>
 
-        {isRemoved ? (
-          <PLink link={undoRemovalLabel} onPress={onRemovalTogglePress} />
-        ) : (
-          <PIconButton
-            icon="trash"
-            accessibilityLabel={removeAccessibilityLabel}
-            onPress={onRemovalTogglePress}
-          />
-        )}
+        <View style={styles.line}>
+          {isRemoved ? (
+            <>
+              <Text style={[styles.unit, styles.removedContent]}>
+                {removedQuantityLabel}
+              </Text>
+              <PLink
+                link={undoRemovalLabel}
+                accessibilityRole="button"
+                onPress={onRemovalTogglePress}
+              />
+            </>
+          ) : (
+            <>
+              <View style={styles.stepper}>
+                <PIconButton
+                  icon="minus"
+                  accessibilityLabel={decreaseAccessibilityLabel}
+                  onPress={onDecreasePress}
+                />
+                <Text
+                  style={[styles.count, isCountChanged && styles.changed]}
+                  accessibilityLabel={
+                    isCountChanged ? changedCountAccessibilityLabel : undefined
+                  }
+                >
+                  {count}
+                </Text>
+                <PIconButton
+                  icon="plus"
+                  accessibilityLabel={increaseAccessibilityLabel}
+                  onPress={onIncreasePress}
+                />
+                <Text style={styles.unit}>{unitLabel}</Text>
+              </View>
+              <PIconButton
+                icon="trash"
+                variant="destructive"
+                accessibilityLabel={removeAccessibilityLabel}
+                onPress={onRemovalTogglePress}
+              />
+            </>
+          )}
+        </View>
       </View>
     </PCard>
   );
 }
 
 const styles = StyleSheet.create({
-  row: {
-    width: '100%',
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.lg,
+  card: {
+    padding: spacing.md,
   },
-  content: {
+  rows: {
     flex: 1,
+    gap: spacing.xs,
+  },
+  line: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.lg,
+    justifyContent: 'space-between',
+    gap: spacing.md,
   },
   // Only the product dims; the undo link must stay easy to see.
   removedContent: {
     opacity: opacity.muted,
   },
-  initialTile: {
-    width: INITIAL_TILE_SIZE,
-    height: INITIAL_TILE_SIZE,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: borderRadius.md,
-    backgroundColor: colors.softHighlight,
-  },
-  initial: {
-    fontSize: typography.sizes.xxl,
-    fontWeight: typography.weights.bold,
-    color: colors.primaryText,
-  },
-  details: {
-    flex: 1,
-    gap: spacing.xs,
+  changedBar: {
+    position: 'absolute',
+    left: 0,
+    top: 0,
+    bottom: 0,
+    width: CHANGED_BAR_WIDTH,
+    borderTopLeftRadius: borderRadius.md,
+    borderBottomLeftRadius: borderRadius.md,
+    backgroundColor: colors.primaryText,
   },
   name: {
     ...textPresets.title,
+    flex: 1,
   },
   removedName: {
     textDecorationLine: 'line-through',
   },
   stepper: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
@@ -176,5 +201,6 @@ const styles = StyleSheet.create({
   },
   unit: {
     ...textPresets.caption,
+    flexShrink: 1,
   },
 });
