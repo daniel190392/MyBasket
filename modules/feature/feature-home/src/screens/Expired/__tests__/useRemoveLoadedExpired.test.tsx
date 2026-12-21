@@ -7,10 +7,7 @@ import { InMemoryProductRepository } from '../../../testing/InMemoryProductRepos
 import { pinTodayTo } from '../../../testing/fixedToday';
 import { repositoryError } from '../../../testing/renderProducts';
 import { removeLoadedStrings } from '../../strings';
-import {
-  SERVER_COOLDOWN_MS,
-  useRemoveLoadedExpired,
-} from '../useRemoveLoadedExpired';
+import { useRemoveLoadedExpired } from '../useRemoveLoadedExpired';
 
 import type { ReactNode } from 'react';
 
@@ -157,10 +154,20 @@ describe('removing the expired products on screen', () => {
       });
 
       expect(result.current.failure?.code).toBe('server');
+      expect(result.current.isCoolingDown).toBe(true);
+      expect(result.current.retryAfterSeconds).toBe(10);
       expect(result.current.canStart).toBe(false);
 
-      await act(() => jest.advanceTimersByTimeAsync(SERVER_COOLDOWN_MS));
+      // The retries took 6 s and the clock is at 10 s, so the wait started
+      // 4 s ago and ends 6 s from now.
+      await act(() => jest.advanceTimersByTimeAsync(5000));
+      expect(result.current.isCoolingDown).toBe(true);
 
+      await act(() => jest.advanceTimersByTimeAsync(1000));
+
+      expect(result.current.isCoolingDown).toBe(false);
+      expect(result.current.retryAfterSeconds).toBeNull();
+      expect(result.current.failure?.code).toBe('server');
       expect(result.current.canStart).toBe(true);
     });
   });

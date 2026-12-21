@@ -36,8 +36,14 @@ describe('the failure of removing the products on screen', () => {
   });
 
   it('asks to wait when the server fails', () => {
-    expect(removeLoadedErrorMessage('server', 0, 5)).toContain(
-      'Espera unos segundos'
+    expect(removeLoadedErrorMessage('server', 0, 5, 10)).toContain(
+      'Podrás reintentar en unos 10 segundos'
+    );
+  });
+
+  it('says when the server wait is over', () => {
+    expect(removeLoadedErrorMessage('server', 25, 40, null)).toContain(
+      'Ya puedes volver a intentarlo'
     );
   });
 
