@@ -36,7 +36,7 @@ The rule is built on real references, grouped by the question each one answers. 
 ## Naming convention
 
 - Modules are named `feature-<name>` (kebab-case), e.g. `feature-home`.
-- The module depends on `ui-components` **by name with a semver range** (never a relative path) and uses its tokens and `P*` components for all UI.
+- The module depends on `ui-components` **by name with a semver range** (never a relative path) and uses its tokens and `P*` components for all UI. It may also depend on `ui-animation` (same semver rule) for animated `M*` components such as `MSkeleton`; the host installs it.
 - It never depends on another feature module, nor on `auth-flow`. What it needs from the session (a user id, a token provider) comes in through its props or a port.
 
 ## The boundary with the host

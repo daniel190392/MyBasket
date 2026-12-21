@@ -1,12 +1,5 @@
 import React from 'react';
-import {
-  ActivityIndicator,
-  FlatList,
-  RefreshControl,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   PBanner,
@@ -17,6 +10,7 @@ import {
   textPresets,
 } from 'ui-components';
 
+import { ListSkeleton } from '../../components/ListSkeleton';
 import { LoadMoreFooter } from '../../components/LoadMoreFooter';
 import { ProductRow } from '../../components/ProductRow';
 import { ListErrorBanner } from '../Products/ListErrorBanner';
@@ -68,9 +62,7 @@ export function ExpiredScreen({ onMenuPress }: ExpiredScreenProps) {
         )}
 
         {expired.status === 'loading' && !expired.isReloading && (
-          <View style={styles.centered}>
-            <ActivityIndicator color={colors.primaryText} />
-          </View>
+          <ListSkeleton />
         )}
 
         {(expired.status === 'error' ||
