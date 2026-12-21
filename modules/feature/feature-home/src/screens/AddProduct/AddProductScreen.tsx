@@ -134,6 +134,7 @@ export function AddProductScreen({
 
       <PInput
         label={addProductStrings.nameLabel}
+        accessibilityLabel={addProductStrings.nameAccessibilityLabel}
         placeholder={addProductStrings.namePlaceholder}
         value={values.name}
         onChangeText={(text) => setValue('name', text)}
@@ -143,6 +144,7 @@ export function AddProductScreen({
 
       <PInput
         label={addProductStrings.countLabel}
+        accessibilityLabel={addProductStrings.countAccessibilityLabel}
         placeholder={addProductStrings.countPlaceholder}
         keyboardType="number-pad"
         value={values.countText}
