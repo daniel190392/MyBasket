@@ -4,12 +4,10 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   PBanner,
   PDialog,
-  PIconButton,
   PToast,
   colors,
   spacing,
   textPresets,
-  typography,
 } from 'ui-components';
 
 import { ListSkeleton } from '../../components/ListSkeleton';
@@ -18,9 +16,12 @@ import { ProductRow } from '../../components/ProductRow';
 import { ListErrorBanner } from '../Products/ListErrorBanner';
 import { useProducts } from '../../state/ProductsProvider';
 import { expirationBadge, quantityLabel } from '../productLabels';
-import { expiredStrings, homeStrings, removeErrorMessage } from '../strings';
+import { expiredStrings, removeErrorMessage } from '../strings';
 import { useNow } from '../useNow';
+import { ExpiredHeader } from './ExpiredHeader';
+import { RemoveLoadedBanner, RemoveLoadedDialog } from './RemoveLoadedNotices';
 import { useExpiredRemoval } from './useExpiredRemoval';
+import { useRemoveLoadedExpired } from './useRemoveLoadedExpired';
 
 const END_REACHED_THRESHOLD = 0.5;
 
@@ -32,23 +33,23 @@ type ExpiredScreenProps = {
 export function ExpiredScreen({ onMenuPress }: ExpiredScreenProps) {
   const { expired } = useProducts();
   const removal = useExpiredRemoval();
+  const removeLoaded = useRemoveLoadedExpired();
   const now = useNow(expired.products);
 
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>
       <View style={styles.content}>
-        <View style={styles.header}>
-          {onMenuPress && (
-            <PIconButton
-              icon="menu"
-              accessibilityLabel={homeStrings.menuButtonLabel}
-              onPress={onMenuPress}
-            />
-          )}
-          <Text style={styles.title} accessibilityRole="header">
-            {expiredStrings.title}
-          </Text>
-        </View>
+        <ExpiredHeader
+          onMenuPress={onMenuPress}
+          onRemoveProductsPress={removeLoaded.ask}
+          isRemoveProductsDisabled={!removeLoaded.canStart}
+        />
+
+        {(removeLoaded.phase.step === 'removing' || removeLoaded.failure) && (
+          <View style={styles.banner}>
+            <RemoveLoadedBanner removal={removeLoaded} />
+          </View>
+        )}
 
         {removal.failureCode && (
           <View style={styles.banner}>
@@ -99,7 +100,7 @@ export function ExpiredScreen({ onMenuPress }: ExpiredScreenProps) {
                 refreshing={
                   expired.isRefreshing && expired.refreshErrorCode === null
                 }
-                onRefresh={expired.refresh}
+                onRefresh={removeLoaded.isBusy ? undefined : expired.refresh}
                 colors={[colors.primaryText]}
                 tintColor={colors.primaryText}
               />
@@ -130,10 +131,17 @@ export function ExpiredScreen({ onMenuPress }: ExpiredScreenProps) {
                 name={item.name}
                 quantityLabel={quantityLabel(item.quantity)}
                 expiration={expirationBadge(item, now)}
-                removal={{
-                  accessibilityLabel: expiredStrings.removeLabel(item.name),
-                  onPress: () => removal.askToRemove(item),
-                }}
+                // One at a time is off while a group is being removed.
+                removal={
+                  removeLoaded.isBusy
+                    ? undefined
+                    : {
+                        accessibilityLabel: expiredStrings.removeLabel(
+                          item.name
+                        ),
+                        onPress: () => removal.askToRemove(item),
+                      }
+                }
               />
             )}
           />
@@ -145,7 +153,14 @@ export function ExpiredScreen({ onMenuPress }: ExpiredScreenProps) {
           onHide={removal.hideToast}
           style={styles.toast}
         />
+        <PToast
+          message={removeLoaded.toast?.message ?? null}
+          messageId={removeLoaded.toast?.id}
+          onHide={removeLoaded.hideToast}
+          style={styles.toast}
+        />
       </View>
+      <RemoveLoadedDialog removal={removeLoaded} />
 
       <PDialog
         isVisible={removal.pendingProduct !== null}
@@ -174,18 +189,6 @@ const styles = StyleSheet.create({
   },
   content: {
     flex: 1,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
-  },
-  title: {
-    fontSize: typography.sizes['3xl'],
-    fontWeight: typography.weights.bold,
-    color: colors.primaryText,
   },
   banner: {
     paddingHorizontal: spacing.lg,

@@ -4,6 +4,7 @@ import {
   withUpdatedCounts,
   withoutProducts,
 } from '../domain/actions/editChanges';
+import { removeInChunks } from '../domain/actions/removeInChunks';
 
 import type { Product, ProductDraft } from '../domain/product/product';
 import type {
@@ -79,6 +80,29 @@ export function useProductChanges(
     [repository, expired]
   );
 
+  // Removes the given expired products in steps (see `removeInChunks`) and
+  // drops from the list each step that went through. It rejects when a step
+  // fails for good. The list is read again either way: it shows what remains,
+  // and the dot depends on it.
+  const removeExpiredProducts = useCallback(
+    async (productIds: string[], onProgress: (removed: number) => void) => {
+      let removedBefore = 0;
+      try {
+        await removeInChunks(repository, productIds, {
+          onProgress: (removed) => {
+            const stepIds = productIds.slice(removedBefore, removed);
+            removedBefore = removed;
+            expired.setProducts((current) => withoutProducts(current, stepIds));
+            onProgress(removed);
+          },
+        });
+      } finally {
+        void expired.refresh();
+      }
+    },
+    [repository, expired]
+  );
+
   // The star answers right away; if the repository rejects the change the
   // list is loaded again, so the screen never shows a state that was not saved.
   const toggleFavorite = useCallback(
@@ -102,6 +126,7 @@ export function useProductChanges(
     updateQuantities,
     removeProducts,
     removeExpiredProduct,
+    removeExpiredProducts,
     // Missing when the repository cannot store favorites.
     toggleFavorite: repository.setFavorite ? toggleFavorite : undefined,
   };

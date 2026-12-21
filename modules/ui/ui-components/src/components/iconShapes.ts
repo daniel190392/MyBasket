@@ -3,9 +3,9 @@ export const ICON_SHAPES = {
   search: ['M21 21l-4.3-4.3', 'M19 11a8 8 0 1 1-16 0a8 8 0 0 1 16 0z'],
   filter: ['M3 6h18', 'M7 12h10', 'M10 18h4'],
   plus: ['M5 12h14', 'M12 5v14'],
-  // Same strokes as `filter` on purpose: the menu button wears the look the
-  // header had on the right, so the app keeps one icon language.
-  menu: ['M3 6h18', 'M7 12h10', 'M10 18h4'],
+  // Three equal lines, the standard menu icon: `filter` (decreasing lines)
+  // promises a filtering that the menu button does not do.
+  menu: ['M3 6h18', 'M3 12h18', 'M3 18h18'],
   minus: ['M5 12h14'],
   barcode: ['M3 5v14', 'M8 5v14', 'M12 5v14', 'M17 5v14', 'M21 5v14'],
   // Three small circles; the stroke fills them into dots.

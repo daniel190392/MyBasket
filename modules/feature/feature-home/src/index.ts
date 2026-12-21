@@ -6,6 +6,7 @@ export type {
   CameraAccess,
   CameraPermission,
 } from './ports/BarcodeScanner';
+export type { DatePicker, DatePickRequest } from './ports/DatePicker';
 export type { Product, ProductDraft } from './domain/product/product';
 export type {
   ProductErrorCode,

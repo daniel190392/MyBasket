@@ -56,6 +56,7 @@ export const addProductStrings = {
   // Read by the screen reader instead of the label, which carries an asterisk.
   expirationAccessibilityLabel:
     'Fecha de caducidad, obligatorio, día, mes y año',
+  expirationPickerLabel: 'Abrir calendario',
   submit: 'Añadir a la despensa',
   added: 'Producto añadido',
   requiredFieldsNote: 'Campos obligatorios marcados con *',
@@ -103,6 +104,63 @@ export function removeErrorMessage(code: ProductErrorCode): string {
       return connectionErrorMessages.unauthorized;
     default:
       return `${REMOVE_FAILURE} Inténtalo de nuevo.`;
+  }
+}
+
+// "Eliminar productos": removes the expired products that are on screen. The
+// menu says it plainly and the dialog gives the detail.
+const plural = (count: number, one: string, many: string) =>
+  count === 1 ? one : many;
+
+export const removeLoadedStrings = {
+  menuItem: 'Eliminar productos',
+  confirmTitle: '¿Eliminar productos?',
+  confirmMessage: (count: number, hasMorePages: boolean) => {
+    const loaded = hasMorePages ? ' cargados en la lista' : ' de la lista';
+    const what = plural(
+      count,
+      `Se eliminará el producto caducado${loaded}.`,
+      `Se eliminarán los ${count} productos caducados${loaded}.`
+    );
+    const moreNotice = hasMorePages
+      ? ' Hay más caducados sin cargar y no se eliminarán.'
+      : '';
+    return `${what}${moreNotice} No se puede deshacer.`;
+  },
+  confirmAction: (count: number) => `Eliminar ${count}`,
+  progress: (removed: number, total: number) =>
+    `Eliminando ${removed} de ${total}…`,
+  removed: (count: number, hasMorePages: boolean) => {
+    const done = plural(
+      count,
+      'Producto eliminado',
+      `${count} productos eliminados`
+    );
+    return hasMorePages ? `${done}. Quedan más caducados.` : done;
+  },
+} as const;
+
+function removedSoFar(removed: number, total: number): string {
+  return removed === 0
+    ? 'No se eliminó ningún producto.'
+    : `Se eliminaron ${removed} de ${total}.`;
+}
+
+export function removeLoadedErrorMessage(
+  code: ProductErrorCode,
+  removed: number,
+  total: number
+): string {
+  const progress = removedSoFar(removed, total);
+  switch (code) {
+    case 'offline':
+      return `Sin conexión. ${progress} Revisa tu internet y vuelve a intentarlo.`;
+    case 'server':
+      return `El servidor no responde. ${progress} Espera unos segundos y vuelve a intentarlo.`;
+    case 'unauthorized':
+      return connectionErrorMessages.unauthorized;
+    default:
+      return `No se pudieron eliminar todos los productos. ${progress} Inténtalo de nuevo.`;
   }
 }
 
