@@ -46,6 +46,7 @@ export const PInput = ({
   onFocus,
   onBlur,
   disabled = false,
+  accessibilityLabel,
   placeholderTextColor = colors.textMuted,
   ...rest
 }: PInputProps) => {
@@ -73,7 +74,12 @@ export const PInput = ({
   return (
     <View style={[styles.wrapper, containerStyle]}>
       {Boolean(label) && (
-        <Text style={[styles.label, disabled && styles.disabledText]}>
+        // The input carries the label as its accessible name, so the screen
+        // reader does not stop on the visible text as a separate element.
+        <Text
+          importantForAccessibility="no"
+          style={[styles.label, disabled && styles.disabledText]}
+        >
           {label}
         </Text>
       )}
@@ -83,6 +89,7 @@ export const PInput = ({
 
         <TextInput
           {...rest}
+          accessibilityLabel={accessibilityLabel ?? label}
           editable={!disabled}
           onFocus={handleFocus}
           onBlur={handleBlur}

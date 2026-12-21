@@ -51,6 +51,7 @@ export function useRemoveLoadedExpired() {
   );
 
   const startCooldown = useCallback(() => {
+    if (cooldownTimer.current) clearTimeout(cooldownTimer.current);
     setIsCoolingDown(true);
     cooldownTimer.current = setTimeout(
       () => setIsCoolingDown(false),
@@ -108,6 +109,11 @@ export function useRemoveLoadedExpired() {
     failure,
     toast,
     isBusy,
+    isCoolingDown,
+    // The wait that has just started, for the banner; null once it is over.
+    // It is a fixed number on purpose: a ticking one would be announced by the
+    // screen reader every second.
+    retryAfterSeconds: isCoolingDown ? SERVER_COOLDOWN_MS / 1000 : null,
     canStart,
     ask,
     cancel,
