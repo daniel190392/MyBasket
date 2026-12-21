@@ -20,6 +20,7 @@ import {
 } from '../screens/strings';
 import { ProductsProvider, useProducts } from '../state/ProductsProvider';
 import type { BarcodeScanner } from '../ports/BarcodeScanner';
+import type { DatePicker } from '../ports/DatePicker';
 import type { ProductRepository } from '../domain/repository/ProductRepository';
 import type { HomeStackParamList, HomeTabParamList } from './types';
 
@@ -105,6 +106,8 @@ export type HomeNavigatorProps = {
   onMenuPress?: () => void;
   // The camera is a port: without it the add form has no scan button.
   barcodeScanner?: BarcodeScanner;
+  // The calendar is a port: without it the date field has no calendar button.
+  datePicker?: DatePicker;
 };
 
 // The tree is independent of the host and of any other embedded feature: this
@@ -113,6 +116,7 @@ export function HomeNavigator({
   productRepository,
   onMenuPress,
   barcodeScanner,
+  datePicker,
 }: HomeNavigatorProps) {
   return (
     <ProductsProvider repository={productRepository}>
@@ -144,6 +148,7 @@ export function HomeNavigator({
                 <AddProductScreen
                   onProductAdded={navigation.goBack}
                   barcodeScanner={barcodeScanner}
+                  datePicker={datePicker}
                 />
               )}
             </Stack.Screen>

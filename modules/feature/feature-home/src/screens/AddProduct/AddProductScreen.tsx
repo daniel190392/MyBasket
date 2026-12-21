@@ -32,11 +32,13 @@ import {
   packagingLabels,
 } from '../strings';
 import { barcodeStrings } from './Barcode/strings';
+import { expirationPickerProps } from './expirationPickerProps';
 import { ExpiryWarningBanner } from './ExpiryWarningBanner';
 import { useAddProductForm } from './useAddProductForm';
 import { useScrollToEndOnAppear } from './useScrollToEndOnAppear';
 
 import type { BarcodeScanner } from '../../ports/BarcodeScanner';
+import type { DatePicker } from '../../ports/DatePicker';
 import type {
   MeasureUnit,
   Packaging,
@@ -47,6 +49,8 @@ type AddProductScreenProps = {
   onProductAdded: () => void;
   // Without one (no camera on this host) the form offers no scan button.
   barcodeScanner?: BarcodeScanner;
+  // Without one (no calendar on this host) the date is only typed.
+  datePicker?: DatePicker;
 };
 
 const CATEGORIES = Object.keys(categoryLabels) as ProductCategory[];
@@ -58,6 +62,7 @@ const BOTTOM_CLEARANCE = spacing.xxl * 2;
 export function AddProductScreen({
   onProductAdded,
   barcodeScanner,
+  datePicker,
 }: AddProductScreenProps) {
   const {
     values,
@@ -196,6 +201,7 @@ export function AddProductScreen({
         value={values.expirationText}
         onChange={setExpiration}
         onBlur={() => leaveField('expirationDate')}
+        {...expirationPickerProps(datePicker)}
         error={
           errors.expirationDate ? addProductStrings.expirationError : undefined
         }

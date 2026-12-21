@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useAuth } from 'auth-flow';
+import { datePicker } from 'date-picker';
 import { HomeNavigator } from 'feature-home';
 import { SideMenu } from 'feature-side-menu';
 
@@ -51,6 +52,7 @@ function HomeGate({ setup }: { setup: ProductRepositorySetup }) {
       <HomeNavigator
         productRepository={setup.repository}
         barcodeScanner={barcodeScanner}
+        datePicker={datePicker}
         onMenuPress={() => setIsMenuOpen(true)}
       />
       <SideMenu

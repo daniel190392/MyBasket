@@ -55,6 +55,7 @@ export const addProductStrings = {
   // Read by the screen reader instead of the label, which carries an asterisk.
   expirationAccessibilityLabel:
     'Fecha de caducidad, obligatorio, día, mes y año',
+  expirationPickerLabel: 'Abrir calendario',
   submit: 'Añadir a la despensa',
   added: 'Producto añadido',
   requiredFieldsNote: 'Campos obligatorios marcados con *',
