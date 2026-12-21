@@ -16,7 +16,8 @@ type RemoveLoadedNoticesProps = {
 // What "Eliminar productos" shows: the confirmation, how far it got and, when
 // it stops, why. The progress and the failure are banners above the list.
 export function RemoveLoadedBanner({ removal }: RemoveLoadedNoticesProps) {
-  const { phase, failure } = removal;
+  const { phase, failure, isCoolingDown, retryAfterSeconds, canStart } =
+    removal;
   if (phase.step === 'removing') {
     return (
       <PBanner
@@ -27,6 +28,9 @@ export function RemoveLoadedBanner({ removal }: RemoveLoadedNoticesProps) {
     );
   }
   if (failure) {
+    // After a server failure the banner says how long to wait and, when the
+    // wait is over, offers the retry. Choosing it asks again over what is left.
+    const canRetry = failure.code === 'server' && !isCoolingDown && canStart;
     return (
       <PBanner
         variant="danger"
@@ -34,8 +38,15 @@ export function RemoveLoadedBanner({ removal }: RemoveLoadedNoticesProps) {
         message={removeLoadedErrorMessage(
           failure.code,
           failure.removed,
-          failure.total
+          failure.total,
+          retryAfterSeconds
         )}
+        {...(canRetry
+          ? {
+              actionLabel: removeLoadedStrings.retry,
+              onActionPress: removal.ask,
+            }
+          : {})}
       />
     );
   }

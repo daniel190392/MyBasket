@@ -128,6 +128,7 @@ export const removeLoadedStrings = {
     return `${what}${moreNotice} No se puede deshacer.`;
   },
   confirmAction: (count: number) => `Eliminar ${count}`,
+  retry: 'Reintentar',
   progress: (removed: number, total: number) =>
     `Eliminando ${removed} de ${total}…`,
   removed: (count: number, hasMorePages: boolean) => {
@@ -146,17 +147,24 @@ function removedSoFar(removed: number, total: number): string {
     : `Se eliminaron ${removed} de ${total}.`;
 }
 
+// `retryAfterSeconds` only matters for a server failure: a number while the
+// action is still off, `null` once it is available again. The number is the
+// wait when it starts and does not tick, so the screen reader hears the banner
+// twice (when it appears and when the wait ends), not every second.
 export function removeLoadedErrorMessage(
   code: ProductErrorCode,
   removed: number,
-  total: number
+  total: number,
+  retryAfterSeconds: number | null = null
 ): string {
   const progress = removedSoFar(removed, total);
   switch (code) {
     case 'offline':
       return `Sin conexión. ${progress} Revisa tu internet y vuelve a intentarlo.`;
     case 'server':
-      return `El servidor no responde. ${progress} Espera unos segundos y vuelve a intentarlo.`;
+      return retryAfterSeconds === null
+        ? `El servidor no responde. ${progress} Ya puedes volver a intentarlo.`
+        : `El servidor no responde. ${progress} Podrás reintentar en unos ${retryAfterSeconds} segundos.`;
     case 'unauthorized':
       return connectionErrorMessages.unauthorized;
     default:
