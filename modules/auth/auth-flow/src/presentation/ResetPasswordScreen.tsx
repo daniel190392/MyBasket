@@ -10,6 +10,8 @@ import {
   typography,
 } from 'ui-components';
 
+import { AuthSubmitErrorDialog } from './AuthSubmitErrorDialog';
+import { inlineErrorCode } from './submitErrorKind';
 import { CONFIRMATION_CODE_LENGTH } from '../domain/validation';
 import { AuthScreenLayout } from './AuthScreenLayout';
 import { PasswordInput } from './PasswordInput';
@@ -43,6 +45,8 @@ export function ResetPasswordScreen({
     setConfirmPassword,
     fieldErrors,
     submitErrorCode,
+    dismissSubmitError,
+    retryFailedAction,
     isSubmitting,
     isCodeResent,
     resendSecondsLeft,
@@ -50,6 +54,7 @@ export function ResetPasswordScreen({
     submit,
     resend,
   } = useResetPasswordForm(email, onPasswordReset);
+  const inlineError = inlineErrorCode(submitErrorCode);
 
   const fieldError = (code?: keyof typeof resetPasswordStrings.fieldErrors) =>
     code ? resetPasswordStrings.fieldErrors[code] : undefined;
@@ -99,9 +104,9 @@ export function ResetPasswordScreen({
       />
 
       <View style={styles.feedback}>
-        {submitErrorCode && (
+        {inlineError && (
           <Text style={styles.errorText} accessibilityRole="alert">
-            {resetPasswordStrings.submitErrors[submitErrorCode]}
+            {resetPasswordStrings.submitErrors[inlineError]}
           </Text>
         )}
         {isCodeResent && (
@@ -131,6 +136,11 @@ export function ResetPasswordScreen({
           onPress={onBackPress}
         />
       </View>
+      <AuthSubmitErrorDialog
+        errorCode={submitErrorCode}
+        onRetryPress={retryFailedAction}
+        onCancelPress={dismissSubmitError}
+      />
     </AuthScreenLayout>
   );
 }

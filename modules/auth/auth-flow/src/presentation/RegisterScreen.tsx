@@ -9,6 +9,8 @@ import {
   textPresets,
 } from 'ui-components';
 
+import { AuthSubmitErrorDialog } from './AuthSubmitErrorDialog';
+import { inlineErrorCode } from './submitErrorKind';
 import { AuthScreenLayout } from './AuthScreenLayout';
 import { PasswordInput } from './PasswordInput';
 import { registerStrings } from './strings';
@@ -41,9 +43,11 @@ export function RegisterScreen({
     setDisplayName,
     fieldErrors,
     submitErrorCode,
+    dismissSubmitError,
     isSubmitting,
     submit,
   } = useRegisterForm(onConfirmationRequired);
+  const inlineError = inlineErrorCode(submitErrorCode);
 
   const fieldError = (code?: keyof typeof registerStrings.fieldErrors) =>
     code ? registerStrings.fieldErrors[code] : undefined;
@@ -94,9 +98,9 @@ export function RegisterScreen({
       />
 
       <View style={styles.submitError}>
-        {submitErrorCode && (
+        {inlineError && (
           <Text style={styles.submitErrorText} accessibilityRole="alert">
-            {registerStrings.submitErrors[submitErrorCode]}
+            {registerStrings.submitErrors[inlineError]}
           </Text>
         )}
       </View>
@@ -115,6 +119,11 @@ export function RegisterScreen({
           onPress={onSignInPress}
         />
       </View>
+      <AuthSubmitErrorDialog
+        errorCode={submitErrorCode}
+        onRetryPress={submit}
+        onCancelPress={dismissSubmitError}
+      />
     </AuthScreenLayout>
   );
 }

@@ -335,6 +335,7 @@ describe('the product list state', () => {
     });
 
     expect(result.current.hasLoadMoreFailed).toBe(true);
+    expect(result.current.loadMoreErrorCode).toBe('offline');
     expect(result.current.isLoadingMore).toBe(false);
     expect(ids(result.current.products)).toEqual(['a', 'b']);
 

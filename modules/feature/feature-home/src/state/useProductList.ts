@@ -37,7 +37,9 @@ export function useProductList(
   const [filter, setFilter] = useState<ProductFilter>(NO_FILTER);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
-  const [hasLoadMoreFailed, setHasLoadMoreFailed] = useState(false);
+  // Why loading the next page failed; `null` when it did not.
+  const [loadMoreErrorCode, setLoadMoreErrorCode] =
+    useState<ProductErrorCode | null>(null);
   const [reloadCount, setReloadCount] = useState(0);
   // A retry of a failed load: the screen keeps the banner (busy) meanwhile.
   const [isReloading, setIsReloading] = useState(false);
@@ -51,7 +53,7 @@ export function useProductList(
     setStatus('loading');
     setRefreshErrorCode(null);
     setIsLoadingMore(false);
-    setHasLoadMoreFailed(false);
+    setLoadMoreErrorCode(null);
 
     repository
       .list(toListRequest(filter, undefined, scope))
@@ -99,7 +101,7 @@ export function useProductList(
     const version = (listVersion.current += 1);
     setIsRefreshing(true);
     setIsLoadingMore(false);
-    setHasLoadMoreFailed(false);
+    setLoadMoreErrorCode(null);
     try {
       const page = await repository.list(
         toListRequest(filter, undefined, scope)
@@ -121,7 +123,7 @@ export function useProductList(
     if (nextCursor === null || isLoadingMore) return;
     const version = listVersion.current;
     setIsLoadingMore(true);
-    setHasLoadMoreFailed(false);
+    setLoadMoreErrorCode(null);
     try {
       const page = await repository.list(
         toListRequest(filter, nextCursor, scope)
@@ -130,9 +132,9 @@ export function useProductList(
       setProducts((current) => appendPage(current, page.products));
       setNextCursor(page.nextCursor);
       setIsLoadingMore(false);
-    } catch {
+    } catch (error) {
       if (version !== listVersion.current) return;
-      setHasLoadMoreFailed(true);
+      setLoadMoreErrorCode(productErrorCode(error));
       setIsLoadingMore(false);
     }
   }, [repository, filter, scope, nextCursor, isLoadingMore]);
@@ -151,7 +153,8 @@ export function useProductList(
     // Pages are left on the server: the sections may still grow.
     hasMorePages: nextCursor !== null,
     isLoadingMore,
-    hasLoadMoreFailed,
+    hasLoadMoreFailed: loadMoreErrorCode !== null,
+    loadMoreErrorCode,
     loadMore,
     refresh,
     isRefreshing,

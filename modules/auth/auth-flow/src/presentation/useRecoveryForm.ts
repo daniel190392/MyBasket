@@ -16,7 +16,10 @@ export const useRecoveryForm = (onCodeSent: (email: string) => void) => {
   );
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  const dismissSubmitError = () => setSubmitErrorCode(null);
+
   const submit = async () => {
+    if (isSubmitting) return;
     const errors = validateRecovery(email);
     setFieldErrors(errors);
     setSubmitErrorCode(null);
@@ -39,6 +42,7 @@ export const useRecoveryForm = (onCodeSent: (email: string) => void) => {
     setEmail,
     fieldErrors,
     submitErrorCode,
+    dismissSubmitError,
     isSubmitting,
     submit,
   };

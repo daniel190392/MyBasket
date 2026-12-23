@@ -1,12 +1,23 @@
 import React from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
-import { PButton, colors, spacing, textPresets } from 'ui-components';
+import {
+  PButton,
+  PIcon,
+  colors,
+  connectionErrorCopy,
+  iconSize,
+  spacing,
+  textPresets,
+} from 'ui-components';
 
-import { homeStrings } from '../screens/strings';
+import { listErrorStrings } from '../screens/strings';
+
+import type { ProductErrorCode } from '../domain/repository/ProductRepositoryError';
 
 type LoadMoreFooterProps = {
   isLoading: boolean;
-  hasFailed: boolean;
+  // Why the next page did not load; `null` when it did.
+  errorCode: ProductErrorCode | null;
   onRetryPress: () => void;
 };
 
@@ -14,7 +25,7 @@ type LoadMoreFooterProps = {
 // to say.
 export function LoadMoreFooter({
   isLoading,
-  hasFailed,
+  errorCode,
   onRetryPress,
 }: LoadMoreFooterProps) {
   if (isLoading) {
@@ -24,12 +35,26 @@ export function LoadMoreFooter({
       </View>
     );
   }
-  if (hasFailed) {
+  if (errorCode !== null) {
     return (
       <View style={styles.footer}>
-        <Text style={styles.message}>{homeStrings.loadMoreError}</Text>
+        {/* The message is an alert region: announced once, when it appears. */}
+        <View accessibilityRole="alert" style={styles.messageRow}>
+          <PIcon
+            name={
+              errorCode === 'offline'
+                ? connectionErrorCopy.icon
+                : 'alertTriangle'
+            }
+            size={iconSize.sm}
+            color={colors.error}
+          />
+          <Text style={styles.message}>
+            {listErrorStrings.loadMore(errorCode)}
+          </Text>
+        </View>
         <PButton
-          title={homeStrings.retry}
+          title={listErrorStrings.retry}
           variant="secondary"
           onPress={onRetryPress}
         />
@@ -45,8 +70,14 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     paddingVertical: spacing.lg,
   },
+  messageRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
   message: {
     ...textPresets.caption,
+    flexShrink: 1,
     textAlign: 'center',
   },
 });

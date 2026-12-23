@@ -1,3 +1,5 @@
+import { connectionErrorCopy } from 'ui-components';
+
 import type {
   MeasureUnit,
   Packaging,
@@ -28,7 +30,6 @@ export const homeStrings = {
   emptyPantryTitle: 'Tu despensa está vacía',
   emptyPantryCaption: 'Añade tu primer producto para controlar su caducidad',
   addFirstProductButton: 'Añadir producto',
-  loadMoreError: 'No se pudieron cargar más productos',
   retry: 'Reintentar',
   loadingProducts: 'Cargando productos',
   viewExpired: 'Ver caducados',
@@ -65,28 +66,25 @@ export const addProductStrings = {
   submit: 'Añadir a la despensa',
   added: 'Producto añadido',
   requiredFieldsNote: 'Campos obligatorios marcados con *',
-  submitError: 'No se pudo añadir el producto. Inténtalo de nuevo.',
+  // The second sentence of the error dialog: `POST /products` is not
+  // idempotent, so a timeout may have saved the product after all.
+  submitErrorDetail:
+    'No se pudo guardar el producto. Lo que escribiste sigue aquí. Puede que sí se haya guardado: mira tu despensa antes de reintentar para no duplicarlo.',
   expiredWarning:
     'Este producto ya está caducado y se guardará en Caducados. Puedes añadirlo igualmente.',
   todayWarning: 'Este producto caduca hoy. Puedes añadirlo igualmente.',
 } as const;
 
-// Until the screens tell them apart (tasks 081 and 082), a product that is
-// gone and a clash with the current state read like any unknown failure.
-type ExplainedCause = Exclude<
-  ProductErrorCode,
-  'unknown' | 'not-found' | 'conflict'
->;
-
-const isExplainedCause = (code: ProductErrorCode): code is ExplainedCause =>
-  code !== 'unknown' && code !== 'not-found' && code !== 'conflict';
-
-// What the user can do about each cause is the same whatever failed.
-const connectionErrorMessages: Record<ExplainedCause, string> = {
-  offline: 'Sin conexión. Revisa tu internet e inténtalo de nuevo.',
-  server: 'El servidor no responde. Inténtalo de nuevo en unos minutos.',
-  unauthorized: 'Tu sesión ya no es válida. Cierra sesión y vuelve a entrar.',
-};
+// The error dialog of a failed submit. The connection one is not here: it comes
+// from `connectionErrorCopy` through `PConnectionError`.
+export const submitErrorStrings = {
+  serverTitle: 'Algo ha fallado',
+  serverMessage: 'No es culpa tuya. Inténtalo de nuevo en unos minutos.',
+  retry: 'Reintentar',
+  cancel: 'Cancelar',
+  // The product was removed on another device: the list is refreshed.
+  notFound: 'Este producto ya no está. Hemos actualizado la lista.',
+} as const;
 
 export const sessionExpiredStrings = {
   title: 'Tu sesión caducó',
@@ -107,23 +105,9 @@ export const expiredStrings = {
   cancel: 'Cancelar',
   remove: 'Eliminar',
   removed: 'Producto eliminado',
+  removeErrorDetail: 'No se pudo eliminar el producto. Sigue en la lista.',
   addedToExpired: 'Producto añadido a Caducados',
 } as const;
-
-const REMOVE_FAILURE = 'No se pudo eliminar el producto.';
-
-export function removeErrorMessage(code: ProductErrorCode): string {
-  switch (code) {
-    case 'offline':
-      return `Sin conexión. ${REMOVE_FAILURE}`;
-    case 'server':
-      return `El servidor no responde. ${REMOVE_FAILURE}`;
-    case 'unauthorized':
-      return connectionErrorMessages.unauthorized;
-    default:
-      return `${REMOVE_FAILURE} Inténtalo de nuevo.`;
-  }
-}
 
 // "Eliminar productos": removes the expired products that are on screen. The
 // menu says it plainly and the dialog gives the detail.
@@ -146,7 +130,10 @@ export const removeLoadedStrings = {
     return `${what}${moreNotice} No se puede deshacer.`;
   },
   confirmAction: (count: number) => `Eliminar ${count}`,
-  retry: 'Reintentar',
+  failureDetail: (removed: number, total: number) =>
+    removed === 0
+      ? 'No se eliminó ningún producto caducado. Siguen todos en la lista.'
+      : `Se eliminaron ${removed} de ${total} productos caducados. Los demás siguen en la lista.`,
   progress: (removed: number, total: number) =>
     `Eliminando ${removed} de ${total}…`,
   removed: (count: number, hasMorePages: boolean) => {
@@ -159,80 +146,30 @@ export const removeLoadedStrings = {
   },
 } as const;
 
-function removedSoFar(removed: number, total: number): string {
-  return removed === 0
-    ? 'No se eliminó ningún producto.'
-    : `Se eliminaron ${removed} de ${total}.`;
-}
-
-// `retryAfterSeconds` only matters for a server failure: a number while the
-// action is still off, `null` once it is available again. The number is the
-// wait when it starts and does not tick, so the screen reader hears the banner
-// twice (when it appears and when the wait ends), not every second.
-export function removeLoadedErrorMessage(
-  code: ProductErrorCode,
-  removed: number,
-  total: number,
-  retryAfterSeconds: number | null = null
-): string {
-  const progress = removedSoFar(removed, total);
-  switch (code) {
-    case 'offline':
-      return `Sin conexión. ${progress} Revisa tu internet y vuelve a intentarlo.`;
-    case 'server':
-      return retryAfterSeconds === null
-        ? `El servidor no responde. ${progress} Ya puedes volver a intentarlo.`
-        : `El servidor no responde. ${progress} Podrás reintentar en unos ${retryAfterSeconds} segundos.`;
-    case 'unauthorized':
-      return connectionErrorMessages.unauthorized;
-    default:
-      return `No se pudieron eliminar todos los productos. ${progress} Inténtalo de nuevo.`;
-  }
-}
-
-// The list failed to load or refresh. With products on screen the banner only
-// warns (the list still serves); without them it is the whole answer.
-// `unauthorized` has no retry: trying again cannot fix it.
+// The list failed to load or refresh. The connection copy (icon, "Sin conexión",
+// "Revisa tu conexión a internet.") comes from `connectionErrorCopy`, so there
+// is one text for it in the whole app.
 const LAST_DATA = 'Mostrando los últimos datos cargados.';
-const UNKNOWN_LIST_MESSAGES = {
-  withProducts: `No se pudo actualizar. ${LAST_DATA}`,
-  withoutProducts: 'No se pudieron cargar tus productos.',
-};
-const listErrorMessages: Record<
-  ProductErrorCode,
-  { withProducts: string; withoutProducts: string }
-> = {
-  offline: {
-    withProducts: `Sin conexión. ${LAST_DATA}`,
-    withoutProducts: 'Sin conexión. No se pudieron cargar tus productos.',
-  },
-  server: {
-    withProducts: `El servidor no responde. ${LAST_DATA}`,
-    withoutProducts:
-      'El servidor no responde. Inténtalo de nuevo en unos minutos.',
-  },
-  unknown: UNKNOWN_LIST_MESSAGES,
-  'not-found': UNKNOWN_LIST_MESSAGES,
-  conflict: UNKNOWN_LIST_MESSAGES,
-  unauthorized: {
-    withProducts: connectionErrorMessages.unauthorized,
-    withoutProducts: connectionErrorMessages.unauthorized,
-  },
-};
-
-export function listErrorMessage(
-  code: ProductErrorCode,
-  hasProducts: boolean
-): string {
-  const messages = listErrorMessages[code];
-  return hasProducts ? messages.withProducts : messages.withoutProducts;
-}
-
-export function addErrorMessage(code: ProductErrorCode): string {
-  return isExplainedCause(code)
-    ? connectionErrorMessages[code]
-    : addProductStrings.submitError;
-}
+export const listErrorStrings = {
+  retry: 'Reintentar',
+  // Nothing to show: a server failure is not the user's internet.
+  failedTitle: submitErrorStrings.serverTitle,
+  failedMessage: submitErrorStrings.serverMessage,
+  // Over the products the list still serves.
+  withProducts: (code: ProductErrorCode) =>
+    code === 'offline'
+      ? `${connectionErrorCopy.title}. ${connectionErrorCopy.message}`
+      : code === 'server'
+        ? `El servidor no responde. ${LAST_DATA}`
+        : `No se pudo actualizar. ${LAST_DATA}`,
+  // `unauthorized` has no retry: trying again cannot fix it.
+  unauthorized: 'Tu sesión ya no es válida. Cierra sesión y vuelve a entrar.',
+  // The footer of a list whose next page did not load.
+  loadMore: (code: ProductErrorCode | null) =>
+    code === 'offline'
+      ? `${connectionErrorCopy.title}. No se pudieron cargar más productos.`
+      : 'No se pudieron cargar más productos.',
+} as const;
 
 export const editProductsStrings = {
   moreOptionsLabel: 'Más opciones',
@@ -249,19 +186,14 @@ export const editProductsStrings = {
   discardMessage: 'Los cambios sin guardar se perderán.',
   keepEditing: 'Seguir editando',
   discard: 'Descartar',
-  saveError: 'No se pudieron guardar los cambios. Inténtalo de nuevo.',
+  saveErrorDetail:
+    'No se pudieron guardar los cambios. Siguen aquí sin guardar.',
   saved: 'Cambios guardados',
   save: (changeCount: number) => `Guardar cambios (${changeCount})`,
   decreaseLabel: (name: string) => `Disminuir la cantidad de ${name}`,
   increaseLabel: (name: string) => `Aumentar la cantidad de ${name}`,
   removeLabel: (name: string) => `Eliminar ${name}`,
 };
-
-export function saveErrorMessage(code: ProductErrorCode): string {
-  return isExplainedCause(code)
-    ? connectionErrorMessages[code]
-    : editProductsStrings.saveError;
-}
 
 export const contentUnitLabels: Record<MeasureUnit, string> = {
   g: 'g',

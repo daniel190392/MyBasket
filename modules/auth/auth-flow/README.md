@@ -47,6 +47,8 @@ On success nothing is returned to the screen: the session state changes and whoe
 
 **Why ports and adapters.** The module has to work against a mock today and a real backend later, and be embedded in hosts with different environments (backend URL, secure storage). Putting the backend and the storage behind interfaces makes both a one-line change at the host's entry point, and lets tests drive every state through the mock without patching anything.
 
+**How a failed submit is shown.** A data error (wrong credentials, weak password, email in use...) stays on the screen as text or a field error, with the `alert` role. `network` opens the "Sin conexión" dialog of `ui-components` (`PConnectionError`) and `unknown`, which is what the backend answers when it fails, opens "Algo ha fallado"; both offer "Reintentar" and "Cancelar" and keep what was typed (`AuthSubmitErrorDialog`, with the split in `submitErrorKind`). The module has no connection text of its own, so it looks the same as in the rest of the app.
+
 **Why `AuthService` is a plain class, not part of the React layer.** Other modules (features, non-React code such as an HTTP client) will need the session's access token without living inside this module's component tree. Keeping the use cases outside React makes them reusable from there and testable without a renderer. Besides the use cases, it exposes `getAccessToken()` for code outside React: the host passes it to `api-client`.
 
 **Why a reducer for the session.** The session has mutually exclusive statuses. A pure reducer keeps every transition in one place and unit-testable. It is an internal detail: consumers only see `useAuth()`.

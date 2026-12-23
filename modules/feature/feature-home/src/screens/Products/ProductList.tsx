@@ -12,7 +12,7 @@ import { expirationBadge, quantityLabel } from '../productLabels';
 import { isSectionIncomplete, productSections } from '../productSections';
 import { useNow } from '../useNow';
 import { homeStrings, productCountLabel, productCountSpoken } from '../strings';
-import { ListErrorBanner } from './ListErrorBanner';
+import { ListError } from './ListError';
 import { ProductsEmptyState } from './ProductsEmptyState';
 import { useScrollToProduct } from './useScrollToProduct';
 
@@ -48,6 +48,7 @@ export function ProductList({
     hasMorePages,
     isLoadingMore,
     hasLoadMoreFailed,
+    loadMoreErrorCode,
     loadMore,
     refresh,
     isRefreshing,
@@ -71,7 +72,7 @@ export function ProductList({
   if (status !== 'ready') {
     return (
       <View style={styles.centered}>
-        <ListErrorBanner
+        <ListError
           code={errorCode}
           hasProducts={false}
           isRetrying={isReloading}
@@ -85,7 +86,7 @@ export function ProductList({
     <>
       {refreshErrorCode !== null && (
         <View style={styles.refreshBanner}>
-          <ListErrorBanner
+          <ListError
             code={refreshErrorCode}
             hasProducts
             isRetrying={isRefreshing}
@@ -118,7 +119,7 @@ export function ProductList({
         ListFooterComponent={
           <LoadMoreFooter
             isLoading={isLoadingMore}
-            hasFailed={hasLoadMoreFailed}
+            errorCode={loadMoreErrorCode}
             onRetryPress={loadMore}
           />
         }
