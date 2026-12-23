@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Lint the staged TypeScript and script files before every commit.
+# It checks the files on disk, not the staged content (matters with `git add -p`).
+# Needs `npm install` at the repo root. Never skip it with --no-verify.
+
+files=()
+while IFS= read -r file; do
+    files+=("$file")
+done < <(git diff --cached --name-only --diff-filter=ACMR -- '*.ts' '*.tsx' '*.mjs')
+
+[[ ${#files[@]} -eq 0 ]] && exit 0
+
+if ! npx --no-install eslint --no-warn-ignored --max-warnings 0 "${files[@]}"; then
+    echo "pre-commit: ESLint found problems in the staged files." >&2
+    exit 1
+fi

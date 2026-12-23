@@ -137,7 +137,7 @@ No reference reviewed settles these; each is decided when the host integration i
 - **State shared with native screens beyond the token** (Callstack's Brownie is one option; its docs note some latency in the exchange).
 - **How the host registers several features** and whether they share one React Native instance in practice.
 - **Session across several React Native roots.** Each root is a separate React tree, so a context provider in one root is not visible in another. The host already shares one plain-TypeScript `AuthService` instance and wraps it with a provider per root. Still open: `AuthService` has no subscription and the session state lives in each provider's reducer, so a root only sees session changes made through its own provider. Today only the home root signs out, so it works; when another destination (the native profile) can end the session, either the host asks the home root to sign out (a native-to-JS call) or `AuthService` gets a subscription that every root observes. Decide it when that destination is built.
-- **Lint enforcement of the import boundaries** (`import/no-restricted-paths`, as in bulletproof-react), once the repo has ESLint.
+- **Lint enforcement of the import boundaries** (`import/no-restricted-paths`, as in bulletproof-react): the repo has ESLint now, but only for the general rules; the boundaries are not enforced yet.
 - **Packaging the React Native side** as one artifact with a facade (an AAR and an XCFramework), as the Callstack guidelines recommend, so that the native hosts stop importing React Native APIs.
 
 ## Build output

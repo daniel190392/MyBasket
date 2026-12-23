@@ -144,6 +144,7 @@ To run the host, use the scripts in `scripts/host/` (skill `run-host`), never th
 
 ## Conventions
 
+- ESLint (`eslint.config.mjs`): `npm run lint` at the root checks TypeScript, the rules of hooks, unused variables and imports, and the 300-line file limit of `clean-code.md` (exempt: tests, `testing/`, `strings.ts`, `theme/`, `iconShapes.ts`). The `pre-commit` hook in `.githooks/` runs it on the staged files.
 - Prettier: semicolons, single quotes, `trailingComma: es5`, 80 columns, 2 spaces.
 - UI component names carry their library's prefix: `P` in `ui-components`, `M` in `ui-animation`.
 - Commits in English, short messages in past tense ("Added PLink").
