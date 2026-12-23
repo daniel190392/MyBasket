@@ -66,6 +66,7 @@ function inGroups<Item>(items: Item[], size: number): Item[][] {
 
 // A bulk call that names products the server does not have answers
 // `404 Products not found: <id>, <id>` (api-contract 3.6).
+// The ids are UUIDs, so splitting the list on commas is safe.
 const MISSING_IDS_PREFIX = 'Products not found: ';
 
 function missingIdsOf(error: unknown): string[] | undefined {
