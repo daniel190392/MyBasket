@@ -48,7 +48,7 @@ UI library with the `P` prefix (`PButton`, `PCard`, `PBadge`, `PInput`, `PLink`,
 
 - Source code: `src/components` and `src/theme`; everything is exported from `src/index.ts`.
 - `example/` is an Expo showcase app with one screen per component.
-- Build: `npm run build` inside the module. Tests: `npm test` (Jest, for pure logic such as the date formatting of `PDateField`).
+- Build: `npm run build` inside the module. Tests: `npm test` (Jest, for pure logic such as the date formatting of `PDateField`, and with `@testing-library/react-native` for the render of `PErrorState` and `PConnectionError`; the `prettier` stub in `src/testing/` is the one `feature-home` uses).
 
 ### `modules/auth/auth-flow`
 
