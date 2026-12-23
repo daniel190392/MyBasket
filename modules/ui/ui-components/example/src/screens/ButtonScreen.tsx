@@ -29,9 +29,33 @@ export const ButtonScreen = () => (
     </ShowcaseSection>
     <ShowcaseSection title="Loading Button">
       <PButton title="Ok" onPress={ignorePress} isLoading />
+      <PButton
+        title="Retry"
+        variant="secondary"
+        onPress={ignorePress}
+        isLoading
+      />
+      <PButton
+        title="Discard"
+        variant="destructive"
+        onPress={ignorePress}
+        isLoading
+      />
     </ShowcaseSection>
     <ShowcaseSection title="Disabled Button">
       <PButton title="Ok" onPress={ignorePress} isDisabled />
+      <PButton
+        title="Retry"
+        variant="secondary"
+        onPress={ignorePress}
+        isDisabled
+      />
+      <PButton
+        title="Discard"
+        variant="destructive"
+        onPress={ignorePress}
+        isDisabled
+      />
     </ShowcaseSection>
   </ScrollView>
 );

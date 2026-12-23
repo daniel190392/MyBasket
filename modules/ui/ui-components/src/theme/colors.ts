@@ -31,6 +31,8 @@ export const colors = {
   primary: palette.primary500,
   onPrimary: palette.neutral950,
   primaryText: palette.primary700,
+  // Orange text that needs more contrast than `primaryText` (bold button text).
+  primaryTextStrong: palette.primary800,
   primaryPressed: palette.primary800,
   softHighlight: palette.peach50,
   secondary: palette.secondary700,
