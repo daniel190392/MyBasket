@@ -26,11 +26,10 @@ export interface Product {
   // day printed on the package, not an instant.
   expirationDate: string;
   isFavorite: boolean;
+  // 14-digit GTIN; products added without a code have none.
+  barcode?: string;
 }
 
 // What the user enters to add a product: the repository assigns the id and a
 // new product is never a favorite.
-// The barcode is optional and not part of `Product`: no source returns it yet.
-export type ProductDraft = Omit<Product, 'id' | 'isFavorite'> & {
-  barcode?: string;
-};
+export type ProductDraft = Omit<Product, 'id' | 'isFavorite'>;

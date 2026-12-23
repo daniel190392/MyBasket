@@ -16,7 +16,9 @@ function FakeCamera({ style, onBarcodeScanned }: BarcodeCameraProps) {
         title="Simular lectura"
         accessibilityRole="button"
         accessibilityLabel="Simular lectura"
-        onPress={() => onBarcodeScanned(SAMPLE_BARCODE)}
+        onPress={() =>
+          onBarcodeScanned({ value: SAMPLE_BARCODE, format: 'EAN_13' })
+        }
       />
     </View>
   );

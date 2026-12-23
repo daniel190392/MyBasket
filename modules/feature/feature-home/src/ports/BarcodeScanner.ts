@@ -9,10 +9,17 @@ export type CameraPermission = {
   openSettings: () => void;
 };
 
+// A code the camera read: its digits and the format it recognised (`EAN_13`,
+// `UPC_E`...). The adapter only passes them on; the rules live in the feature.
+export type BarcodeScan = {
+  value: string;
+  format: string;
+};
+
 export type BarcodeCameraProps = {
   style?: StyleProp<ViewStyle>;
-  // Called with the digits of each code read.
-  onBarcodeScanned: (barcode: string) => void;
+  // Called with each code read.
+  onBarcodeScanned: (scan: BarcodeScan) => void;
   // The camera cannot be used.
   onFailure: () => void;
 };

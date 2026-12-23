@@ -3,14 +3,18 @@ import { Modal, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PButton, colors, spacing, textPresets } from 'ui-components';
 
+import { readBarcode } from '../../../domain/actions/gtin';
 import { scannerMessages, scannerStrings } from './strings';
 import { scannerStage } from './scannerStage';
 
-import type { BarcodeScanner } from '../../../ports/BarcodeScanner';
+import type {
+  BarcodeScan,
+  BarcodeScanner,
+} from '../../../ports/BarcodeScanner';
 
 type BarcodeScannerModalProps = {
   scanner: BarcodeScanner;
-  // Called once, with the digits of the first code read.
+  // Called once, with the digits of the first valid code read.
   onBarcodeScanned: (barcode: string) => void;
   onCancel: () => void;
 };
@@ -28,9 +32,12 @@ export function BarcodeScannerModal({
   const hasScanned = useRef(false);
   const stage = scannerStage(access, hasCameraFailed);
 
-  // The camera can read more codes before the modal is gone.
-  const handleBarcodeScanned = (barcode: string) => {
+  // The camera can read more codes before the modal is gone. A misread (wrong
+  // check digit) is ignored and the camera keeps looking.
+  const handleBarcodeScanned = ({ value, format }: BarcodeScan) => {
     if (hasScanned.current) return;
+    const barcode = readBarcode(value, format);
+    if (barcode === null) return;
     hasScanned.current = true;
     onBarcodeScanned(barcode);
   };

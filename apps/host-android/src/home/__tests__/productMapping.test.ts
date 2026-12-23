@@ -28,6 +28,16 @@ describe('toProduct', () => {
     expect(toProduct(backendProduct).isFavorite).toBe(false);
   });
 
+  it('reads the barcode of a product that has one', () => {
+    expect(
+      toProduct({ ...backendProduct, barcode: '04006381333931' }).barcode
+    ).toBe('04006381333931');
+  });
+
+  it('leaves the barcode out of a product without one', () => {
+    expect(toProduct(backendProduct)).not.toHaveProperty('barcode');
+  });
+
   it('maps the packages, their kind and what each holds, ignoring case', () => {
     expect(toProduct(backendProduct).quantity).toEqual({
       count: 2,
@@ -81,13 +91,18 @@ describe('toBackendDraft', () => {
     expirationDate: '2026-12-01',
   };
 
-  // The backend has no field for it yet.
-  it('does not send the barcode', () => {
+  it('sends the barcode when the product has one', () => {
     const body = toBackendDraft({
       ...draft,
       quantity: { count: 1 },
-      barcode: '4006381333931',
+      barcode: '04006381333931',
     });
+
+    expect(body).toMatchObject({ barcode: '04006381333931' });
+  });
+
+  it('sends no barcode for a product without one', () => {
+    const body = toBackendDraft({ ...draft, quantity: { count: 1 } });
 
     expect(body).not.toHaveProperty('barcode');
   });

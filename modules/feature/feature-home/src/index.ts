@@ -2,6 +2,7 @@ export { HomeNavigator } from './navigation/HomeNavigator';
 export type { HomeNavigatorProps } from './navigation/HomeNavigator';
 export type {
   BarcodeCameraProps,
+  BarcodeScan,
   BarcodeScanner,
   CameraAccess,
   CameraPermission,
