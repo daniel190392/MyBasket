@@ -1,4 +1,4 @@
-import { dialogButtons } from '../dialogButtons';
+import { dialogButtons, dismissAction } from '../dialogButtons';
 
 const onSafePress = jest.fn();
 const onActionPress = jest.fn();
@@ -45,6 +45,53 @@ describe('dialogButtons', () => {
       expect(onActionPress).toHaveBeenCalledTimes(1);
       onSafePress.mockClear();
       onActionPress.mockClear();
+    }
+  );
+});
+
+describe('notify variant', () => {
+  const notice = {
+    variant: 'notify' as const,
+    actionLabel: 'Iniciar sesión',
+    onActionPress,
+  };
+
+  afterEach(() => {
+    onSafePress.mockClear();
+    onActionPress.mockClear();
+  });
+
+  it('has only its action, as the primary button', () => {
+    const buttons = dialogButtons(notice);
+
+    expect(
+      buttons.map(({ key, variant, title }) => [key, variant, title])
+    ).toEqual([['action', 'primary', 'Iniciar sesión']]);
+  });
+
+  it('calls nothing when tapping outside or going back', () => {
+    dismissAction(notice)();
+
+    expect(onActionPress).not.toHaveBeenCalled();
+    expect(onSafePress).not.toHaveBeenCalled();
+  });
+
+  it('runs its action only through the button', () => {
+    dialogButtons(notice)[0].onPress();
+
+    expect(onActionPress).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('dismissAction', () => {
+  it.each(['destructive', 'confirm'] as const)(
+    'runs the safe action when %s',
+    (variant) => {
+      dismissAction({ variant, ...actions })();
+
+      expect(onSafePress).toHaveBeenCalledTimes(1);
+      expect(onActionPress).not.toHaveBeenCalled();
+      onSafePress.mockClear();
     }
   );
 });

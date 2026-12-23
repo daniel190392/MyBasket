@@ -14,47 +14,44 @@ import {
 import {
   borderRadius,
   colors,
+  iconSize,
   motion,
   shadows,
   spacing,
   textPresets,
 } from '../../theme';
 import { PButton } from '../PButton';
-import { dialogButtons } from './dialogButtons';
+import { PIcon } from '../PIcon';
+import { dialogButtons, dismissAction } from './dialogButtons';
 
-import type { DialogVariant } from './dialogButtons';
+import type { IconName } from '../iconShapes';
+import type { DialogActions } from './dialogButtons';
 
-export interface PDialogProps {
+interface PDialogContent {
   isVisible: boolean;
-  /** Decides colors and order, not behavior. */
-  variant: DialogVariant;
-  /** A short question. */
+  /** A short question, or what happened. */
   title: string;
-  /** What happens if the user goes ahead. */
+  /** What happens if the user goes ahead, or what went wrong. */
   message: string;
-  /** The action that changes nothing. Also called by tapping outside and by the Android back button. */
-  safeLabel: string;
-  onSafePress: () => void;
-  /** The action that changes something. */
-  actionLabel: string;
-  onActionPress: () => void;
+  /** What it means for what the user was doing. Smaller, under the message. */
+  detail?: string;
+  /** Above the title, for a notice about an error. It never carries the meaning alone. */
+  icon?: IconName;
 }
 
+// `variant` decides colors and order, not behavior. `destructive` and `confirm`
+// ask for a safe action (it changes nothing, and tapping outside or going back
+// runs it); `notify` has a single action and ignores both.
+export type PDialogProps = PDialogContent & DialogActions;
+
 const MAX_WIDTH = 360;
+const ICON_CIRCLE_SIZE = 46;
 
 // Blocks the screen until the user answers. It does not close by itself: the
 // owner changes `isVisible`. Tapping outside or going back never runs the
 // action, only the safe one.
-export function PDialog({
-  isVisible,
-  variant,
-  title,
-  message,
-  safeLabel,
-  onSafePress,
-  actionLabel,
-  onActionPress,
-}: PDialogProps) {
+export function PDialog(props: PDialogProps) {
+  const { isVisible, title, message, detail, icon } = props;
   // Outlives `isVisible`, so the dialog stays on screen while it fades out.
   const [isMounted, setIsMounted] = useState(isVisible);
   const fade = useRef(new Animated.Value(motion.opacity.hidden)).current;
@@ -93,13 +90,8 @@ export function PDialog({
     return () => clearTimeout(timer);
   }, [isVisible]);
 
-  const buttons = dialogButtons({
-    variant,
-    safeLabel,
-    onSafePress,
-    actionLabel,
-    onActionPress,
-  });
+  const buttons = dialogButtons(props);
+  const handleDismiss = dismissAction(props);
 
   return (
     <Modal
@@ -107,7 +99,7 @@ export function PDialog({
       statusBarTranslucent
       animationType="none"
       visible={isMounted}
-      onRequestClose={onSafePress}
+      onRequestClose={handleDismiss}
     >
       {/* While it fades out it takes no touches: a second tap must not repeat an action. */}
       <Animated.View
@@ -119,16 +111,27 @@ export function PDialog({
           accessible={false}
           importantForAccessibility="no"
           style={styles.backdropTouch}
-          onPress={onSafePress}
+          onPress={handleDismiss}
         >
           <View style={styles.backdrop} />
         </Pressable>
         <View accessibilityViewIsModal style={styles.card}>
+          {icon && (
+            // The title says the same, so the icon is hidden from the reader.
+            <View
+              accessibilityElementsHidden
+              importantForAccessibility="no-hide-descendants"
+              style={styles.iconCircle}
+            >
+              <PIcon name={icon} size={iconSize.lg} color={colors.error} />
+            </View>
+          )}
           <Text ref={titleRef} accessibilityRole="header" style={styles.title}>
             {title}
           </Text>
           <ScrollView style={styles.messageScroll}>
             <Text style={styles.message}>{message}</Text>
+            {detail ? <Text style={styles.detail}>{detail}</Text> : null}
           </ScrollView>
           <View style={styles.buttons}>
             {buttons.map(
@@ -178,6 +181,15 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
     ...shadows.md,
   },
+  iconCircle: {
+    width: ICON_CIRCLE_SIZE,
+    height: ICON_CIRCLE_SIZE,
+    borderRadius: ICON_CIRCLE_SIZE / 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: spacing.md,
+    backgroundColor: colors.dangerSurface,
+  },
   title: {
     ...textPresets.title,
   },
@@ -187,6 +199,10 @@ const styles = StyleSheet.create({
   },
   message: {
     ...textPresets.body,
+  },
+  detail: {
+    ...textPresets.caption,
+    marginTop: spacing.sm,
   },
   buttons: {
     gap: spacing.sm,
