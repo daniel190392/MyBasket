@@ -19,6 +19,7 @@ import {
   iconSize,
   opacity,
 } from '../theme';
+import { getButtonTextColor, getButtonTextWeight } from './buttonText';
 import { IconName } from './iconShapes';
 import { PIcon } from './PIcon';
 
@@ -36,15 +37,6 @@ export interface PButtonProps extends Omit<
   isDisabled?: boolean;
 }
 
-function getTextColor(
-  variant: NonNullable<PButtonProps['variant']>,
-  isDisabled: boolean
-): string {
-  if (isDisabled) return colors.textDisabled;
-  if (variant === 'primary') return colors.onPrimary;
-  return variant === 'destructive' ? colors.error : colors.primaryText;
-}
-
 export function PButton({
   title,
   onPress,
@@ -56,7 +48,7 @@ export function PButton({
   ...rest
 }: PButtonProps) {
   const isInteractive = !isDisabled && !isLoading;
-  const textColor = getTextColor(variant, isDisabled);
+  const textColor = getButtonTextColor(variant, isDisabled);
 
   return (
     <TouchableOpacity
@@ -72,11 +64,21 @@ export function PButton({
       ]}
     >
       {isLoading ? (
-        <ActivityIndicator color={getTextColor(variant, false)} />
+        <ActivityIndicator color={getButtonTextColor(variant, false)} />
       ) : (
         <View style={styles.content}>
           {icon && <PIcon name={icon} size={iconSize.md} color={textColor} />}
-          <Text style={[styles.text, { color: textColor }]}>{title}</Text>
+          <Text
+            style={[
+              styles.text,
+              {
+                color: textColor,
+                fontWeight: getButtonTextWeight(variant, isDisabled),
+              },
+            ]}
+          >
+            {title}
+          </Text>
         </View>
       )}
     </TouchableOpacity>
@@ -99,12 +101,12 @@ const styles = StyleSheet.create({
   },
   secondaryContainer: {
     backgroundColor: colors.surfaceInput,
-    borderWidth: borderWidth.medium,
+    borderWidth: borderWidth.heavy,
     borderColor: colors.primaryText,
   },
   destructiveContainer: {
     backgroundColor: colors.surfaceInput,
-    borderWidth: borderWidth.medium,
+    borderWidth: borderWidth.heavy,
     borderColor: colors.error,
   },
   disabledContainer: {
@@ -120,7 +122,6 @@ const styles = StyleSheet.create({
   },
   text: {
     fontSize: typography.sizes.md,
-    fontWeight: typography.weights.medium,
   },
 });
 
