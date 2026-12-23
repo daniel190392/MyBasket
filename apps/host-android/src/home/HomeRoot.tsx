@@ -27,6 +27,12 @@ function HomeGate({ setup }: { setup: ProductRepositorySetup }) {
     auth.status === 'signedOut'
   );
 
+  // With an expired token the backend sign-out can fail; the session is cleared
+  // anyway, so the user still reaches the login.
+  const handleSessionExpired = () => {
+    auth.signOut().catch(() => undefined);
+  };
+
   if (hasFailed) {
     return (
       <CenteredMessage
@@ -54,6 +60,7 @@ function HomeGate({ setup }: { setup: ProductRepositorySetup }) {
         barcodeScanner={barcodeScanner}
         datePicker={datePicker}
         onMenuPress={() => setIsMenuOpen(true)}
+        onSessionExpired={handleSessionExpired}
       />
       <SideMenu
         isOpen={isMenuOpen}

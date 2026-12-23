@@ -81,6 +81,12 @@ const connectionErrorMessages: Record<
   unauthorized: 'Tu sesión ya no es válida. Cierra sesión y vuelve a entrar.',
 };
 
+export const sessionExpiredStrings = {
+  title: 'Tu sesión caducó',
+  message: 'Vuelve a iniciar sesión para continuar.',
+  signIn: 'Iniciar sesión',
+} as const;
+
 export const expiredStrings = {
   tab: 'Caducados',
   tabWithExpired: 'Caducados, hay productos caducados',

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo, useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import {
@@ -16,6 +16,8 @@ import {
 } from 'ui-components';
 
 import { ExpiredTabIcon } from '../components/ExpiredTabIcon';
+import { SessionExpiredDialog } from '../components/SessionExpiredDialog';
+import { notifyOnUnauthorized } from '../domain/repository/notifyOnUnauthorized';
 import { AddProductScreen } from '../screens/AddProduct/AddProductScreen';
 import { EditProductsScreen } from '../screens/EditProducts/EditProductsScreen';
 import { FavoritesScreen } from '../screens/Favorites/FavoritesScreen';
@@ -112,6 +114,10 @@ export type HomeNavigatorProps = {
   productRepository: ProductRepository;
   // Leaving the feature is an event: the host decides what the menu is.
   onMenuPress?: () => void;
+  // The session is no longer valid: the feature says so and, when the user
+  // confirms, emits this. The host takes the user to the login. Without it the
+  // screens only show the message of the failed call.
+  onSessionExpired?: () => void;
   // The camera is a port: without it the add form has no scan button.
   barcodeScanner?: BarcodeScanner;
   // The calendar is a port: without it the date field has no calendar button.
@@ -123,11 +129,28 @@ export type HomeNavigatorProps = {
 export function HomeNavigator({
   productRepository,
   onMenuPress,
+  onSessionExpired,
   barcodeScanner,
   datePicker,
 }: HomeNavigatorProps) {
+  const [isSessionExpired, setIsSessionExpired] = useState(false);
+  // Only whether the host listens matters to the wrapper, so a new callback
+  // each render does not rebuild the repository and reload the lists.
+  const isListening = onSessionExpired !== undefined;
+  // It stays up until the host leaves the screen: the only way out is the
+  // button, which asks the host to go to the login.
+  const repository = useMemo(
+    () =>
+      isListening
+        ? notifyOnUnauthorized(productRepository, () =>
+            setIsSessionExpired(true)
+          )
+        : productRepository,
+    [productRepository, isListening]
+  );
+
   return (
-    <ProductsProvider repository={productRepository}>
+    <ProductsProvider repository={repository}>
       <NavigationIndependentTree>
         <NavigationContainer>
           <Stack.Navigator
@@ -198,6 +221,12 @@ export function HomeNavigator({
           </Stack.Navigator>
         </NavigationContainer>
       </NavigationIndependentTree>
+      {onSessionExpired && (
+        <SessionExpiredDialog
+          isVisible={isSessionExpired}
+          onSignInPress={onSessionExpired}
+        />
+      )}
     </ProductsProvider>
   );
 }
