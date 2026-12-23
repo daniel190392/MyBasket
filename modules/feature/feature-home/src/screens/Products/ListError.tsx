@@ -1,5 +1,10 @@
 import React from 'react';
-import { PBanner, PConnectionError, PErrorState } from 'ui-components';
+import {
+  PBanner,
+  PConnectionError,
+  PErrorState,
+  connectionErrorCopy,
+} from 'ui-components';
 
 import { listErrorStrings } from '../strings';
 
@@ -37,7 +42,7 @@ export function ListError({
     return (
       <PBanner
         variant="warning"
-        icon={code === 'offline' ? 'wifiOff' : 'alertTriangle'}
+        icon={code === 'offline' ? connectionErrorCopy.icon : 'alertTriangle'}
         message={listErrorStrings.withProducts(code)}
         actionLabel={listErrorStrings.retry}
         onActionPress={onRetryPress}
