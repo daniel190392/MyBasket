@@ -17,6 +17,7 @@ import {
   textPresets,
 } from 'ui-components';
 
+import { SubmitErrorDialog } from '../../components/SubmitErrorDialog';
 import {
   expiryWarning,
   latestExpirationDate,
@@ -24,7 +25,6 @@ import {
 import { BarcodeField } from './Barcode/BarcodeField';
 import { BarcodeScannerModal } from './Barcode/BarcodeScannerModal';
 import {
-  addErrorMessage,
   addProductStrings,
   categoryLabels,
   contentUnitLabels,
@@ -68,6 +68,7 @@ export function AddProductScreen({
     errors,
     isSubmitting,
     submitErrorCode,
+    dismissSubmitError,
     setValue,
     setExpiration,
     leaveField,
@@ -97,133 +98,144 @@ export function AddProductScreen({
   };
 
   return (
-    <ScrollView
-      ref={scrollRef}
-      onContentSizeChange={onContentSizeChange}
-      style={styles.screen}
-      contentContainerStyle={styles.content}
-      keyboardShouldPersistTaps="handled"
-    >
-      {barcodeScanner && (
-        <BarcodeField
-          barcode={values.barcode}
-          onScanPress={handleScanPress}
-          onRemovePress={() => setValue('barcode', null)}
-        />
-      )}
-      {barcodeScanner && isScanning && (
-        <BarcodeScannerModal
-          scanner={barcodeScanner}
-          onBarcodeScanned={handleBarcodeScanned}
-          onCancel={() => setIsScanning(false)}
-        />
-      )}
-
-      <Text style={styles.sectionLabel}>{addProductStrings.categoryLabel}</Text>
-      <View style={styles.chips}>
-        {CATEGORIES.map((category) => (
-          <PChip
-            key={category}
-            label={categoryLabels[category]}
-            isSelected={values.category === category}
-            onPress={() => setValue('category', category)}
+    <>
+      <ScrollView
+        ref={scrollRef}
+        onContentSizeChange={onContentSizeChange}
+        style={styles.screen}
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+      >
+        {barcodeScanner && (
+          <BarcodeField
+            barcode={values.barcode}
+            onScanPress={handleScanPress}
+            onRemovePress={() => setValue('barcode', null)}
           />
-        ))}
-      </View>
-
-      <PInput
-        label={addProductStrings.nameLabel}
-        accessibilityLabel={addProductStrings.nameAccessibilityLabel}
-        placeholder={addProductStrings.namePlaceholder}
-        value={values.name}
-        onChangeText={(text) => setValue('name', text)}
-        onBlur={() => leaveField('name')}
-        error={errors.name ? addProductStrings.nameError : undefined}
-      />
-
-      <PInput
-        label={addProductStrings.countLabel}
-        accessibilityLabel={addProductStrings.countAccessibilityLabel}
-        placeholder={addProductStrings.countPlaceholder}
-        keyboardType="number-pad"
-        value={values.countText}
-        onChangeText={(text) => setValue('countText', text)}
-        onBlur={() => leaveField('count')}
-        error={errors.count ? addProductStrings.countError : undefined}
-      />
-
-      <Text style={styles.sectionLabel}>
-        {addProductStrings.packagingLabel}
-      </Text>
-      <View style={styles.chips}>
-        {PACKAGINGS.map((packaging) => (
-          <PChip
-            key={packaging}
-            label={packagingLabels[packaging].chip}
-            isSelected={values.packaging === packaging}
-            onPress={() =>
-              setValue(
-                'packaging',
-                values.packaging === packaging ? null : packaging
-              )
-            }
+        )}
+        {barcodeScanner && isScanning && (
+          <BarcodeScannerModal
+            scanner={barcodeScanner}
+            onBarcodeScanned={handleBarcodeScanned}
+            onCancel={() => setIsScanning(false)}
           />
-        ))}
-      </View>
+        )}
 
-      <PInput
-        label={addProductStrings.contentLabel}
-        placeholder={addProductStrings.contentPlaceholder}
-        keyboardType="decimal-pad"
-        value={values.contentSizeText}
-        onChangeText={(text) => setValue('contentSizeText', text)}
-        onBlur={() => leaveField('content')}
-        error={errors.content ? addProductStrings.contentError : undefined}
-      />
-      <View style={styles.chips}>
-        {CONTENT_UNITS.map((unit) => (
-          <PChip
-            key={unit}
-            label={contentUnitLabels[unit]}
-            isSelected={values.contentUnit === unit}
-            onPress={() =>
-              setValue('contentUnit', values.contentUnit === unit ? null : unit)
-            }
-          />
-        ))}
-      </View>
-
-      <PDateField
-        label={addProductStrings.expirationLabel}
-        inputAccessibilityLabel={addProductStrings.expirationAccessibilityLabel}
-        format="DD/MM/YYYY"
-        placeholder={addProductStrings.expirationPlaceholder}
-        maxDate={latestDate}
-        value={values.expirationText}
-        onChange={setExpiration}
-        onBlur={() => leaveField('expirationDate')}
-        {...expirationPickerProps(datePicker)}
-        error={
-          errors.expirationDate ? addProductStrings.expirationError : undefined
-        }
-      />
-      <ExpiryWarningBanner warning={warning} />
-
-      {submitErrorCode && (
-        <Text style={styles.submitError}>
-          {addErrorMessage(submitErrorCode)}
+        <Text style={styles.sectionLabel}>
+          {addProductStrings.categoryLabel}
         </Text>
-      )}
+        <View style={styles.chips}>
+          {CATEGORIES.map((category) => (
+            <PChip
+              key={category}
+              label={categoryLabels[category]}
+              isSelected={values.category === category}
+              onPress={() => setValue('category', category)}
+            />
+          ))}
+        </View>
 
-      <PButton
-        title={addProductStrings.submit}
-        isLoading={isSubmitting}
-        onPress={submit}
+        <PInput
+          label={addProductStrings.nameLabel}
+          accessibilityLabel={addProductStrings.nameAccessibilityLabel}
+          placeholder={addProductStrings.namePlaceholder}
+          value={values.name}
+          onChangeText={(text) => setValue('name', text)}
+          onBlur={() => leaveField('name')}
+          error={errors.name ? addProductStrings.nameError : undefined}
+        />
+
+        <PInput
+          label={addProductStrings.countLabel}
+          accessibilityLabel={addProductStrings.countAccessibilityLabel}
+          placeholder={addProductStrings.countPlaceholder}
+          keyboardType="number-pad"
+          value={values.countText}
+          onChangeText={(text) => setValue('countText', text)}
+          onBlur={() => leaveField('count')}
+          error={errors.count ? addProductStrings.countError : undefined}
+        />
+
+        <Text style={styles.sectionLabel}>
+          {addProductStrings.packagingLabel}
+        </Text>
+        <View style={styles.chips}>
+          {PACKAGINGS.map((packaging) => (
+            <PChip
+              key={packaging}
+              label={packagingLabels[packaging].chip}
+              isSelected={values.packaging === packaging}
+              onPress={() =>
+                setValue(
+                  'packaging',
+                  values.packaging === packaging ? null : packaging
+                )
+              }
+            />
+          ))}
+        </View>
+
+        <PInput
+          label={addProductStrings.contentLabel}
+          placeholder={addProductStrings.contentPlaceholder}
+          keyboardType="decimal-pad"
+          value={values.contentSizeText}
+          onChangeText={(text) => setValue('contentSizeText', text)}
+          onBlur={() => leaveField('content')}
+          error={errors.content ? addProductStrings.contentError : undefined}
+        />
+        <View style={styles.chips}>
+          {CONTENT_UNITS.map((unit) => (
+            <PChip
+              key={unit}
+              label={contentUnitLabels[unit]}
+              isSelected={values.contentUnit === unit}
+              onPress={() =>
+                setValue(
+                  'contentUnit',
+                  values.contentUnit === unit ? null : unit
+                )
+              }
+            />
+          ))}
+        </View>
+
+        <PDateField
+          label={addProductStrings.expirationLabel}
+          inputAccessibilityLabel={
+            addProductStrings.expirationAccessibilityLabel
+          }
+          format="DD/MM/YYYY"
+          placeholder={addProductStrings.expirationPlaceholder}
+          maxDate={latestDate}
+          value={values.expirationText}
+          onChange={setExpiration}
+          onBlur={() => leaveField('expirationDate')}
+          {...expirationPickerProps(datePicker)}
+          error={
+            errors.expirationDate
+              ? addProductStrings.expirationError
+              : undefined
+          }
+        />
+        <ExpiryWarningBanner warning={warning} />
+
+        <PButton
+          title={addProductStrings.submit}
+          isLoading={isSubmitting}
+          onPress={submit}
+        />
+        <Text style={styles.requiredFieldsNote}>
+          {addProductStrings.requiredFieldsNote}
+        </Text>
+      </ScrollView>
+      <SubmitErrorDialog
+        errorCode={submitErrorCode}
+        detail={addProductStrings.submitErrorDetail}
+        onRetryPress={submit}
+        onCancelPress={dismissSubmitError}
       />
-      <Text style={styles.requiredFieldsNote}>
-        {addProductStrings.requiredFieldsNote}
-      </Text>
-    </ScrollView>
+    </>
   );
 }
 
@@ -248,9 +260,5 @@ const styles = StyleSheet.create({
   requiredFieldsNote: {
     ...textPresets.captionSmall,
     textAlign: 'center',
-  },
-  submitError: {
-    ...textPresets.caption,
-    color: colors.error,
   },
 });

@@ -54,6 +54,8 @@ export function useAddProductForm(onProductAdded: () => void) {
   const leaveField = (field: ProductFormField) =>
     setForm((current) => leaveFormField(current, field));
 
+  const dismissSubmitError = () => setSubmitErrorCode(null);
+
   const submit = async () => {
     const result = validateProductForm(values);
     setForm((current) => ({
@@ -89,6 +91,7 @@ export function useAddProductForm(onProductAdded: () => void) {
     errors,
     isSubmitting,
     submitErrorCode,
+    dismissSubmitError,
     setValue,
     setExpiration,
     leaveField,

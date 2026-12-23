@@ -3,11 +3,19 @@ import { SectionList, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, usePreventRemove } from '@react-navigation/native';
 
-import { PButton, PDialog, colors, spacing, textPresets } from 'ui-components';
+import {
+  PButton,
+  PDialog,
+  PToast,
+  colors,
+  spacing,
+  textPresets,
+} from 'ui-components';
 
 import { LoadMoreFooter } from '../../components/LoadMoreFooter';
 import { EditableProductRow } from '../../components/EditableProductRow';
 import { SectionHeader } from '../../components/SectionHeader';
+import { SubmitErrorDialog } from '../../components/SubmitErrorDialog';
 import {
   currentCount,
   isCountChanged,
@@ -25,7 +33,6 @@ import {
   editProductsStrings,
   productCountLabel,
   productCountSpoken,
-  saveErrorMessage,
 } from '../strings';
 import { useEditProducts } from './useEditProducts';
 
@@ -134,17 +141,10 @@ export function EditProductsScreen({ onSaved }: EditProductsScreenProps) {
       />
 
       <SafeAreaView edges={['bottom']} style={styles.saveBar}>
-        {/* One line at a time: the error replaces the pending changes. */}
-        {edit.saveErrorCode ? (
-          <Text style={styles.saveError}>
-            {saveErrorMessage(edit.saveErrorCode)}
+        {edit.changeCount > 0 && (
+          <Text style={styles.pendingChanges}>
+            {editProductsStrings.pendingChanges(edit.changeCount)}
           </Text>
-        ) : (
-          edit.changeCount > 0 && (
-            <Text style={styles.pendingChanges}>
-              {editProductsStrings.pendingChanges(edit.changeCount)}
-            </Text>
-          )
         )}
         <PButton
           title={editProductsStrings.save(edit.changeCount)}
@@ -153,6 +153,20 @@ export function EditProductsScreen({ onSaved }: EditProductsScreenProps) {
           onPress={edit.save}
         />
       </SafeAreaView>
+
+      <PToast
+        variant="info"
+        message={edit.toast?.message ?? null}
+        messageId={edit.toast?.id}
+        onHide={edit.hideToast}
+      />
+
+      <SubmitErrorDialog
+        errorCode={edit.saveErrorCode}
+        detail={editProductsStrings.saveErrorDetail}
+        onRetryPress={edit.save}
+        onCancelPress={edit.dismissSaveError}
+      />
 
       <PDialog
         isVisible={blockedExit !== null}
@@ -195,11 +209,6 @@ const styles = StyleSheet.create({
   pendingChanges: {
     ...textPresets.caption,
     color: colors.textSecondary,
-    textAlign: 'center',
-  },
-  saveError: {
-    ...textPresets.caption,
-    color: colors.error,
     textAlign: 'center',
   },
 });

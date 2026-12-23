@@ -93,6 +93,26 @@ export function toRequests(changes: EditChanges): {
   return { updates, removedIds: [...changes.removedIds] };
 }
 
+// Edits for products that are no longer on the list (removed on another
+// device) cannot be saved: they are dropped, and the same object comes back
+// when there is nothing to drop.
+export function onlyExistingProducts(
+  changes: EditChanges,
+  existingIds: ReadonlySet<string>
+): EditChanges {
+  const counts = Object.entries(changes.counts).filter(([productId]) =>
+    existingIds.has(productId)
+  );
+  const removedIds = changes.removedIds.filter((id) => existingIds.has(id));
+  if (
+    counts.length === Object.keys(changes.counts).length &&
+    removedIds.length === changes.removedIds.length
+  ) {
+    return changes;
+  }
+  return { counts: Object.fromEntries(counts), removedIds };
+}
+
 // Once the backend has the counts they are no longer pending.
 export function withoutCounts(
   changes: EditChanges,

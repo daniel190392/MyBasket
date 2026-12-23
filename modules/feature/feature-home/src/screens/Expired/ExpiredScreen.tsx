@@ -1,22 +1,16 @@
 import React from 'react';
 import { FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import {
-  PBanner,
-  PDialog,
-  PToast,
-  colors,
-  spacing,
-  textPresets,
-} from 'ui-components';
+import { PDialog, PToast, colors, spacing, textPresets } from 'ui-components';
 
 import { ListSkeleton } from '../../components/ListSkeleton';
+import { SubmitErrorDialog } from '../../components/SubmitErrorDialog';
 import { LoadMoreFooter } from '../../components/LoadMoreFooter';
 import { ProductRow } from '../../components/ProductRow';
 import { ListErrorBanner } from '../Products/ListErrorBanner';
 import { useProducts } from '../../state/ProductsProvider';
 import { expirationBadge, quantityLabel } from '../productLabels';
-import { expiredStrings, removeErrorMessage } from '../strings';
+import { expiredStrings } from '../strings';
 import { useNow } from '../useNow';
 import { ExpiredHeader } from './ExpiredHeader';
 import { RemoveLoadedBanner, RemoveLoadedDialog } from './RemoveLoadedNotices';
@@ -45,19 +39,9 @@ export function ExpiredScreen({ onMenuPress }: ExpiredScreenProps) {
           isRemoveProductsDisabled={!removeLoaded.canStart}
         />
 
-        {(removeLoaded.phase.step === 'removing' || removeLoaded.failure) && (
+        {removeLoaded.phase.step === 'removing' && (
           <View style={styles.banner}>
             <RemoveLoadedBanner removal={removeLoaded} />
-          </View>
-        )}
-
-        {removal.failureCode && (
-          <View style={styles.banner}>
-            <PBanner
-              variant="danger"
-              icon="alertTriangle"
-              message={removeErrorMessage(removal.failureCode)}
-            />
           </View>
         )}
 
@@ -161,6 +145,12 @@ export function ExpiredScreen({ onMenuPress }: ExpiredScreenProps) {
         />
       </View>
       <RemoveLoadedDialog removal={removeLoaded} />
+      <SubmitErrorDialog
+        errorCode={removal.failureCode}
+        detail={expiredStrings.removeErrorDetail}
+        onRetryPress={removal.retry}
+        onCancelPress={removal.dismissFailure}
+      />
 
       <PDialog
         isVisible={removal.pendingProduct !== null}
