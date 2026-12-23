@@ -9,6 +9,8 @@ const GTIN_14 = '10012345678902';
 const UPC_E_PAIRS: [string, string][] = [
   ['04252614', '042100005264'], // last body digit 0-2
   ['01234565', '012345000065'], // 5-9
+  ['01234531', '012300000451'], // 3
+  ['01234543', '012340000053'], // 4
 ];
 
 describe('normalizeGtin', () => {
@@ -28,12 +30,9 @@ describe('normalizeGtin', () => {
     expect(normalizeGtin(EAN_8, 'EAN_8')).toBe('00000073513537');
   });
 
-  it.each(UPC_E_PAIRS.slice(0, 2))(
-    'expands the UPC-E %s to the UPC-A %s',
-    (upcE, upcA) => {
-      expect(normalizeGtin(upcE, 'UPC_E')).toBe(normalizeGtin(upcA));
-    }
-  );
+  it.each(UPC_E_PAIRS)('expands the UPC-E %s to the UPC-A %s', (upcE, upcA) => {
+    expect(normalizeGtin(upcE, 'UPC_E')).toBe(normalizeGtin(upcA));
+  });
 
   it('rejects a wrong check digit, letters, spaces and odd lengths', () => {
     expect(normalizeGtin('4006381333932')).toBeNull();
