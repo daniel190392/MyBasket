@@ -40,7 +40,7 @@ import { HomeNavigator } from 'feature-home';
 <HomeNavigator productRepository={productRepository} />;
 ```
 
-`productRepository` implements the `ProductRepository` port (`list`, `create`, `updateQuantities`, `remove` and, optionally, `setFavorite`). The host provides the adapter; switching the data source never touches a screen. `onMenuPress` is the event the feature sends out: the host decides what the menu is. Without it there is no menu button.
+`productRepository` implements the `ProductRepository` port (`list`, `create`, `updateQuantities`, `remove` and, optionally, `setFavorite`). The host provides the adapter; switching the data source never touches a screen. `onMenuPress` is the event the feature sends out: the host decides what the menu is. Without it there is no menu button. `onSessionExpired` is the other: when a call fails because the session is no longer valid, the feature shows a one-button notice ("Tu sesión caducó") and, on its button, emits this event so the host takes the user to the login. Without it the screens only show the message of the failed call.
 
 `barcodeScanner` is an optional port for the camera (`BarcodeScanner`): a `Camera` view that calls `onBarcodeScanned(digits)` or `onFailure()`, and a `useCameraAccess` hook with the permission (`access`, `requestAccess`, `openSettings`). It must be a stable object. The scanning screen, with its states and texts, belongs to the feature. With the port, the add form offers an optional "scan barcode" button; without it there is no button. The code travels in `ProductDraft.barcode`; it does not fill in the form, and the host does not send it to the backend yet. The example uses `testing/FakeBarcodeScanner`.
 
