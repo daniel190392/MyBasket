@@ -31,3 +31,8 @@ export { PBanner } from './PBanner/PBanner';
 export type { PBannerProps, BannerVariant } from './PBanner/PBanner';
 export { PDialog } from './PDialog/PDialog';
 export type { PDialogProps } from './PDialog/PDialog';
+export { PErrorState } from './PErrorState/PErrorState';
+export type { PErrorStateProps } from './PErrorState/PErrorState';
+export { PConnectionError } from './PConnectionError/PConnectionError';
+export type { PConnectionErrorProps } from './PConnectionError/PConnectionError';
+export { connectionErrorCopy } from './PConnectionError/connectionErrorCopy';
