@@ -1,25 +1,18 @@
 import React from 'react';
-import {
-  Image,
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import {
   PButton,
   PInput,
   PLink,
   colors,
-  logoSize,
   spacing,
   textPresets,
   typography,
 } from 'ui-components';
 
 import { CONFIRMATION_CODE_LENGTH } from '../domain/validation';
+import { AuthScreenLayout } from './AuthScreenLayout';
+import { PasswordInput } from './PasswordInput';
 import { resetPasswordStrings } from './strings';
 import { useResetPasswordForm } from './useResetPasswordForm';
 
@@ -66,120 +59,83 @@ export function ResetPasswordScreen({
     : `${resetPasswordStrings.resendIn} ${resendSecondsLeft}s`;
 
   return (
-    <KeyboardAvoidingView
-      style={styles.container}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    <AuthScreenLayout
+      logo={logo}
+      logoLabel={resetPasswordStrings.logoLabel}
+      title={resetPasswordStrings.title}
+      hasDescription
     >
-      <ScrollView
-        contentContainerStyle={styles.content}
-        keyboardShouldPersistTaps="handled"
-      >
-        <Image
-          source={logo}
-          style={styles.logo}
-          resizeMode="contain"
-          accessibilityLabel={resetPasswordStrings.logoLabel}
-        />
-        <Text style={styles.title} accessibilityRole="header">
-          {resetPasswordStrings.title}
-        </Text>
-        <Text style={styles.description}>
-          {resetPasswordStrings.description}
-        </Text>
-        <Text style={styles.email}>{email}</Text>
+      <Text style={styles.description}>{resetPasswordStrings.description}</Text>
+      <Text style={styles.email}>{email}</Text>
 
-        <PInput
-          value={code}
-          onChangeText={setCode}
-          placeholder={resetPasswordStrings.codePlaceholder}
-          accessibilityLabel={resetPasswordStrings.codePlaceholder}
-          error={fieldError(fieldErrors.code)}
-          keyboardType="number-pad"
-          maxLength={CONFIRMATION_CODE_LENGTH}
-          autoCapitalize="none"
-          autoCorrect={false}
-        />
-        <PInput
-          value={newPassword}
-          onChangeText={setNewPassword}
-          placeholder={resetPasswordStrings.newPasswordPlaceholder}
-          accessibilityLabel={resetPasswordStrings.newPasswordPlaceholder}
-          error={fieldError(fieldErrors.newPassword)}
-          secureTextEntry
-          autoCapitalize="none"
-          autoComplete="password-new"
-        />
-        <PInput
-          value={confirmPassword}
-          onChangeText={setConfirmPassword}
-          placeholder={resetPasswordStrings.confirmPasswordPlaceholder}
-          accessibilityLabel={resetPasswordStrings.confirmPasswordPlaceholder}
-          error={fieldError(fieldErrors.confirmPassword)}
-          secureTextEntry
-          autoCapitalize="none"
-          autoComplete="password-new"
-        />
+      <PInput
+        value={code}
+        onChangeText={setCode}
+        label={resetPasswordStrings.codeLabel}
+        accessibilityLabel={resetPasswordStrings.codeLabel}
+        error={fieldError(fieldErrors.code)}
+        keyboardType="number-pad"
+        maxLength={CONFIRMATION_CODE_LENGTH}
+        autoCapitalize="none"
+        autoCorrect={false}
+      />
+      <PasswordInput
+        value={newPassword}
+        onChangeText={setNewPassword}
+        label={resetPasswordStrings.newPasswordLabel}
+        accessibilityLabel={resetPasswordStrings.newPasswordLabel}
+        error={fieldError(fieldErrors.newPassword)}
+        autoCapitalize="none"
+        autoComplete="password-new"
+      />
+      <PasswordInput
+        value={confirmPassword}
+        onChangeText={setConfirmPassword}
+        label={resetPasswordStrings.confirmPasswordLabel}
+        accessibilityLabel={resetPasswordStrings.confirmPasswordLabel}
+        error={fieldError(fieldErrors.confirmPassword)}
+        autoCapitalize="none"
+        autoComplete="password-new"
+      />
 
-        <View style={styles.feedback}>
-          {submitErrorCode && (
-            <Text style={styles.errorText} accessibilityRole="alert">
-              {resetPasswordStrings.submitErrors[submitErrorCode]}
-            </Text>
-          )}
-          {isCodeResent && (
-            <Text style={styles.successText} accessibilityRole="alert">
-              {resetPasswordStrings.resentMessage}
-            </Text>
-          )}
-        </View>
+      <View style={styles.feedback}>
+        {submitErrorCode && (
+          <Text style={styles.errorText} accessibilityRole="alert">
+            {resetPasswordStrings.submitErrors[submitErrorCode]}
+          </Text>
+        )}
+        {isCodeResent && (
+          <Text style={styles.successText} accessibilityRole="alert">
+            {resetPasswordStrings.resentMessage}
+          </Text>
+        )}
+      </View>
 
-        <PButton
-          title={resetPasswordStrings.submit}
-          onPress={submit}
-          isLoading={isSubmitting}
+      <PButton
+        title={resetPasswordStrings.submit}
+        onPress={submit}
+        isLoading={isSubmitting}
+      />
+
+      <View style={styles.links}>
+        <PLink
+          link={resendLabel}
+          variant={canResend ? 'primary' : 'secondary'}
+          align="center"
+          disabled={!canResend}
+          onPress={resend}
         />
-
-        <View style={styles.links}>
-          <PLink
-            link={resendLabel}
-            variant={canResend ? 'primary' : 'secondary'}
-            align="center"
-            disabled={!canResend}
-            onPress={resend}
-          />
-          <PLink
-            link={resetPasswordStrings.backToSignIn}
-            align="center"
-            onPress={onBackPress}
-          />
-        </View>
-      </ScrollView>
-    </KeyboardAvoidingView>
+        <PLink
+          link={resetPasswordStrings.backToSignIn}
+          align="center"
+          onPress={onBackPress}
+        />
+      </View>
+    </AuthScreenLayout>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  content: {
-    flexGrow: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: spacing.xxl,
-    paddingVertical: spacing.xxl,
-  },
-  logo: {
-    width: logoSize,
-    height: logoSize,
-  },
-  title: {
-    ...textPresets.screenTitle,
-    marginTop: spacing.lg,
-    marginBottom: spacing.md,
-    textAlign: 'center',
-  },
   description: {
     ...textPresets.caption,
     textAlign: 'center',

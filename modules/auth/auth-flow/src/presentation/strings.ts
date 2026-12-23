@@ -24,8 +24,8 @@ const submitErrors = {
 
 export const loginStrings = {
   title: 'Iniciar sesión',
-  emailPlaceholder: 'Email',
-  passwordPlaceholder: 'Contraseña',
+  emailLabel: 'Email',
+  passwordLabel: 'Contraseña',
   submit: 'Iniciar sesión',
   forgotPassword: 'Olvidé mi contraseña',
   signUpPrompt: '¿No tienes cuenta?',
@@ -41,10 +41,10 @@ export const loginStrings = {
 
 export const registerStrings = {
   title: 'Crea tu cuenta',
-  emailPlaceholder: 'Email',
-  passwordPlaceholder: 'Contraseña',
-  confirmPasswordPlaceholder: 'Confirmar contraseña',
-  displayNamePlaceholder: 'Nombre',
+  emailLabel: 'Email',
+  passwordLabel: 'Contraseña',
+  confirmPasswordLabel: 'Confirmar contraseña',
+  displayNameLabel: 'Nombre',
   submit: 'Registrarse',
   signInPrompt: '¿Ya tienes cuenta?',
   signIn: 'Inicia sesión',
@@ -61,7 +61,7 @@ export const recoveryStrings = {
   title: 'Recupera tu contraseña',
   description:
     'Ingresa tu email y te enviaremos un código para crear una nueva contraseña',
-  emailPlaceholder: 'Email',
+  emailLabel: 'Email',
   submit: 'Enviar código',
   backToSignIn: 'Volver a iniciar sesión',
   logoLabel: 'MyBasket',
@@ -72,7 +72,7 @@ export const recoveryStrings = {
 export const confirmationStrings = {
   title: 'Confirma tu email',
   description: 'Ingresa el código de 6 dígitos que enviamos a',
-  codePlaceholder: 'Código',
+  codeLabel: 'Código',
   submit: 'Confirmar',
   resend: 'Reenviar código',
   resendIn: 'Reenviar código en',
@@ -89,9 +89,9 @@ export const confirmationStrings = {
 export const resetPasswordStrings = {
   title: 'Crea una nueva contraseña',
   description: 'Si existe una cuenta con este email, enviamos un código a',
-  codePlaceholder: confirmationStrings.codePlaceholder,
-  newPasswordPlaceholder: 'Nueva contraseña',
-  confirmPasswordPlaceholder: 'Confirmar contraseña',
+  codeLabel: confirmationStrings.codeLabel,
+  newPasswordLabel: 'Nueva contraseña',
+  confirmPasswordLabel: 'Confirmar contraseña',
   submit: 'Cambiar contraseña',
   resend: confirmationStrings.resend,
   resendIn: confirmationStrings.resendIn,
@@ -104,4 +104,9 @@ export const resetPasswordStrings = {
     'passwords-mismatch': 'Las contraseñas no coinciden',
   } satisfies Record<ResetPasswordFieldError, string>,
   submitErrors,
+} as const;
+
+export const passwordInputStrings = {
+  show: 'Mostrar contraseña',
+  hide: 'Ocultar contraseña',
 } as const;

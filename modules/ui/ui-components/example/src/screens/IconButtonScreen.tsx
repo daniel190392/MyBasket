@@ -13,6 +13,20 @@ export const IconButtonScreen = () => (
     <ShowcaseSection title="Default">
       <PIconButton icon="filter" accessibilityLabel="Filter" onPress={noop} />
     </ShowcaseSection>
+    <ShowcaseSection title="Plain">
+      <PIconButton
+        icon="eye"
+        variant="plain"
+        accessibilityLabel="Show password"
+        onPress={noop}
+      />
+      <PIconButton
+        icon="eyeOff"
+        variant="plain"
+        accessibilityLabel="Hide password"
+        onPress={noop}
+      />
+    </ShowcaseSection>
     <ShowcaseSection title="Destructive">
       <PIconButton
         icon="trash"

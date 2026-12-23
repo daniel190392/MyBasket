@@ -1,25 +1,17 @@
 import React from 'react';
-import {
-  Image,
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import {
   PButton,
   PInput,
   PLink,
   colors,
-  logoSize,
   spacing,
   textPresets,
   typography,
 } from 'ui-components';
 
 import { CONFIRMATION_CODE_LENGTH } from '../domain/validation';
+import { AuthScreenLayout } from './AuthScreenLayout';
 import { confirmationStrings } from './strings';
 import { useConfirmationForm } from './useConfirmationForm';
 
@@ -62,100 +54,65 @@ export function ConfirmationScreen({
     : `${confirmationStrings.resendIn} ${resendSecondsLeft}s`;
 
   return (
-    <KeyboardAvoidingView
-      style={styles.container}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    <AuthScreenLayout
+      logo={logo}
+      logoLabel={confirmationStrings.logoLabel}
+      title={confirmationStrings.title}
+      hasDescription
     >
-      <ScrollView
-        contentContainerStyle={styles.content}
-        keyboardShouldPersistTaps="handled"
-      >
-        <Image
-          source={logo}
-          style={styles.logo}
-          resizeMode="contain"
-          accessibilityLabel={confirmationStrings.logoLabel}
+      <Text style={styles.description}>{confirmationStrings.description}</Text>
+      <Text style={styles.email}>{email}</Text>
+
+      <PInput
+        value={code}
+        onChangeText={setCode}
+        label={confirmationStrings.codeLabel}
+        accessibilityLabel={confirmationStrings.codeLabel}
+        error={fieldError(fieldErrors.code)}
+        keyboardType="number-pad"
+        maxLength={CONFIRMATION_CODE_LENGTH}
+        autoCapitalize="none"
+        autoCorrect={false}
+      />
+
+      <View style={styles.feedback}>
+        {submitErrorCode && (
+          <Text style={styles.errorText} accessibilityRole="alert">
+            {confirmationStrings.submitErrors[submitErrorCode]}
+          </Text>
+        )}
+        {isCodeResent && (
+          <Text style={styles.successText} accessibilityRole="alert">
+            {confirmationStrings.resentMessage}
+          </Text>
+        )}
+      </View>
+
+      <PButton
+        title={confirmationStrings.submit}
+        onPress={submit}
+        isLoading={isSubmitting}
+      />
+
+      <View style={styles.links}>
+        <PLink
+          link={resendLabel}
+          variant={canResend ? 'primary' : 'secondary'}
+          align="center"
+          disabled={!canResend}
+          onPress={resend}
         />
-        <Text style={styles.title} accessibilityRole="header">
-          {confirmationStrings.title}
-        </Text>
-        <Text style={styles.description}>
-          {confirmationStrings.description}
-        </Text>
-        <Text style={styles.email}>{email}</Text>
-
-        <PInput
-          value={code}
-          onChangeText={setCode}
-          placeholder={confirmationStrings.codePlaceholder}
-          accessibilityLabel={confirmationStrings.codePlaceholder}
-          error={fieldError(fieldErrors.code)}
-          keyboardType="number-pad"
-          maxLength={CONFIRMATION_CODE_LENGTH}
-          autoCapitalize="none"
-          autoCorrect={false}
+        <PLink
+          link={confirmationStrings.backToSignIn}
+          align="center"
+          onPress={onBackPress}
         />
-
-        <View style={styles.feedback}>
-          {submitErrorCode && (
-            <Text style={styles.errorText} accessibilityRole="alert">
-              {confirmationStrings.submitErrors[submitErrorCode]}
-            </Text>
-          )}
-          {isCodeResent && (
-            <Text style={styles.successText} accessibilityRole="alert">
-              {confirmationStrings.resentMessage}
-            </Text>
-          )}
-        </View>
-
-        <PButton
-          title={confirmationStrings.submit}
-          onPress={submit}
-          isLoading={isSubmitting}
-        />
-
-        <View style={styles.links}>
-          <PLink
-            link={resendLabel}
-            variant={canResend ? 'primary' : 'secondary'}
-            align="center"
-            disabled={!canResend}
-            onPress={resend}
-          />
-          <PLink
-            link={confirmationStrings.backToSignIn}
-            align="center"
-            onPress={onBackPress}
-          />
-        </View>
-      </ScrollView>
-    </KeyboardAvoidingView>
+      </View>
+    </AuthScreenLayout>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  content: {
-    flexGrow: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: spacing.xxl,
-    paddingVertical: spacing.xxl,
-  },
-  logo: {
-    width: logoSize,
-    height: logoSize,
-  },
-  title: {
-    ...textPresets.screenTitle,
-    marginTop: spacing.lg,
-    marginBottom: spacing.md,
-    textAlign: 'center',
-  },
   description: {
     ...textPresets.caption,
     textAlign: 'center',
