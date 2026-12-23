@@ -6,7 +6,7 @@ HTTP client for the MyBasket backend. Plain TypeScript over `fetch` (no axios), 
 
 - Sends the **access token** (not the ID token) as `Authorization: Bearer`.
 - Serializes the body as JSON and parses the JSON answer; `204` resolves `undefined`.
-- Turns every failure into an `ApiError` with a stable `code`: `unauthorized`, `not-found`, `validation` (400), `network`, `server` (5xx) or `unknown`. The UI maps the code to a message; `detail` holds the backend text for logs only.
+- Turns every failure into an `ApiError` with a stable `code`: `unauthorized`, `not-found` (404), `conflict` (409), `validation` (400), `network`, `server` (5xx) or `unknown`. The UI maps the code to a message; `detail` holds the backend text for logs only.
 - Gives up on a request that gets no answer: **15 s for a read** (`GET`) and **25 s for a write**, because the API Gateway cuts a request at 29 s and a write may still be saving when a shorter limit would stop waiting. The request is aborted and fails as `network`: for the user a timeout is the same as no connection. The limits are configurable (`timeouts: { readMs, writeMs }`); the timer covers the wait for the response, not the reading of its body.
 - Reads both backend error shapes: `{ "error": "..." }` and API Gateway's `{ "message": "..." }`.
 

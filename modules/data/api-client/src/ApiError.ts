@@ -2,6 +2,8 @@ export type ApiErrorCode =
   /** No session, or the backend rejected the token. */
   | 'unauthorized'
   | 'not-found'
+  /** The request clashes with the current state (HTTP 409), e.g. a limit reached. */
+  | 'conflict'
   /** The backend refused the request body (HTTP 400). */
   | 'validation'
   /** The request never got an answer. */
