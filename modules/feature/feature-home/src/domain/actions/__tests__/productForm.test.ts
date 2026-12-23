@@ -54,7 +54,7 @@ describe('parseContentSize', () => {
 });
 
 describe('validateProductForm', () => {
-  it('keeps the scanned barcode in the draft', () => {
+  it('puts the barcode in the draft as a 14-digit GTIN', () => {
     const result = validateProductForm({
       ...validValues,
       barcode: '4006381333931',
@@ -62,8 +62,18 @@ describe('validateProductForm', () => {
 
     expect(result).toMatchObject({
       isValid: true,
-      draft: { barcode: '4006381333931' },
+      draft: { barcode: '04006381333931' },
     });
+  });
+
+  it('leaves out a barcode that is not valid', () => {
+    const result = validateProductForm({
+      ...validValues,
+      barcode: '4006381333932',
+    });
+
+    expect(result).toMatchObject({ isValid: true });
+    expect(result).not.toHaveProperty('draft.barcode');
   });
 
   it('leaves the barcode out when none was scanned', () => {

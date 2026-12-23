@@ -11,6 +11,7 @@ export type BackendProduct = {
   size?: number;
   sizeUnit?: string;
   category?: string;
+  barcode?: string;
 };
 
 type Category = Product['category'];
@@ -74,6 +75,7 @@ export function toBackendDraft(draft: ProductDraft): BackendProductDraft {
     category: draft.category,
     expirationDate: draft.expirationDate,
     quantity: count,
+    ...(draft.barcode && { barcode: draft.barcode }),
     ...(packaging && { packaging }),
     ...(content && { size: content.size, sizeUnit: content.unit }),
   };
@@ -88,5 +90,6 @@ export function toProduct(backendProduct: BackendProduct): Product {
     quantity: toQuantity(backendProduct),
     expirationDate: backendProduct.expirationDate,
     isFavorite: false,
+    ...(backendProduct.barcode && { barcode: backendProduct.barcode }),
   };
 }

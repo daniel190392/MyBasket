@@ -1,3 +1,5 @@
+import { normalizeGtin } from './gtin';
+
 import type {
   MeasureUnit,
   Packaging,
@@ -88,10 +90,12 @@ export function validateProductForm(
     return { isValid: false, errors };
   }
 
+  const gtin = values.barcode ? normalizeGtin(values.barcode) : null;
+
   return {
     isValid: true,
     draft: {
-      ...(values.barcode && { barcode: values.barcode }),
+      ...(gtin && { barcode: gtin }),
       name,
       category: values.category,
       quantity: {

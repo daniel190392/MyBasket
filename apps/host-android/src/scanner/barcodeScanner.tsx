@@ -12,7 +12,9 @@ function BarcodeCamera({
     <ProductScannerView
       style={style}
       isActive
-      onBarcodeScanned={({ value }) => onBarcodeScanned(value)}
+      onBarcodeScanned={({ value, format }) =>
+        onBarcodeScanned({ value, format })
+      }
       onFailure={onFailure}
     />
   );
