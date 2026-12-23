@@ -10,6 +10,8 @@ describe('productErrorCode', () => {
     ['offline'],
     ['unauthorized'],
     ['server'],
+    ['not-found'],
+    ['conflict'],
     ['unknown'],
   ] as ProductErrorCode[][])('reads the code %s of an error', (code) => {
     expect(productErrorCode(errorWithCode(code))).toBe(code);

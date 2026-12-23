@@ -1,6 +1,13 @@
 // Why a repository call failed, in terms the UI can explain.
 export type ProductErrorCode =
-  'offline' | 'unauthorized' | 'server' | 'unknown';
+  | 'offline'
+  | 'unauthorized'
+  | 'server'
+  // The product is already gone (deleted on another device).
+  | 'not-found'
+  // The request clashes with the current state, e.g. the favorites limit.
+  | 'conflict'
+  | 'unknown';
 
 // The contract with the adapters: a failed call rejects with an error that
 // carries one of these codes. It is a shape, not a class, so an adapter does
@@ -13,6 +20,8 @@ const PRODUCT_ERROR_CODES: readonly ProductErrorCode[] = [
   'offline',
   'unauthorized',
   'server',
+  'not-found',
+  'conflict',
   'unknown',
 ];
 

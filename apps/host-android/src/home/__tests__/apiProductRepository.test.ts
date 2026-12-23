@@ -130,7 +130,8 @@ describe('createApiProductRepository', () => {
     ['unauthorized', 'unauthorized'],
     ['server', 'server'],
     ['validation', 'unknown'],
-    ['not-found', 'unknown'],
+    ['not-found', 'not-found'],
+    ['conflict', 'conflict'],
   ] as const)(
     'reports the api error %s as %s when listing',
     async (apiCode, expected) => {

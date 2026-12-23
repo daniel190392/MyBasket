@@ -88,6 +88,7 @@ describe('createApiClient', () => {
     [401, 'unauthorized'],
     [403, 'unauthorized'],
     [404, 'not-found'],
+    [409, 'conflict'],
     [400, 'validation'],
     [500, 'server'],
     [503, 'server'],
