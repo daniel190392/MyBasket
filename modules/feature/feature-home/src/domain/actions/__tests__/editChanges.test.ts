@@ -1,5 +1,6 @@
 import {
   NO_CHANGES,
+  onlyExistingProducts,
   countChanges,
   currentCount,
   isCountChanged,
@@ -174,5 +175,22 @@ describe('withUpdatedCounts', () => {
 describe('withoutProducts', () => {
   it('removes the listed products', () => {
     expect(withoutProducts([milk, rice], ['milk'])).toEqual([rice]);
+  });
+});
+
+describe('onlyExistingProducts', () => {
+  it('drops the edits of products that are no longer on the list', () => {
+    const changes = { counts: { a: 3, gone: 2 }, removedIds: ['b', 'gone'] };
+
+    expect(onlyExistingProducts(changes, new Set(['a', 'b']))).toEqual({
+      counts: { a: 3 },
+      removedIds: ['b'],
+    });
+  });
+
+  it('returns the same object when nothing is dropped', () => {
+    const changes = { counts: { a: 3 }, removedIds: ['b'] };
+
+    expect(onlyExistingProducts(changes, new Set(['a', 'b']))).toBe(changes);
   });
 });

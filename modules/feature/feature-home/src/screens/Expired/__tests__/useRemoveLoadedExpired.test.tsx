@@ -6,7 +6,7 @@ import { ProductsProvider } from '../../../state/ProductsProvider';
 import { InMemoryProductRepository } from '../../../testing/InMemoryProductRepository';
 import { pinTodayTo } from '../../../testing/fixedToday';
 import { repositoryError } from '../../../testing/renderProducts';
-import { removeLoadedStrings } from '../../strings';
+import { removeLoadedStrings, submitErrorStrings } from '../../strings';
 import { useRemoveLoadedExpired } from '../useRemoveLoadedExpired';
 
 import type { ReactNode } from 'react';
@@ -133,42 +133,49 @@ describe('removing the expired products on screen', () => {
     expect(result.current.canStart).toBe(false);
   });
 
-  describe('after the server fails', () => {
-    beforeEach(() => jest.useFakeTimers({ now: NOW }));
-    afterEach(() => jest.useRealTimers());
+  it('says the products are gone, with no dialog, when the server no longer has them', async () => {
+    const repository = createRepository(3);
+    repository.failNext('remove', repositoryError('not-found'));
+    const { result } = await renderReady(repository);
 
-    it('stays off for a while and then comes back', async () => {
+    act(() => result.current.ask());
+    await act(() => result.current.confirm() ?? Promise.resolve());
+
+    expect(result.current.failure).toBeNull();
+    expect(result.current.toast?.message).toBe(submitErrorStrings.notFound);
+  });
+
+  describe('after a failure', () => {
+    it('retries over what is left, without asking again', async () => {
       const repository = createRepository(3);
-      // The first try and its retries all fail.
-      [1, 2, 3].forEach(() =>
-        repository.failNext('remove', repositoryError('server'))
-      );
+      repository.failNext('remove', repositoryError('offline'));
       const { result } = await renderReady(repository);
 
       act(() => result.current.ask());
-      await act(async () => {
-        const confirming = result.current.confirm();
-        // The retries wait 2 s and then 4 s.
-        await jest.advanceTimersByTimeAsync(10000);
-        await confirming;
-      });
+      await act(() => result.current.confirm() ?? Promise.resolve());
 
-      expect(result.current.failure?.code).toBe('server');
-      expect(result.current.isCoolingDown).toBe(true);
-      expect(result.current.retryAfterSeconds).toBe(10);
-      expect(result.current.canStart).toBe(false);
+      expect(result.current.failure?.code).toBe('offline');
+      expect(result.current.phase.step).toBe('idle');
 
-      // The retries took 6 s and the clock is at 10 s, so the wait started
-      // 4 s ago and ends 6 s from now.
-      await act(() => jest.advanceTimersByTimeAsync(5000));
-      expect(result.current.isCoolingDown).toBe(true);
+      await act(() => result.current.retry() ?? Promise.resolve());
 
-      await act(() => jest.advanceTimersByTimeAsync(1000));
+      expect(result.current.failure).toBeNull();
+      expect(result.current.toast?.message).toBe(
+        removeLoadedStrings.removed(3, false)
+      );
+    });
 
-      expect(result.current.isCoolingDown).toBe(false);
-      expect(result.current.retryAfterSeconds).toBeNull();
-      expect(result.current.failure?.code).toBe('server');
-      expect(result.current.canStart).toBe(true);
+    it('closes the failure without removing anything', async () => {
+      const repository = createRepository(3);
+      repository.failNext('remove', repositoryError('offline'));
+      const { result } = await renderReady(repository);
+
+      act(() => result.current.ask());
+      await act(() => result.current.confirm() ?? Promise.resolve());
+      act(() => result.current.dismissFailure());
+
+      expect(result.current.failure).toBeNull();
+      expect(result.current.toast).toBeNull();
     });
   });
 });
