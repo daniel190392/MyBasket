@@ -38,7 +38,57 @@ describe('chunkIds', () => {
   });
 });
 
+function notFound(missingIds?: string[]): Error {
+  return Object.assign(repositoryError('not-found'), { missingIds });
+}
+
 describe('removeInChunks', () => {
+  describe('with products already deleted on another device', () => {
+    it('drops the missing ids, sends the rest and counts them all as removed', async () => {
+      const { repository, remove } = createRepository(3);
+      remove.mockRejectedValueOnce(notFound(['product-1']));
+      const onProgress = jest.fn();
+
+      await removeInChunks(repository, productIds(3), {
+        onProgress,
+        wait: noWait(),
+      });
+
+      expect(remove).toHaveBeenNthCalledWith(1, productIds(3));
+      expect(remove).toHaveBeenNthCalledWith(2, ['product-0', 'product-2']);
+      expect(onProgress).toHaveBeenLastCalledWith(3);
+    });
+
+    it('goes on with the next step when every id of a step is gone', async () => {
+      const { repository, remove } = createRepository(30);
+      remove.mockRejectedValueOnce(notFound(productIds(25)));
+      const onProgress = jest.fn();
+
+      await removeInChunks(repository, productIds(30), {
+        onProgress,
+        wait: noWait(),
+      });
+
+      expect(remove).toHaveBeenCalledTimes(2);
+      expect(remove).toHaveBeenLastCalledWith(productIds(30).slice(25));
+      expect(onProgress).toHaveBeenNthCalledWith(1, 25);
+      expect(onProgress).toHaveBeenLastCalledWith(30);
+    });
+
+    it('fails as before when the not found names none of the ids', async () => {
+      const { repository, remove } = createRepository(3);
+      remove.mockRejectedValue(notFound());
+
+      await expect(
+        removeInChunks(repository, productIds(3), {
+          onProgress: jest.fn(),
+          wait: noWait(),
+        })
+      ).rejects.toMatchObject({ code: 'not-found' });
+      expect(remove).toHaveBeenCalledTimes(1);
+    });
+  });
+
   it('removes up to 25 at a time and reports the total after each step', async () => {
     const { repository, remove } = createRepository(40);
     const onProgress = jest.fn();

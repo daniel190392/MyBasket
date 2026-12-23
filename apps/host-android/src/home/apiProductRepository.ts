@@ -64,9 +64,29 @@ function inGroups<Item>(items: Item[], size: number): Item[][] {
   return groups;
 }
 
+// A bulk call that names products the server does not have answers
+// `404 Products not found: <id>, <id>` (api-contract 3.6).
+// The ids are UUIDs, so splitting the list on commas is safe.
+const MISSING_IDS_PREFIX = 'Products not found: ';
+
+function missingIdsOf(error: unknown): string[] | undefined {
+  if (!isApiError(error) || error.code !== 'not-found') return undefined;
+  const { detail } = error;
+  if (!detail?.startsWith(MISSING_IDS_PREFIX)) return undefined;
+  return detail
+    .slice(MISSING_IDS_PREFIX.length)
+    .split(',')
+    .map((id) => id.trim())
+    .filter((id) => id !== '');
+}
+
 function toRepositoryError(error: unknown): ProductRepositoryError {
   const code = (isApiError(error) && ERROR_CODES[error.code]) || 'unknown';
-  return Object.assign(new Error(code), { code });
+  const missingIds = missingIdsOf(error);
+  return Object.assign(new Error(code), {
+    code,
+    ...(missingIds && { missingIds }),
+  });
 }
 
 async function translatingErrors<Result>(

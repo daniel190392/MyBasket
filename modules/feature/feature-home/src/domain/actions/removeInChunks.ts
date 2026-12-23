@@ -1,4 +1,7 @@
-import { productErrorCode } from '../repository/ProductRepositoryError';
+import {
+  missingProductIds,
+  productErrorCode,
+} from '../repository/ProductRepositoryError';
 
 import type { ProductRepository } from '../repository/ProductRepository';
 
@@ -33,7 +36,7 @@ interface RemoveInChunksOptions {
   wait?: (milliseconds: number) => Promise<void>;
 }
 
-async function removeWithRetries(
+async function removeWithServerRetries(
   repository: ProductRepository,
   chunk: string[],
   wait: (milliseconds: number) => Promise<void>
@@ -49,6 +52,29 @@ async function removeWithRetries(
   }
 }
 
+// Products already deleted on another device are the result the user wanted:
+// the step drops the ids the server says are gone and sends the rest. A
+// `not-found` that names none of this step's ids cannot be worked around.
+async function removeSkippingMissing(
+  repository: ProductRepository,
+  chunk: string[],
+  wait: (milliseconds: number) => Promise<void>
+): Promise<void> {
+  let pending = chunk;
+  while (pending.length > 0) {
+    try {
+      await removeWithServerRetries(repository, pending, wait);
+      return;
+    } catch (error) {
+      const missing =
+        productErrorCode(error) === 'not-found' ? missingProductIds(error) : [];
+      const stillThere = pending.filter((id) => !missing.includes(id));
+      if (stillThere.length === pending.length) throw error;
+      pending = stillThere;
+    }
+  }
+}
+
 // Removes the products step by step and stops at the first step that fails
 // for good: what was already removed stays removed, and the error is thrown.
 // Each step is all-or-nothing, so a failed one removed nothing.
@@ -60,7 +86,7 @@ export async function removeInChunks(
   let removed = 0;
   for (const [index, chunk] of chunkIds(productIds).entries()) {
     if (index > 0) await wait(PAUSE_BETWEEN_CHUNKS_MS);
-    await removeWithRetries(repository, chunk, wait);
+    await removeSkippingMissing(repository, chunk, wait);
     removed += chunk.length;
     onProgress(removed);
   }

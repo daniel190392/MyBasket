@@ -227,6 +227,35 @@ describe('createApiProductRepository', () => {
     );
   });
 
+  it('carries the ids a bulk delete says the server no longer has', async () => {
+    const apiClient = {
+      request: jest
+        .fn()
+        .mockRejectedValue(
+          new ApiError('not-found', 404, 'Products not found: a1, c3')
+        ),
+    } as unknown as ApiClient;
+
+    await expect(
+      createApiProductRepository(apiClient).remove(['a1', 'b2', 'c3'])
+    ).rejects.toMatchObject({ code: 'not-found', missingIds: ['a1', 'c3'] });
+  });
+
+  it('carries no ids for a not found that does not list them', async () => {
+    const apiClient = {
+      request: jest
+        .fn()
+        .mockRejectedValue(new ApiError('not-found', 404, 'Product not found')),
+    } as unknown as ApiClient;
+
+    const error = await createApiProductRepository(apiClient)
+      .remove(['a1'])
+      .catch((caught: unknown) => caught);
+
+    expect(error).toMatchObject({ code: 'not-found' });
+    expect(error).not.toHaveProperty('missingIds');
+  });
+
   it('reports an unexpected failure as unknown', async () => {
     const apiClient = {
       request: jest.fn().mockRejectedValue(new Error('crashed')),
