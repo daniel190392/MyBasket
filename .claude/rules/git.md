@@ -18,4 +18,4 @@ The `PreToolUse` hook `.claude/hooks/git-guard.cjs` blocks many of the commands 
 
 ## Setup
 
-Enable the versioned hooks once per clone: `git config core.hooksPath .githooks`. The `pre-push` hook stops Claude from pushing to `main`.
+Enable the versioned hooks once per clone: `git config core.hooksPath .githooks`. The `pre-push` hook stops Claude from pushing to `main`, and the `pre-commit` hook runs ESLint on the staged files (`npm run lint` runs it on everything).

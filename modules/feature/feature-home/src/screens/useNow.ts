@@ -16,5 +16,7 @@ export function useNow(products: Product[]): Date {
     return () => subscription.remove();
   }, []);
 
+  // The dependencies are not read inside: they only ask for a new date.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   return useMemo(() => new Date(), [products, resumeCount]);
 }
