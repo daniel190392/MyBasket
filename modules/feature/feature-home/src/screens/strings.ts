@@ -71,11 +71,18 @@ export const addProductStrings = {
   todayWarning: 'Este producto caduca hoy. Puedes añadirlo igualmente.',
 } as const;
 
+// Until the screens tell them apart (tasks 081 and 082), a product that is
+// gone and a clash with the current state read like any unknown failure.
+type ExplainedCause = Exclude<
+  ProductErrorCode,
+  'unknown' | 'not-found' | 'conflict'
+>;
+
+const isExplainedCause = (code: ProductErrorCode): code is ExplainedCause =>
+  code !== 'unknown' && code !== 'not-found' && code !== 'conflict';
+
 // What the user can do about each cause is the same whatever failed.
-const connectionErrorMessages: Record<
-  Exclude<ProductErrorCode, 'unknown'>,
-  string
-> = {
+const connectionErrorMessages: Record<ExplainedCause, string> = {
   offline: 'Sin conexión. Revisa tu internet e inténtalo de nuevo.',
   server: 'El servidor no responde. Inténtalo de nuevo en unos minutos.',
   unauthorized: 'Tu sesión ya no es válida. Cierra sesión y vuelve a entrar.',
@@ -181,6 +188,10 @@ export function removeLoadedErrorMessage(
 // warns (the list still serves); without them it is the whole answer.
 // `unauthorized` has no retry: trying again cannot fix it.
 const LAST_DATA = 'Mostrando los últimos datos cargados.';
+const UNKNOWN_LIST_MESSAGES = {
+  withProducts: `No se pudo actualizar. ${LAST_DATA}`,
+  withoutProducts: 'No se pudieron cargar tus productos.',
+};
 const listErrorMessages: Record<
   ProductErrorCode,
   { withProducts: string; withoutProducts: string }
@@ -194,10 +205,9 @@ const listErrorMessages: Record<
     withoutProducts:
       'El servidor no responde. Inténtalo de nuevo en unos minutos.',
   },
-  unknown: {
-    withProducts: `No se pudo actualizar. ${LAST_DATA}`,
-    withoutProducts: 'No se pudieron cargar tus productos.',
-  },
+  unknown: UNKNOWN_LIST_MESSAGES,
+  'not-found': UNKNOWN_LIST_MESSAGES,
+  conflict: UNKNOWN_LIST_MESSAGES,
   unauthorized: {
     withProducts: connectionErrorMessages.unauthorized,
     withoutProducts: connectionErrorMessages.unauthorized,
@@ -213,9 +223,9 @@ export function listErrorMessage(
 }
 
 export function addErrorMessage(code: ProductErrorCode): string {
-  return code === 'unknown'
-    ? addProductStrings.submitError
-    : connectionErrorMessages[code];
+  return isExplainedCause(code)
+    ? connectionErrorMessages[code]
+    : addProductStrings.submitError;
 }
 
 export const editProductsStrings = {
@@ -242,9 +252,9 @@ export const editProductsStrings = {
 };
 
 export function saveErrorMessage(code: ProductErrorCode): string {
-  return code === 'unknown'
-    ? editProductsStrings.saveError
-    : connectionErrorMessages[code];
+  return isExplainedCause(code)
+    ? connectionErrorMessages[code]
+    : editProductsStrings.saveError;
 }
 
 export const contentUnitLabels: Record<MeasureUnit, string> = {

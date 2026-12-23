@@ -21,11 +21,15 @@ type ProductsResponse = {
   nextCursor: string | null;
 };
 
-// The home explains three causes; any other failure is just "unknown".
+// The home explains three causes and tells two more apart (the product is
+// gone, or the request clashes with the current state); any other failure,
+// including a rejected body (400), is just "unknown".
 const ERROR_CODES: Partial<Record<ApiErrorCode, ProductErrorCode>> = {
   network: 'offline',
   unauthorized: 'unauthorized',
   server: 'server',
+  'not-found': 'not-found',
+  conflict: 'conflict',
 };
 
 // The values are sent as they come: the backend normalizes the query and
