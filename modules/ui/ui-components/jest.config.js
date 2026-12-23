@@ -1,6 +1,8 @@
 module.exports = {
-  testEnvironment: 'node',
-  testMatch: ['**/__tests__/**/*.test.ts'],
+  // Needed to render components: it mocks the native side of react-native.
+  preset: 'react-native',
+  moduleNameMapper: { '^prettier$': '<rootDir>/src/testing/prettierStub.js' },
+  testMatch: ['**/__tests__/**/*.test.{ts,tsx}'],
   transform: {
     '^.+\\.[jt]sx?$': [
       'babel-jest',
