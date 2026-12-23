@@ -19,6 +19,7 @@ export const useRecoveryForm = (onCodeSent: (email: string) => void) => {
   const dismissSubmitError = () => setSubmitErrorCode(null);
 
   const submit = async () => {
+    if (isSubmitting) return;
     const errors = validateRecovery(email);
     setFieldErrors(errors);
     setSubmitErrorCode(null);

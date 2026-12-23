@@ -4,6 +4,8 @@ import { useAuth } from '../application/useAuth';
 import { isAuthError } from '../domain/errors';
 import { validateCredentials } from '../domain/validation';
 
+import { isDialogError } from './submitErrorKind';
+
 import type { AuthErrorCode } from '../domain/errors';
 import type { CredentialsFieldErrors } from '../domain/validation';
 
@@ -25,6 +27,7 @@ export const useLoginForm = (
   const dismissSubmitError = () => setSubmitErrorCode(null);
 
   const submit = async () => {
+    if (isSubmitting) return;
     const errors = validateCredentials({ email, password });
     setFieldErrors(errors);
     setSubmitErrorCode(null);
@@ -38,8 +41,10 @@ export const useLoginForm = (
         onConfirmationRequired(email.trim());
         return;
       }
-      setHasSignInFailed(true);
-      setSubmitErrorCode(isAuthError(error) ? error.code : 'unknown');
+      const code = isAuthError(error) ? error.code : 'unknown';
+      // A connection or server failure says nothing about the password.
+      if (!isDialogError(code)) setHasSignInFailed(true);
+      setSubmitErrorCode(code);
     } finally {
       setIsSubmitting(false);
     }

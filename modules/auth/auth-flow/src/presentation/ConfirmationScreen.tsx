@@ -41,6 +41,7 @@ export function ConfirmationScreen({
     fieldErrors,
     submitErrorCode,
     dismissSubmitError,
+    retryFailedAction,
     isSubmitting,
     isCodeResent,
     resendSecondsLeft,
@@ -114,7 +115,7 @@ export function ConfirmationScreen({
       </View>
       <AuthSubmitErrorDialog
         errorCode={submitErrorCode}
-        onRetryPress={submit}
+        onRetryPress={retryFailedAction}
         onCancelPress={dismissSubmitError}
       />
     </AuthScreenLayout>

@@ -46,6 +46,7 @@ export function ResetPasswordScreen({
     fieldErrors,
     submitErrorCode,
     dismissSubmitError,
+    retryFailedAction,
     isSubmitting,
     isCodeResent,
     resendSecondsLeft,
@@ -137,7 +138,7 @@ export function ResetPasswordScreen({
       </View>
       <AuthSubmitErrorDialog
         errorCode={submitErrorCode}
-        onRetryPress={submit}
+        onRetryPress={retryFailedAction}
         onCancelPress={dismissSubmitError}
       />
     </AuthScreenLayout>

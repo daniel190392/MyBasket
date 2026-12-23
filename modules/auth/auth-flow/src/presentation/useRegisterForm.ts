@@ -24,6 +24,7 @@ export const useRegisterForm = (
   const dismissSubmitError = () => setSubmitErrorCode(null);
 
   const submit = async () => {
+    if (isSubmitting) return;
     const errors = validateRegistration({
       email,
       password,
