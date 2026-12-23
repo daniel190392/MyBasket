@@ -1,23 +1,15 @@
 import React from 'react';
-import {
-  Image,
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import {
   PButton,
   PInput,
   PLink,
   colors,
-  logoSize,
   spacing,
   textPresets,
 } from 'ui-components';
 
+import { AuthScreenLayout } from './AuthScreenLayout';
 import { recoveryStrings } from './strings';
 import { useRecoveryForm } from './useRecoveryForm';
 
@@ -50,85 +42,52 @@ export function RecoveryScreen({
     code ? recoveryStrings.fieldErrors[code] : undefined;
 
   return (
-    <KeyboardAvoidingView
-      style={styles.container}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    <AuthScreenLayout
+      logo={logo}
+      logoLabel={recoveryStrings.logoLabel}
+      title={recoveryStrings.title}
+      hasDescription
     >
-      <ScrollView
-        contentContainerStyle={styles.content}
-        keyboardShouldPersistTaps="handled"
-      >
-        <Image
-          source={logo}
-          style={styles.logo}
-          resizeMode="contain"
-          accessibilityLabel={recoveryStrings.logoLabel}
+      <Text style={styles.description}>{recoveryStrings.description}</Text>
+
+      <PInput
+        value={email}
+        onChangeText={setEmail}
+        placeholder={recoveryStrings.emailPlaceholder}
+        accessibilityLabel={recoveryStrings.emailPlaceholder}
+        error={fieldError(fieldErrors.email)}
+        keyboardType="email-address"
+        autoCapitalize="none"
+        autoComplete="email"
+        autoCorrect={false}
+      />
+
+      <View style={styles.feedback}>
+        {submitErrorCode && (
+          <Text style={styles.errorText} accessibilityRole="alert">
+            {recoveryStrings.submitErrors[submitErrorCode]}
+          </Text>
+        )}
+      </View>
+
+      <PButton
+        title={recoveryStrings.submit}
+        onPress={submit}
+        isLoading={isSubmitting}
+      />
+
+      <View style={styles.links}>
+        <PLink
+          link={recoveryStrings.backToSignIn}
+          align="center"
+          onPress={onSignInPress}
         />
-        <Text style={styles.title} accessibilityRole="header">
-          {recoveryStrings.title}
-        </Text>
-        <Text style={styles.description}>{recoveryStrings.description}</Text>
-
-        <PInput
-          value={email}
-          onChangeText={setEmail}
-          placeholder={recoveryStrings.emailPlaceholder}
-          accessibilityLabel={recoveryStrings.emailPlaceholder}
-          error={fieldError(fieldErrors.email)}
-          keyboardType="email-address"
-          autoCapitalize="none"
-          autoComplete="email"
-          autoCorrect={false}
-        />
-
-        <View style={styles.feedback}>
-          {submitErrorCode && (
-            <Text style={styles.errorText} accessibilityRole="alert">
-              {recoveryStrings.submitErrors[submitErrorCode]}
-            </Text>
-          )}
-        </View>
-
-        <PButton
-          title={recoveryStrings.submit}
-          onPress={submit}
-          isLoading={isSubmitting}
-        />
-
-        <View style={styles.links}>
-          <PLink
-            link={recoveryStrings.backToSignIn}
-            align="center"
-            onPress={onSignInPress}
-          />
-        </View>
-      </ScrollView>
-    </KeyboardAvoidingView>
+      </View>
+    </AuthScreenLayout>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  content: {
-    flexGrow: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: spacing.xxl,
-    paddingVertical: spacing.xxl,
-  },
-  logo: {
-    width: logoSize,
-    height: logoSize,
-  },
-  title: {
-    ...textPresets.screenTitle,
-    marginTop: spacing.lg,
-    marginBottom: spacing.md,
-    textAlign: 'center',
-  },
   description: {
     ...textPresets.caption,
     textAlign: 'center',

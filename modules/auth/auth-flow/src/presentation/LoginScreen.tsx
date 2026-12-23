@@ -1,24 +1,15 @@
 import React, { useEffect } from 'react';
-import {
-  AccessibilityInfo,
-  Image,
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { AccessibilityInfo, StyleSheet, Text, View } from 'react-native';
 import {
   PButton,
   PInput,
   PLink,
   colors,
-  logoSize,
   spacing,
   textPresets,
 } from 'ui-components';
 
+import { AuthScreenLayout } from './AuthScreenLayout';
 import { loginStrings } from './strings';
 import { useLoginForm } from './useLoginForm';
 
@@ -71,105 +62,69 @@ export function LoginScreen({
     code ? loginStrings.fieldErrors[code] : undefined;
 
   return (
-    <KeyboardAvoidingView
-      style={styles.container}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    <AuthScreenLayout
+      logo={logo}
+      logoLabel={loginStrings.logoLabel}
+      title={loginStrings.title}
     >
-      <ScrollView
-        contentContainerStyle={styles.content}
-        keyboardShouldPersistTaps="handled"
-      >
-        <Image
-          source={logo}
-          style={styles.logo}
-          resizeMode="contain"
-          accessibilityLabel={loginStrings.logoLabel}
-        />
-        <Text style={styles.title} accessibilityRole="header">
-          {loginStrings.title}
-        </Text>
+      <PInput
+        value={email}
+        onChangeText={setEmail}
+        placeholder={loginStrings.emailPlaceholder}
+        accessibilityLabel={loginStrings.emailPlaceholder}
+        error={fieldError(fieldErrors.email)}
+        keyboardType="email-address"
+        autoCapitalize="none"
+        autoComplete="email"
+        autoCorrect={false}
+      />
+      <PInput
+        value={password}
+        onChangeText={setPassword}
+        placeholder={loginStrings.passwordPlaceholder}
+        accessibilityLabel={loginStrings.passwordPlaceholder}
+        error={fieldError(fieldErrors.password)}
+        secureTextEntry
+        autoCapitalize="none"
+        autoComplete="password"
+      />
 
-        <PInput
-          value={email}
-          onChangeText={setEmail}
-          placeholder={loginStrings.emailPlaceholder}
-          accessibilityLabel={loginStrings.emailPlaceholder}
-          error={fieldError(fieldErrors.email)}
-          keyboardType="email-address"
-          autoCapitalize="none"
-          autoComplete="email"
-          autoCorrect={false}
-        />
-        <PInput
-          value={password}
-          onChangeText={setPassword}
-          placeholder={loginStrings.passwordPlaceholder}
-          accessibilityLabel={loginStrings.passwordPlaceholder}
-          error={fieldError(fieldErrors.password)}
-          secureTextEntry
-          autoCapitalize="none"
-          autoComplete="password"
-        />
+      {/* Fixed height: swapping the message never moves the form. */}
+      <View style={styles.feedback}>
+        {submitErrorCode ? (
+          <Text style={styles.submitErrorText} accessibilityRole="alert">
+            {loginStrings.submitErrors[submitErrorCode]}
+          </Text>
+        ) : passwordChanged && !hasSignInFailed ? (
+          <Text style={styles.successText}>{loginStrings.passwordChanged}</Text>
+        ) : null}
+      </View>
 
-        {/* Fixed height: swapping the message never moves the form. */}
-        <View style={styles.feedback}>
-          {submitErrorCode ? (
-            <Text style={styles.submitErrorText} accessibilityRole="alert">
-              {loginStrings.submitErrors[submitErrorCode]}
-            </Text>
-          ) : passwordChanged && !hasSignInFailed ? (
-            <Text style={styles.successText}>
-              {loginStrings.passwordChanged}
-            </Text>
-          ) : null}
-        </View>
+      <PButton
+        title={loginStrings.submit}
+        onPress={submit}
+        isLoading={isSubmitting}
+      />
 
-        <PButton
-          title={loginStrings.submit}
-          onPress={submit}
-          isLoading={isSubmitting}
+      <View style={styles.links}>
+        <PLink
+          link={loginStrings.forgotPassword}
+          variant="secondary"
+          align="center"
+          onPress={onForgotPasswordPress}
         />
-
-        <View style={styles.links}>
-          <PLink
-            link={loginStrings.forgotPassword}
-            variant="secondary"
-            align="center"
-            onPress={onForgotPasswordPress}
-          />
-          <PLink
-            text={loginStrings.signUpPrompt}
-            link={loginStrings.signUp}
-            align="center"
-            onPress={onSignUpPress}
-          />
-        </View>
-      </ScrollView>
-    </KeyboardAvoidingView>
+        <PLink
+          text={loginStrings.signUpPrompt}
+          link={loginStrings.signUp}
+          align="center"
+          onPress={onSignUpPress}
+        />
+      </View>
+    </AuthScreenLayout>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  content: {
-    flexGrow: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: spacing.xxl,
-    paddingVertical: spacing.xxl,
-  },
-  logo: {
-    width: logoSize,
-    height: logoSize,
-  },
-  title: {
-    ...textPresets.screenTitle,
-    marginTop: spacing.lg,
-    marginBottom: spacing.xxl,
-  },
   feedback: {
     width: '100%',
     minHeight: FEEDBACK_MIN_HEIGHT,
