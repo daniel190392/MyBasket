@@ -102,4 +102,12 @@ export const CATALOG_ITEMS = [
       'Modal question with a safe action and a destructive or confirming one.',
     status: 'Ready',
   },
+  {
+    id: 'error-state',
+    screenName: 'ErrorStateScreen',
+    title: 'PErrorState and PConnectionError',
+    description:
+      'Centered notice for content that could not load, and the shared "no connection" identity.',
+    status: 'Ready',
+  },
 ] as const;

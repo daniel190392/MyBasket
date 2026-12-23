@@ -13,3 +13,4 @@ export { ToastScreen } from './ToastScreen';
 export { BannerScreen } from './BannerScreen';
 export { DateFieldScreen } from './DateFieldScreen';
 export { DialogScreen } from './DialogScreen';
+export { ErrorStateScreen } from './ErrorStateScreen';

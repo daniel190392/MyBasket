@@ -19,6 +19,7 @@ import {
   BannerScreen,
   DateFieldScreen,
   DialogScreen,
+  ErrorStateScreen,
 } from '../screens';
 
 // Learning note: the catalog is data-driven. Each CATALOG_ITEMS entry stores a
@@ -40,6 +41,7 @@ const SCREEN_COMPONENTS: Record<CatalogScreenName, React.ComponentType> = {
   BannerScreen,
   DateFieldScreen,
   DialogScreen,
+  ErrorStateScreen,
 };
 
 const Stack = createStackNavigator<RootStackParamList>();
