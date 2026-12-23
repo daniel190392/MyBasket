@@ -12,6 +12,8 @@ export const homeStrings = {
   placeholderCaption: 'Pantalla en construcción',
   productsTitle: 'Mi Despensa',
   searchPlaceholder: 'Buscar producto',
+  // The field has no visible label: the screen reader must not depend on the hint.
+  searchAccessibilityLabel: 'Buscar producto',
   menuButtonLabel: 'Abrir menú',
   allCategories: 'Todos',
   expiringSoonSection: 'Por caducar',

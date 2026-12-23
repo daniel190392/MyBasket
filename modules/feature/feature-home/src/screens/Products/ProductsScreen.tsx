@@ -168,6 +168,7 @@ export function ProductsScreen({
         <View style={styles.search}>
           <PInput
             placeholder={homeStrings.searchPlaceholder}
+            accessibilityLabel={homeStrings.searchAccessibilityLabel}
             value={query}
             onChangeText={setQuery}
             leftIcon={
