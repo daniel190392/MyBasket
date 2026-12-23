@@ -16,10 +16,17 @@ import {
   spacing,
   textPresets,
 } from '../theme';
+import { IconName } from './iconShapes';
 import { PIcon } from './PIcon';
 
-export interface PToastProps extends Omit<ViewProps, 'children'> {
-  /** Text to confirm; `null` hides the toast. */
+// `success` confirms what the user did. `info` says something that is neither
+// a failure nor a request (a product that was already deleted elsewhere) and
+// takes its own icon.
+type PToastVariantProps =
+  { variant?: 'success'; icon?: never } | { variant: 'info'; icon?: IconName };
+
+type PToastOwnProps = Omit<ViewProps, 'children'> & {
+  /** Text to show; `null` hides the toast. */
   message: string | null;
   /**
    * Change it to show the same text again: without it, a repeated message is
@@ -28,7 +35,12 @@ export interface PToastProps extends Omit<ViewProps, 'children'> {
   messageId?: string | number;
   /** Called when the time is up, so the owner clears `message`. */
   onHide: () => void;
-}
+};
+
+export type PToastProps = PToastOwnProps & PToastVariantProps;
+
+const SUCCESS_ICON: IconName = 'checkCircle';
+const INFO_ICON: IconName = 'info';
 
 // Success confirmation that hides itself. It never takes touches or focus, and
 // placing it is left to the consumer through `style`.
@@ -36,6 +48,8 @@ export function PToast({
   message,
   messageId,
   onHide,
+  variant = 'success',
+  icon,
   style,
   ...rest
 }: PToastProps) {
@@ -124,7 +138,7 @@ export function PToast({
       ]}
     >
       <PIcon
-        name="checkCircle"
+        name={variant === 'info' ? (icon ?? INFO_ICON) : SUCCESS_ICON}
         size={iconSize.md}
         color={colors.toastText}
       />

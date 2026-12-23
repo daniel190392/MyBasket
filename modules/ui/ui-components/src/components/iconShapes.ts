@@ -1,4 +1,6 @@
-// Stroke icons on a 24x24 grid (Lucide, ISC license).
+// Stroke icons on a 24x24 grid (Lucide, ISC license). Icons that Lucide
+// inherited from Feather (`lock`, `info`) are under the MIT license:
+// Copyright (c) 2013-present Cole Bemis.
 export const ICON_SHAPES = {
   search: ['M21 21l-4.3-4.3', 'M19 11a8 8 0 1 1-16 0a8 8 0 0 1 16 0z'],
   filter: ['M3 6h18', 'M7 12h10', 'M10 18h4'],
@@ -46,6 +48,11 @@ export const ICON_SHAPES = {
     'M2 2l20 20',
   ],
   checkCircle: ['M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20', 'M9 12l2 2 4-4'],
+  lock: [
+    'M5 11h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2z',
+    'M7 11V7a5 5 0 0 1 10 0v4',
+  ],
+  info: ['M2 12a10 10 0 1 0 20 0a10 10 0 1 0-20 0', 'M12 16v-4', 'M12 8h.01'],
   calendar: [
     'M8 2v4',
     'M16 2v4',
