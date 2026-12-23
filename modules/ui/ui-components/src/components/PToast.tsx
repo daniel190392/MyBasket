@@ -123,7 +123,11 @@ export function PToast({
         { opacity, transform: [{ translateY: offset }] },
       ]}
     >
-      <PIcon name="checkCircle" size={iconSize.md} color={colors.toastText} />
+      <PIcon
+        name="checkCircle"
+        size={iconSize.md}
+        color={colors.toastText}
+      />
       <Text style={styles.text}>{shownMessage}</Text>
     </Animated.View>
   );
