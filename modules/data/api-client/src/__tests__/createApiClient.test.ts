@@ -1,5 +1,11 @@
 import { ApiError } from '../ApiError';
-import { createApiClient } from '../createApiClient';
+import {
+  createApiClient,
+  DEFAULT_READ_TIMEOUT_MS,
+  DEFAULT_WRITE_TIMEOUT_MS,
+} from '../createApiClient';
+
+import type { RequestTimeouts } from '../createApiClient';
 
 const BASE_URL = 'https://api.test/dev';
 const ACCESS_TOKEN = 'access-token';
@@ -9,8 +15,10 @@ const jsonResponse = (status: number, body?: unknown) =>
 
 const setUp = (
   fetchImpl: jest.Mock,
-  getAccessToken: () => Promise<string | null> = async () => ACCESS_TOKEN
-) => createApiClient({ baseUrl: BASE_URL, getAccessToken, fetchImpl });
+  getAccessToken: () => Promise<string | null> = async () => ACCESS_TOKEN,
+  timeouts?: RequestTimeouts
+) =>
+  createApiClient({ baseUrl: BASE_URL, getAccessToken, fetchImpl, timeouts });
 
 const failureOf = async (promise: Promise<unknown>) => {
   try {
@@ -131,5 +139,93 @@ describe('createApiClient', () => {
     const error = await failureOf(setUp(fetchImpl).request('/products'));
 
     expect(error).toEqual(expect.objectContaining({ code: 'network' }));
+  });
+});
+
+describe('createApiClient timeouts', () => {
+  // A request that never answers, and notes whether it was aborted.
+  const hangingFetch = () => {
+    const signals: AbortSignal[] = [];
+    const fetchImpl = jest.fn((_url: string, init: RequestInit) => {
+      signals.push(init.signal as AbortSignal);
+      return new Promise<Response>(() => undefined);
+    });
+    return { fetchImpl, signals };
+  };
+
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+
+  it('fails a read as network after 15 s without an answer', async () => {
+    const { fetchImpl, signals } = hangingFetch();
+    const failure = failureOf(setUp(fetchImpl).request('/products'));
+
+    await jest.advanceTimersByTimeAsync(DEFAULT_READ_TIMEOUT_MS - 1);
+    expect(signals[0].aborted).toBe(false);
+    await jest.advanceTimersByTimeAsync(1);
+
+    expect(await failure).toEqual(expect.objectContaining({ code: 'network' }));
+    expect(signals[0].aborted).toBe(true);
+  });
+
+  it.each(['POST', 'PUT', 'PATCH', 'DELETE'] as const)(
+    'fails a %s as network after 25 s, not before',
+    async (method) => {
+      const { fetchImpl, signals } = hangingFetch();
+      const failure = failureOf(
+        setUp(fetchImpl).request('/products', { method })
+      );
+
+      await jest.advanceTimersByTimeAsync(DEFAULT_READ_TIMEOUT_MS);
+      expect(signals[0].aborted).toBe(false);
+      await jest.advanceTimersByTimeAsync(
+        DEFAULT_WRITE_TIMEOUT_MS - DEFAULT_READ_TIMEOUT_MS
+      );
+
+      expect(await failure).toEqual(
+        expect.objectContaining({ code: 'network' })
+      );
+      expect(signals[0].aborted).toBe(true);
+    }
+  );
+
+  it('leaves no timer pending when the answer arrives in time', async () => {
+    const fetchImpl = jest.fn().mockResolvedValue(jsonResponse(200, []));
+
+    await setUp(fetchImpl).request('/products');
+
+    expect(jest.getTimerCount()).toBe(0);
+  });
+
+  it('leaves no timer pending when the request fails', async () => {
+    const fetchImpl = jest.fn().mockRejectedValue(new TypeError('offline'));
+
+    const error = await failureOf(setUp(fetchImpl).request('/products'));
+
+    expect(error).toEqual(expect.objectContaining({ code: 'network' }));
+    expect(jest.getTimerCount()).toBe(0);
+  });
+
+  it('leaves no timer pending when fetch throws instead of rejecting', async () => {
+    const fetchImpl = jest.fn(() => {
+      throw new TypeError('bad request');
+    });
+
+    const error = await failureOf(setUp(fetchImpl).request('/products'));
+
+    expect(error).toEqual(expect.objectContaining({ code: 'network' }));
+    expect(jest.getTimerCount()).toBe(0);
+  });
+
+  it('uses the limits it is configured with', async () => {
+    const { fetchImpl } = hangingFetch();
+    const client = setUp(fetchImpl, undefined, { readMs: 1000, writeMs: 2000 });
+    const read = failureOf(client.request('/products'));
+    const write = failureOf(client.request('/products', { method: 'POST' }));
+
+    await jest.advanceTimersByTimeAsync(1000);
+    expect(await read).toEqual(expect.objectContaining({ code: 'network' }));
+    await jest.advanceTimersByTimeAsync(1000);
+    expect(await write).toEqual(expect.objectContaining({ code: 'network' }));
   });
 });
