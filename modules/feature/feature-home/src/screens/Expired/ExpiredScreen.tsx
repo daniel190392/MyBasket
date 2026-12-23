@@ -7,7 +7,7 @@ import { ListSkeleton } from '../../components/ListSkeleton';
 import { SubmitErrorDialog } from '../../components/SubmitErrorDialog';
 import { LoadMoreFooter } from '../../components/LoadMoreFooter';
 import { ProductRow } from '../../components/ProductRow';
-import { ListErrorBanner } from '../Products/ListErrorBanner';
+import { ListError } from '../Products/ListError';
 import { useProducts } from '../../state/ProductsProvider';
 import { expirationBadge, quantityLabel } from '../productLabels';
 import { expiredStrings } from '../strings';
@@ -53,7 +53,7 @@ export function ExpiredScreen({ onMenuPress }: ExpiredScreenProps) {
           (expired.status === 'loading' && expired.isReloading)) && (
           // Never "no expired products": nothing is known yet.
           <View style={styles.centered}>
-            <ListErrorBanner
+            <ListError
               code={expired.errorCode}
               hasProducts={false}
               isRetrying={expired.isReloading}
@@ -64,7 +64,7 @@ export function ExpiredScreen({ onMenuPress }: ExpiredScreenProps) {
 
         {expired.status === 'ready' && expired.refreshErrorCode !== null && (
           <View style={styles.refreshBanner}>
-            <ListErrorBanner
+            <ListError
               code={expired.refreshErrorCode}
               hasProducts
               isRetrying={expired.isRefreshing}
@@ -96,7 +96,7 @@ export function ExpiredScreen({ onMenuPress }: ExpiredScreenProps) {
             ListFooterComponent={
               <LoadMoreFooter
                 isLoading={expired.isLoadingMore}
-                hasFailed={expired.hasLoadMoreFailed}
+                errorCode={expired.loadMoreErrorCode}
                 onRetryPress={expired.loadMore}
               />
             }

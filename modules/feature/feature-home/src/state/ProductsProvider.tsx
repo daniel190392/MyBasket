@@ -39,6 +39,8 @@ interface ExpiredListState {
   hasMorePages: boolean;
   isLoadingMore: boolean;
   hasLoadMoreFailed: boolean;
+  // Why loading the next page failed; `null` when it did not.
+  loadMoreErrorCode: ProductErrorCode | null;
   loadMore: () => Promise<void>;
   retryLoad: () => void;
   isReloading: boolean;
@@ -65,6 +67,7 @@ interface ProductsContextValue {
   hasMorePages: boolean;
   isLoadingMore: boolean;
   hasLoadMoreFailed: boolean;
+  loadMoreErrorCode: ProductErrorCode | null;
   loadMore: () => Promise<void>;
   // Pull to refresh: keeps showing the list while it loads again.
   refresh: () => Promise<void>;
@@ -121,6 +124,7 @@ export function ProductsProvider({
     hasMorePages,
     isLoadingMore,
     hasLoadMoreFailed,
+    loadMoreErrorCode,
     loadMore,
     refresh,
     isRefreshing,
@@ -158,6 +162,7 @@ export function ProductsProvider({
     hasMorePages: hasMoreExpiredPages,
     isLoadingMore: isLoadingMoreExpired,
     hasLoadMoreFailed: hasLoadMoreExpiredFailed,
+    loadMoreErrorCode: loadMoreExpiredErrorCode,
     loadMore: loadMoreExpired,
     retryLoad: retryExpiredLoad,
     isReloading: isReloadingExpired,
@@ -172,6 +177,7 @@ export function ProductsProvider({
       hasMorePages: hasMoreExpiredPages,
       isLoadingMore: isLoadingMoreExpired,
       hasLoadMoreFailed: hasLoadMoreExpiredFailed,
+      loadMoreErrorCode: loadMoreExpiredErrorCode,
       loadMore: loadMoreExpired,
       retryLoad: retryExpiredLoad,
       isReloading: isReloadingExpired,
@@ -186,6 +192,7 @@ export function ProductsProvider({
       hasMoreExpiredPages,
       isLoadingMoreExpired,
       hasLoadMoreExpiredFailed,
+      loadMoreExpiredErrorCode,
       loadMoreExpired,
       retryExpiredLoad,
       isReloadingExpired,
@@ -219,6 +226,7 @@ export function ProductsProvider({
       hasMorePages,
       isLoadingMore,
       hasLoadMoreFailed,
+      loadMoreErrorCode,
       loadMore,
       refresh,
       isRefreshing,
@@ -246,6 +254,7 @@ export function ProductsProvider({
       hasMorePages,
       isLoadingMore,
       hasLoadMoreFailed,
+      loadMoreErrorCode,
       loadMore,
       refresh,
       isRefreshing,

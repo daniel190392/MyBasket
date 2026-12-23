@@ -1,3 +1,5 @@
+import { connectionErrorCopy } from 'ui-components';
+
 import type {
   MeasureUnit,
   Packaging,
@@ -28,7 +30,6 @@ export const homeStrings = {
   emptyPantryTitle: 'Tu despensa está vacía',
   emptyPantryCaption: 'Añade tu primer producto para controlar su caducidad',
   addFirstProductButton: 'Añadir producto',
-  loadMoreError: 'No se pudieron cargar más productos',
   retry: 'Reintentar',
   loadingProducts: 'Cargando productos',
   viewExpired: 'Ver caducados',
@@ -73,20 +74,6 @@ export const addProductStrings = {
     'Este producto ya está caducado y se guardará en Caducados. Puedes añadirlo igualmente.',
   todayWarning: 'Este producto caduca hoy. Puedes añadirlo igualmente.',
 } as const;
-
-// Until the screens tell them apart (tasks 081 and 082), a product that is
-// gone and a clash with the current state read like any unknown failure.
-type ExplainedCause = Exclude<
-  ProductErrorCode,
-  'unknown' | 'not-found' | 'conflict'
->;
-
-// What the user can do about each cause is the same whatever failed.
-const connectionErrorMessages: Record<ExplainedCause, string> = {
-  offline: 'Sin conexión. Revisa tu internet e inténtalo de nuevo.',
-  server: 'El servidor no responde. Inténtalo de nuevo en unos minutos.',
-  unauthorized: 'Tu sesión ya no es válida. Cierra sesión y vuelve a entrar.',
-};
 
 // The error dialog of a failed submit. The connection one is not here: it comes
 // from `connectionErrorCopy` through `PConnectionError`.
@@ -159,43 +146,30 @@ export const removeLoadedStrings = {
   },
 } as const;
 
-// The list failed to load or refresh. With products on screen the banner only
-// warns (the list still serves); without them it is the whole answer.
-// `unauthorized` has no retry: trying again cannot fix it.
+// The list failed to load or refresh. The connection copy (icon, "Sin conexión",
+// "Revisa tu conexión a internet.") comes from `connectionErrorCopy`, so there
+// is one text for it in the whole app.
 const LAST_DATA = 'Mostrando los últimos datos cargados.';
-const UNKNOWN_LIST_MESSAGES = {
-  withProducts: `No se pudo actualizar. ${LAST_DATA}`,
-  withoutProducts: 'No se pudieron cargar tus productos.',
-};
-const listErrorMessages: Record<
-  ProductErrorCode,
-  { withProducts: string; withoutProducts: string }
-> = {
-  offline: {
-    withProducts: `Sin conexión. ${LAST_DATA}`,
-    withoutProducts: 'Sin conexión. No se pudieron cargar tus productos.',
-  },
-  server: {
-    withProducts: `El servidor no responde. ${LAST_DATA}`,
-    withoutProducts:
-      'El servidor no responde. Inténtalo de nuevo en unos minutos.',
-  },
-  unknown: UNKNOWN_LIST_MESSAGES,
-  'not-found': UNKNOWN_LIST_MESSAGES,
-  conflict: UNKNOWN_LIST_MESSAGES,
-  unauthorized: {
-    withProducts: connectionErrorMessages.unauthorized,
-    withoutProducts: connectionErrorMessages.unauthorized,
-  },
-};
-
-export function listErrorMessage(
-  code: ProductErrorCode,
-  hasProducts: boolean
-): string {
-  const messages = listErrorMessages[code];
-  return hasProducts ? messages.withProducts : messages.withoutProducts;
-}
+export const listErrorStrings = {
+  retry: 'Reintentar',
+  // Nothing to show: a server failure is not the user's internet.
+  failedTitle: submitErrorStrings.serverTitle,
+  failedMessage: submitErrorStrings.serverMessage,
+  // Over the products the list still serves.
+  withProducts: (code: ProductErrorCode) =>
+    code === 'offline'
+      ? `${connectionErrorCopy.title}. ${connectionErrorCopy.message}`
+      : code === 'server'
+        ? `El servidor no responde. ${LAST_DATA}`
+        : `No se pudo actualizar. ${LAST_DATA}`,
+  // `unauthorized` has no retry: trying again cannot fix it.
+  unauthorized: 'Tu sesión ya no es válida. Cierra sesión y vuelve a entrar.',
+  // The footer of a list whose next page did not load.
+  loadMore: (code: ProductErrorCode | null) =>
+    code === 'offline'
+      ? `${connectionErrorCopy.title}. No se pudieron cargar más productos.`
+      : 'No se pudieron cargar más productos.',
+} as const;
 
 export const editProductsStrings = {
   moreOptionsLabel: 'Más opciones',

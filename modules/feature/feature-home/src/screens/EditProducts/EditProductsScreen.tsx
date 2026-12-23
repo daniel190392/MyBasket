@@ -47,8 +47,14 @@ type EditProductsScreenProps = {
 
 export function EditProductsScreen({ onSaved }: EditProductsScreenProps) {
   const navigation = useNavigation();
-  const { products, hasMorePages, isLoadingMore, hasLoadMoreFailed, loadMore } =
-    useProducts();
+  const {
+    products,
+    hasMorePages,
+    isLoadingMore,
+    hasLoadMoreFailed,
+    loadMoreErrorCode,
+    loadMore,
+  } = useProducts();
   const edit = useEditProducts();
 
   const now = useNow(products);
@@ -88,7 +94,7 @@ export function EditProductsScreen({ onSaved }: EditProductsScreenProps) {
         ListFooterComponent={
           <LoadMoreFooter
             isLoading={isLoadingMore}
-            hasFailed={hasLoadMoreFailed}
+            errorCode={loadMoreErrorCode}
             onRetryPress={loadMore}
           />
         }
