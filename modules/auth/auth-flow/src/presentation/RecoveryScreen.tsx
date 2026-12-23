@@ -9,6 +9,8 @@ import {
   textPresets,
 } from 'ui-components';
 
+import { AuthSubmitErrorDialog } from './AuthSubmitErrorDialog';
+import { inlineErrorCode } from './submitErrorKind';
 import { AuthScreenLayout } from './AuthScreenLayout';
 import { recoveryStrings } from './strings';
 import { useRecoveryForm } from './useRecoveryForm';
@@ -34,9 +36,11 @@ export function RecoveryScreen({
     setEmail,
     fieldErrors,
     submitErrorCode,
+    dismissSubmitError,
     isSubmitting,
     submit,
   } = useRecoveryForm(onCodeSent);
+  const inlineError = inlineErrorCode(submitErrorCode);
 
   const fieldError = (code?: keyof typeof recoveryStrings.fieldErrors) =>
     code ? recoveryStrings.fieldErrors[code] : undefined;
@@ -63,9 +67,9 @@ export function RecoveryScreen({
       />
 
       <View style={styles.feedback}>
-        {submitErrorCode && (
+        {inlineError && (
           <Text style={styles.errorText} accessibilityRole="alert">
-            {recoveryStrings.submitErrors[submitErrorCode]}
+            {recoveryStrings.submitErrors[inlineError]}
           </Text>
         )}
       </View>
@@ -83,6 +87,11 @@ export function RecoveryScreen({
           onPress={onSignInPress}
         />
       </View>
+      <AuthSubmitErrorDialog
+        errorCode={submitErrorCode}
+        onRetryPress={submit}
+        onCancelPress={dismissSubmitError}
+      />
     </AuthScreenLayout>
   );
 }

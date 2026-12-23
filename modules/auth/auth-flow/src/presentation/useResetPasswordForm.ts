@@ -4,6 +4,8 @@ import { useAuth } from '../application/useAuth';
 import { isAuthError } from '../domain/errors';
 import { validateResetPassword } from '../domain/validation';
 
+import { isDialogError } from './submitErrorKind';
+
 import type { AuthErrorCode } from '../domain/errors';
 import type { ResetPasswordFieldErrors } from '../domain/validation';
 
@@ -24,6 +26,10 @@ export const useResetPasswordForm = (
     null
   );
   const [isSubmitting, setIsSubmitting] = useState(false);
+  // What the error dialog retries: the submit, or sending the code again.
+  const [failedAction, setFailedAction] = useState<'submit' | 'resend'>(
+    'submit'
+  );
   const [isResending, setIsResending] = useState(false);
   const [isCodeResent, setIsCodeResent] = useState(false);
   const [resendSecondsLeft, setResendSecondsLeft] = useState(
@@ -41,7 +47,10 @@ export const useResetPasswordForm = (
 
   const canResend = resendSecondsLeft === 0 && !isResending;
 
+  const dismissSubmitError = () => setSubmitErrorCode(null);
+
   const submit = async () => {
+    if (isSubmitting) return;
     const errors = validateResetPassword({
       code,
       newPassword,
@@ -53,6 +62,7 @@ export const useResetPasswordForm = (
     if (Object.keys(errors).length > 0) return;
 
     setIsSubmitting(true);
+    setFailedAction('submit');
     try {
       await confirmPasswordRecovery({
         email,
@@ -73,13 +83,18 @@ export const useResetPasswordForm = (
     setSubmitErrorCode(null);
     setIsCodeResent(false);
     setIsResending(true);
+    setFailedAction('resend');
     // Restarted even if the request fails: the backend throttles resends too.
     setResendSecondsLeft(RESEND_COOLDOWN_SECONDS);
     try {
       await requestPasswordRecovery(email);
       setIsCodeResent(true);
     } catch (error) {
-      setSubmitErrorCode(isAuthError(error) ? error.code : 'unknown');
+      const code = isAuthError(error) ? error.code : 'unknown';
+      // A failure the dialog shows can be retried at once: the code was not
+      // throttled, it never arrived.
+      if (isDialogError(code)) setResendSecondsLeft(0);
+      setSubmitErrorCode(code);
     } finally {
       setIsResending(false);
     }
@@ -94,6 +109,8 @@ export const useResetPasswordForm = (
     setConfirmPassword,
     fieldErrors,
     submitErrorCode,
+    dismissSubmitError,
+    retryFailedAction: () => (failedAction === 'resend' ? resend() : submit()),
     isSubmitting,
     isCodeResent,
     resendSecondsLeft,

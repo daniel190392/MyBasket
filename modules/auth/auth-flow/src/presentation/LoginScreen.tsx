@@ -9,6 +9,8 @@ import {
   textPresets,
 } from 'ui-components';
 
+import { AuthSubmitErrorDialog } from './AuthSubmitErrorDialog';
+import { inlineErrorCode } from './submitErrorKind';
 import { AuthScreenLayout } from './AuthScreenLayout';
 import { PasswordInput } from './PasswordInput';
 import { loginStrings } from './strings';
@@ -48,10 +50,12 @@ export function LoginScreen({
     setPassword,
     fieldErrors,
     submitErrorCode,
+    dismissSubmitError,
     hasSignInFailed,
     isSubmitting,
     submit,
   } = useLoginForm(onConfirmationRequired, initialEmail);
+  const inlineError = inlineErrorCode(submitErrorCode);
 
   useEffect(() => {
     if (passwordChanged) {
@@ -91,9 +95,9 @@ export function LoginScreen({
 
       {/* Fixed height: swapping the message never moves the form. */}
       <View style={styles.feedback}>
-        {submitErrorCode ? (
+        {inlineError ? (
           <Text style={styles.submitErrorText} accessibilityRole="alert">
-            {loginStrings.submitErrors[submitErrorCode]}
+            {loginStrings.submitErrors[inlineError]}
           </Text>
         ) : passwordChanged && !hasSignInFailed ? (
           <Text style={styles.successText}>{loginStrings.passwordChanged}</Text>
@@ -120,6 +124,11 @@ export function LoginScreen({
           onPress={onSignUpPress}
         />
       </View>
+      <AuthSubmitErrorDialog
+        errorCode={submitErrorCode}
+        onRetryPress={submit}
+        onCancelPress={dismissSubmitError}
+      />
     </AuthScreenLayout>
   );
 }

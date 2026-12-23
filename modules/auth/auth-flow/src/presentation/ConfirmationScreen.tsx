@@ -10,6 +10,8 @@ import {
   typography,
 } from 'ui-components';
 
+import { AuthSubmitErrorDialog } from './AuthSubmitErrorDialog';
+import { inlineErrorCode } from './submitErrorKind';
 import { CONFIRMATION_CODE_LENGTH } from '../domain/validation';
 import { AuthScreenLayout } from './AuthScreenLayout';
 import { confirmationStrings } from './strings';
@@ -38,6 +40,8 @@ export function ConfirmationScreen({
     setCode,
     fieldErrors,
     submitErrorCode,
+    dismissSubmitError,
+    retryFailedAction,
     isSubmitting,
     isCodeResent,
     resendSecondsLeft,
@@ -45,6 +49,7 @@ export function ConfirmationScreen({
     submit,
     resend,
   } = useConfirmationForm(email, onConfirmed);
+  const inlineError = inlineErrorCode(submitErrorCode);
 
   const fieldError = (code?: keyof typeof confirmationStrings.fieldErrors) =>
     code ? confirmationStrings.fieldErrors[code] : undefined;
@@ -76,9 +81,9 @@ export function ConfirmationScreen({
       />
 
       <View style={styles.feedback}>
-        {submitErrorCode && (
+        {inlineError && (
           <Text style={styles.errorText} accessibilityRole="alert">
-            {confirmationStrings.submitErrors[submitErrorCode]}
+            {confirmationStrings.submitErrors[inlineError]}
           </Text>
         )}
         {isCodeResent && (
@@ -108,6 +113,11 @@ export function ConfirmationScreen({
           onPress={onBackPress}
         />
       </View>
+      <AuthSubmitErrorDialog
+        errorCode={submitErrorCode}
+        onRetryPress={retryFailedAction}
+        onCancelPress={dismissSubmitError}
+      />
     </AuthScreenLayout>
   );
 }
