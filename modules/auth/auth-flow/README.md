@@ -15,7 +15,7 @@ presentation  ->  application  ->  domain  <-  data
 | `domain`       | Types, `AuthError`, the `AuthProvider` and `SessionStorage` ports, validation                                                                                      | nothing (no React)             |
 | `data`         | Adapters of the ports: `RemoteAuthProvider` and `SecureSessionStorage`                                                                                             | `domain`                       |
 | `application`  | `AuthService` (use cases), session reducer, `AuthSessionProvider`, `useAuth`                                                                                       | `domain`                       |
-| `presentation` | `LoginScreen`, `RegisterScreen`, `ConfirmationScreen`, `RecoveryScreen`, `ResetPasswordScreen`, `SignUpFlow`, `PasswordRecoveryFlow`, their form hooks and strings | `application`, `ui-components` |
+| `presentation` | `LoginScreen`, `RegisterScreen`, `ConfirmationScreen`, `RecoveryScreen`, `ResetPasswordScreen`, `SignUpFlow`, `PasswordRecoveryFlow`, the shared `AuthScreenLayout` and `PasswordInput` (field with a show/hide eye), their form hooks and strings | `application`, `ui-components` |
 
 Rules that keep it swappable:
 

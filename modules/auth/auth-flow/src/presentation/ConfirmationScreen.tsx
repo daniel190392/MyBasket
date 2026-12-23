@@ -66,8 +66,8 @@ export function ConfirmationScreen({
       <PInput
         value={code}
         onChangeText={setCode}
-        placeholder={confirmationStrings.codePlaceholder}
-        accessibilityLabel={confirmationStrings.codePlaceholder}
+        label={confirmationStrings.codeLabel}
+        accessibilityLabel={confirmationStrings.codeLabel}
         error={fieldError(fieldErrors.code)}
         keyboardType="number-pad"
         maxLength={CONFIRMATION_CODE_LENGTH}

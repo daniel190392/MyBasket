@@ -10,6 +10,7 @@ import {
 } from 'ui-components';
 
 import { AuthScreenLayout } from './AuthScreenLayout';
+import { PasswordInput } from './PasswordInput';
 import { registerStrings } from './strings';
 import { useRegisterForm } from './useRegisterForm';
 
@@ -56,39 +57,37 @@ export function RegisterScreen({
       <PInput
         value={email}
         onChangeText={setEmail}
-        placeholder={registerStrings.emailPlaceholder}
-        accessibilityLabel={registerStrings.emailPlaceholder}
+        label={registerStrings.emailLabel}
+        accessibilityLabel={registerStrings.emailLabel}
         error={fieldError(fieldErrors.email)}
         keyboardType="email-address"
         autoCapitalize="none"
         autoComplete="email"
         autoCorrect={false}
       />
-      <PInput
+      <PasswordInput
         value={password}
         onChangeText={setPassword}
-        placeholder={registerStrings.passwordPlaceholder}
-        accessibilityLabel={registerStrings.passwordPlaceholder}
+        label={registerStrings.passwordLabel}
+        accessibilityLabel={registerStrings.passwordLabel}
         error={fieldError(fieldErrors.password)}
-        secureTextEntry
         autoCapitalize="none"
         autoComplete="password-new"
       />
-      <PInput
+      <PasswordInput
         value={confirmPassword}
         onChangeText={setConfirmPassword}
-        placeholder={registerStrings.confirmPasswordPlaceholder}
-        accessibilityLabel={registerStrings.confirmPasswordPlaceholder}
+        label={registerStrings.confirmPasswordLabel}
+        accessibilityLabel={registerStrings.confirmPasswordLabel}
         error={fieldError(fieldErrors.confirmPassword)}
-        secureTextEntry
         autoCapitalize="none"
         autoComplete="password-new"
       />
       <PInput
         value={displayName}
         onChangeText={setDisplayName}
-        placeholder={registerStrings.displayNamePlaceholder}
-        accessibilityLabel={registerStrings.displayNamePlaceholder}
+        label={registerStrings.displayNameLabel}
+        accessibilityLabel={registerStrings.displayNameLabel}
         error={fieldError(fieldErrors.displayName)}
         autoCapitalize="words"
         autoComplete="name"

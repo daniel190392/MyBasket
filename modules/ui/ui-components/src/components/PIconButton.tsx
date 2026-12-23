@@ -26,12 +26,15 @@ export interface PIconButtonProps extends Omit<
   accessibilityLabel: string;
   isDisabled?: boolean;
   // `destructive` is for an action that removes something, like the trash.
-  variant?: 'default' | 'destructive';
+  // `plain` has no background: for a button that sits inside another control,
+  // like the eye of a password field.
+  variant?: 'default' | 'destructive' | 'plain';
 }
 
 const VARIANT_COLORS = {
   default: { icon: colors.primaryText, background: colors.softHighlight },
   destructive: { icon: colors.error, background: colors.dangerSurface },
+  plain: { icon: colors.primaryText, background: 'transparent' },
 } as const;
 
 export function PIconButton({

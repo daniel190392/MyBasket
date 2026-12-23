@@ -53,8 +53,8 @@ export function RecoveryScreen({
       <PInput
         value={email}
         onChangeText={setEmail}
-        placeholder={recoveryStrings.emailPlaceholder}
-        accessibilityLabel={recoveryStrings.emailPlaceholder}
+        label={recoveryStrings.emailLabel}
+        accessibilityLabel={recoveryStrings.emailLabel}
         error={fieldError(fieldErrors.email)}
         keyboardType="email-address"
         autoCapitalize="none"

@@ -10,6 +10,7 @@ import {
 } from 'ui-components';
 
 import { AuthScreenLayout } from './AuthScreenLayout';
+import { PasswordInput } from './PasswordInput';
 import { loginStrings } from './strings';
 import { useLoginForm } from './useLoginForm';
 
@@ -70,21 +71,20 @@ export function LoginScreen({
       <PInput
         value={email}
         onChangeText={setEmail}
-        placeholder={loginStrings.emailPlaceholder}
-        accessibilityLabel={loginStrings.emailPlaceholder}
+        label={loginStrings.emailLabel}
+        accessibilityLabel={loginStrings.emailLabel}
         error={fieldError(fieldErrors.email)}
         keyboardType="email-address"
         autoCapitalize="none"
         autoComplete="email"
         autoCorrect={false}
       />
-      <PInput
+      <PasswordInput
         value={password}
         onChangeText={setPassword}
-        placeholder={loginStrings.passwordPlaceholder}
-        accessibilityLabel={loginStrings.passwordPlaceholder}
+        label={loginStrings.passwordLabel}
+        accessibilityLabel={loginStrings.passwordLabel}
         error={fieldError(fieldErrors.password)}
-        secureTextEntry
         autoCapitalize="none"
         autoComplete="password"
       />

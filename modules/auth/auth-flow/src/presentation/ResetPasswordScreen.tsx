@@ -12,6 +12,7 @@ import {
 
 import { CONFIRMATION_CODE_LENGTH } from '../domain/validation';
 import { AuthScreenLayout } from './AuthScreenLayout';
+import { PasswordInput } from './PasswordInput';
 import { resetPasswordStrings } from './strings';
 import { useResetPasswordForm } from './useResetPasswordForm';
 
@@ -70,31 +71,29 @@ export function ResetPasswordScreen({
       <PInput
         value={code}
         onChangeText={setCode}
-        placeholder={resetPasswordStrings.codePlaceholder}
-        accessibilityLabel={resetPasswordStrings.codePlaceholder}
+        label={resetPasswordStrings.codeLabel}
+        accessibilityLabel={resetPasswordStrings.codeLabel}
         error={fieldError(fieldErrors.code)}
         keyboardType="number-pad"
         maxLength={CONFIRMATION_CODE_LENGTH}
         autoCapitalize="none"
         autoCorrect={false}
       />
-      <PInput
+      <PasswordInput
         value={newPassword}
         onChangeText={setNewPassword}
-        placeholder={resetPasswordStrings.newPasswordPlaceholder}
-        accessibilityLabel={resetPasswordStrings.newPasswordPlaceholder}
+        label={resetPasswordStrings.newPasswordLabel}
+        accessibilityLabel={resetPasswordStrings.newPasswordLabel}
         error={fieldError(fieldErrors.newPassword)}
-        secureTextEntry
         autoCapitalize="none"
         autoComplete="password-new"
       />
-      <PInput
+      <PasswordInput
         value={confirmPassword}
         onChangeText={setConfirmPassword}
-        placeholder={resetPasswordStrings.confirmPasswordPlaceholder}
-        accessibilityLabel={resetPasswordStrings.confirmPasswordPlaceholder}
+        label={resetPasswordStrings.confirmPasswordLabel}
+        accessibilityLabel={resetPasswordStrings.confirmPasswordLabel}
         error={fieldError(fieldErrors.confirmPassword)}
-        secureTextEntry
         autoCapitalize="none"
         autoComplete="password-new"
       />

@@ -7,7 +7,13 @@ import {
   StyleSheet,
   Text,
 } from 'react-native';
-import { colors, logoSize, spacing, textPresets } from 'ui-components';
+import {
+  colors,
+  logoSize,
+  spacing,
+  textPresets,
+  typography,
+} from 'ui-components';
 
 import type { ImageSourcePropType } from 'react-native';
 
@@ -76,6 +82,9 @@ const styles = StyleSheet.create({
   },
   title: {
     ...textPresets.screenTitle,
+    // 24 keeps the longest title ("Crea una nueva contraseña") on one line.
+    fontSize: typography.sizes.xxl,
+    fontWeight: typography.weights.regular,
     textAlign: 'center',
     marginTop: spacing.lg,
     marginBottom: spacing.xxl,
