@@ -1,4 +1,4 @@
-import type { AuthErrorCode } from '../domain/errors';
+import type { InlineErrorCode } from './submitErrorKind';
 import type {
   ConfirmationFieldError,
   CredentialsFieldError,
@@ -18,9 +18,18 @@ const submitErrors = {
   'invalid-code': 'El código es incorrecto',
   'expired-code': 'El código caducó. Solicita uno nuevo',
   'too-many-requests': 'Demasiados intentos. Inténtalo más tarde',
-  network: 'No pudimos conectar. Revisa tu conexión e inténtalo de nuevo',
-  unknown: 'Algo salió mal. Inténtalo de nuevo',
-} satisfies Record<AuthErrorCode, string>;
+} satisfies Record<InlineErrorCode, string>;
+
+// The dialog of a failed submit that is not about the data. The connection
+// text is not here: it comes from `connectionErrorCopy` through
+// `PConnectionError`.
+export const authErrorDialogStrings = {
+  serverTitle: 'Algo ha fallado',
+  serverMessage: 'No es culpa tuya. Inténtalo de nuevo en unos minutos.',
+  detail: 'No se pudo enviar. Lo que escribiste sigue aquí.',
+  retry: 'Reintentar',
+  cancel: 'Cancelar',
+} as const;
 
 export const loginStrings = {
   title: 'Iniciar sesión',

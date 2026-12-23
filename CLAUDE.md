@@ -56,6 +56,7 @@ Authentication module in React Native + TypeScript, built with `react-native-bui
 
 - The host builds `new AuthService(provider, storage)` once and passes it to `AuthSessionProvider`. A different backend means writing an `AuthProvider` adapter in `data/` and swapping it there.
 - The shared mock (`MockAuthProvider`, `InMemorySessionStorage`) lives in `src/testing/`: it is not exported nor built, and the example and the tests import it by relative path. Demo credentials are in `DEFAULT_MOCK_USERS`. Unit tests: `npm test` inside the module.
+- A failed submit is shown by what failed: a data error (wrong credentials, weak password, email in use...) stays as text or a field error on the screen, with the `alert` role; `network` opens the shared "Sin conexión" dialog (`PConnectionError`) and `unknown` (what the backend answers when it fails) opens "Algo ha fallado", both with "Reintentar" / "Cancelar" and what was typed kept (`AuthSubmitErrorDialog`, `submitErrorKind`). There is no connection text of its own: it comes from `ui-components`.
 - `example/` is an Expo showcase running against the mock. Build: `npm run build` inside the module.
 - Architecture rule: `.claude/rules/auth-module-architecture.md`; scaffold new auth modules with the `create-auth-module` skill.
 

@@ -21,6 +21,8 @@ export const useRegisterForm = (
   );
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  const dismissSubmitError = () => setSubmitErrorCode(null);
+
   const submit = async () => {
     const errors = validateRegistration({
       email,
@@ -60,6 +62,7 @@ export const useRegisterForm = (
     setDisplayName,
     fieldErrors,
     submitErrorCode,
+    dismissSubmitError,
     isSubmitting,
     submit,
   };

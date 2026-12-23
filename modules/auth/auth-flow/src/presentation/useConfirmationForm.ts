@@ -36,6 +36,8 @@ export const useConfirmationForm = (email: string, onConfirmed: () => void) => {
 
   const canResend = resendSecondsLeft === 0 && !isResending;
 
+  const dismissSubmitError = () => setSubmitErrorCode(null);
+
   const submit = async () => {
     const errors = validateConfirmationCode(code);
     setFieldErrors(errors);
@@ -77,6 +79,7 @@ export const useConfirmationForm = (email: string, onConfirmed: () => void) => {
     setCode,
     fieldErrors,
     submitErrorCode,
+    dismissSubmitError,
     isSubmitting,
     isCodeResent,
     resendSecondsLeft,

@@ -22,6 +22,8 @@ export const useLoginForm = (
   // Unlike `submitErrorCode`, it is not cleared by the next attempt.
   const [hasSignInFailed, setHasSignInFailed] = useState(false);
 
+  const dismissSubmitError = () => setSubmitErrorCode(null);
+
   const submit = async () => {
     const errors = validateCredentials({ email, password });
     setFieldErrors(errors);
@@ -50,6 +52,7 @@ export const useLoginForm = (
     setPassword,
     fieldErrors,
     submitErrorCode,
+    dismissSubmitError,
     hasSignInFailed,
     isSubmitting,
     submit,

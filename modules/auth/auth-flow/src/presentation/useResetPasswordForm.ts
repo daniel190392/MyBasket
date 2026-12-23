@@ -41,6 +41,8 @@ export const useResetPasswordForm = (
 
   const canResend = resendSecondsLeft === 0 && !isResending;
 
+  const dismissSubmitError = () => setSubmitErrorCode(null);
+
   const submit = async () => {
     const errors = validateResetPassword({
       code,
@@ -94,6 +96,7 @@ export const useResetPasswordForm = (
     setConfirmPassword,
     fieldErrors,
     submitErrorCode,
+    dismissSubmitError,
     isSubmitting,
     isCodeResent,
     resendSecondsLeft,
