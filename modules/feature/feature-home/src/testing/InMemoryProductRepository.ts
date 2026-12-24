@@ -1,8 +1,15 @@
+import { MAX_FAVORITES } from '../domain/product/favorite';
+
+import type { Favorite, FavoriteDetail } from '../domain/product/favorite';
 import type { Product, ProductDraft } from '../domain/product/product';
-import { withUpdatedCounts, withoutProducts } from '../domain/actions/editChanges';
+import {
+  withUpdatedCounts,
+  withoutProducts,
+} from '../domain/actions/editChanges';
 import { filterProducts } from '../domain/actions/productList';
 
 import type {
+  FavoritesRepository,
   ProductListRequest,
   ProductPage,
   ProductRepository,
@@ -30,11 +37,11 @@ export function createSampleProducts(today: Date): Product[] {
   return [
     {
       id: 'sample-yogurt',
+      barcode: '08410000000013',
       name: 'Yogur natural',
       category: 'dairy',
       quantity: { count: 4, packaging: 'pack' },
       expirationDate: daysFrom(today, 1),
-      isFavorite: true,
     },
     {
       id: 'sample-chicken',
@@ -42,10 +49,10 @@ export function createSampleProducts(today: Date): Product[] {
       category: 'food',
       quantity: { count: 1, content: { size: 1, unit: 'kg' } },
       expirationDate: daysFrom(today, 3),
-      isFavorite: false,
     },
     {
       id: 'sample-milk',
+      barcode: '08410000000020',
       name: 'Leche entera',
       category: 'drinks',
       quantity: {
@@ -54,10 +61,10 @@ export function createSampleProducts(today: Date): Product[] {
         content: { size: 1, unit: 'l' },
       },
       expirationDate: daysFrom(today, 12),
-      isFavorite: true,
     },
     {
       id: 'sample-pasta',
+      barcode: '08410000000037',
       name: 'Pasta integral',
       category: 'food',
       quantity: {
@@ -66,17 +73,25 @@ export function createSampleProducts(today: Date): Product[] {
         content: { size: 500, unit: 'g' },
       },
       expirationDate: daysFrom(today, 300),
-      isFavorite: true,
     },
   ];
 }
+
+// The yogurt, the milk and the pasta of the sample.
+export const SAMPLE_FAVORITES: FavoriteDetail[] = [
+  { barcode: '08410000000013', name: 'Yogur natural', category: 'dairy' },
+  { barcode: '08410000000020', name: 'Leche entera', category: 'drinks' },
+  { barcode: '08410000000037', name: 'Pasta integral', category: 'food' },
+];
 
 type RepositoryMethod =
   | 'list'
   | 'create'
   | 'updateQuantities'
   | 'remove'
-  | 'setFavorite';
+  | 'listFavorites'
+  | 'addFavorite'
+  | 'removeFavorite';
 
 // A call kept waiting by `holdNext`, until the test settles it.
 export interface HeldCall {
@@ -88,6 +103,7 @@ interface InMemoryProductRepositoryOptions {
   products?: Product[];
   delayMs?: number;
   pageSize?: number;
+  favorites?: FavoriteDetail[];
 }
 
 export class InMemoryProductRepository implements ProductRepository {
@@ -95,6 +111,7 @@ export class InMemoryProductRepository implements ProductRepository {
   private readonly delayMs: number;
   private readonly pageSize: number;
   private createdCount = 0;
+  private readonly kept: Map<string, FavoriteDetail>;
   private readonly failures = new Map<RepositoryMethod, Error[]>();
   private readonly holds = new Map<RepositoryMethod, Promise<void>[]>();
 
@@ -102,7 +119,11 @@ export class InMemoryProductRepository implements ProductRepository {
     products = createSampleProducts(new Date()),
     delayMs = SAMPLE_DELAY_MS,
     pageSize = DEFAULT_PAGE_SIZE,
+    favorites = SAMPLE_FAVORITES,
   }: InMemoryProductRepositoryOptions = {}) {
+    this.kept = new Map(
+      favorites.map((favorite) => [favorite.barcode, favorite])
+    );
     this.products = products;
     this.delayMs = delayMs;
     this.pageSize = pageSize;
@@ -147,7 +168,6 @@ export class InMemoryProductRepository implements ProductRepository {
     const product: Product = {
       ...draft,
       id: `created-${this.createdCount}`,
-      isFavorite: false,
     };
     this.products = [...this.products, product];
     return product;
@@ -163,11 +183,46 @@ export class InMemoryProductRepository implements ProductRepository {
     this.products = withoutProducts(this.products, productIds);
   }
 
-  async setFavorite(productId: string, isFavorite: boolean): Promise<void> {
-    await this.enter('setFavorite');
-    this.products = this.products.map((product) =>
-      product.id === productId ? { ...product, isFavorite } : product
+  readonly favorites: FavoritesRepository = {
+    list: async (today) => {
+      await this.enter('listFavorites');
+      return [...this.kept.values()].map((favorite) =>
+        this.withStock(favorite, today)
+      );
+    },
+    add: async (favorite) => {
+      await this.enter('addFavorite');
+      this.keep(favorite);
+    },
+    remove: async (barcode) => {
+      await this.enter('removeFavorite');
+      this.kept.delete(barcode);
+    },
+  };
+
+  private keep(favorite: FavoriteDetail): void {
+    if (!this.kept.has(favorite.barcode) && this.kept.size >= MAX_FAVORITES) {
+      throw Object.assign(new Error('conflict'), { code: 'conflict' });
+    }
+    this.kept.set(favorite.barcode, favorite);
+  }
+
+  private withStock(favorite: FavoriteDetail, today: string): Favorite {
+    const items = this.products.filter(
+      (product) =>
+        product.barcode === favorite.barcode && product.quantity.count > 0
     );
+    const current = items
+      .filter(({ expirationDate }) => expirationDate >= today)
+      .sort((first, second) =>
+        first.expirationDate.localeCompare(second.expirationDate)
+      );
+    return {
+      ...favorite,
+      totalStock: current.reduce((sum, item) => sum + item.quantity.count, 0),
+      nearestExpiration: current[0]?.expirationDate,
+      isExpired: items.length > 0 && current.length === 0,
+    };
   }
 
   // The next call to `method` rejects with `error`, before it changes

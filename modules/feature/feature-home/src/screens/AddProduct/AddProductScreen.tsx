@@ -7,7 +7,6 @@ import {
   StyleSheet,
   Text,
   View,
-  findNodeHandle,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
@@ -38,11 +37,13 @@ import { barcodeStrings } from './Barcode/strings';
 import { categoryIcons } from './categoryIcons';
 import { ContentSheet } from './ContentSheet';
 import { DetailRow, DetailsTable } from './DetailsTable';
+import { FavoriteField } from './FavoriteField';
 import { expirationPickerProps } from './expirationPickerProps';
 import { ExpiryWarningBanner } from './ExpiryWarningBanner';
 import { CategorySheet, PackagingSheet } from './OptionSheets';
 import { useAddProductForm } from './useAddProductForm';
 import { useFieldPositions } from './useFieldPositions';
+import { useFormSheets } from './useFormSheets';
 import { useKeyboardRoom } from './useKeyboardRoom';
 
 import type { BarcodeScanner } from '../../ports/BarcodeScanner';
@@ -56,22 +57,16 @@ type AddProductScreenProps = {
   datePicker?: DatePicker;
 };
 
-type Sheet = 'category' | 'packaging' | 'content';
-
 export function AddProductScreen({
   onProductAdded,
   barcodeScanner,
   datePicker,
 }: AddProductScreenProps) {
   const [isScanning, setIsScanning] = useState(false);
-  const [openSheet, setOpenSheet] = useState<Sheet | null>(null);
   // Read once per visit: the form is not open across midnight in practice.
   const latestDate = useMemo(() => latestExpirationDate(new Date()), []);
-  const openers = {
-    category: useRef<View>(null),
-    packaging: useRef<View>(null),
-    content: useRef<View>(null),
-  };
+  const { openSheet, openers, showSheet, closeSheet, focusOpener } =
+    useFormSheets();
   const scrollRef = useRef<ScrollView>(null);
   const { measureField, onScroll, onLayout, showFirstError, revealOnResize } =
     useFieldPositions(scrollRef);
@@ -85,6 +80,8 @@ export function AddProductScreen({
     setExpiration,
     leaveField,
     submit,
+    isFavoriteChosen,
+    toggleFavorite,
   } = useAddProductForm(onProductAdded, showFirstError);
   // Read again only when the date changes, so the box does not flip by itself.
   const warning = useMemo(
@@ -98,24 +95,6 @@ export function AddProductScreen({
   }, [hasWarning, revealOnResize]);
 
   const { screenRef, measureTop, keyboardProps } = useKeyboardRoom();
-
-  const showSheet = (sheet: Sheet) => {
-    Keyboard.dismiss();
-    setOpenSheet(sheet);
-  };
-  // The screen reader goes back to what opened the panel, which by then reads
-  // the new value. Not before the panel is gone: its window keeps the focus.
-  const closedSheet = useRef<Sheet | null>(null);
-  const closeSheet = () => {
-    closedSheet.current = openSheet;
-    setOpenSheet(null);
-  };
-  const focusOpener = () => {
-    const sheet = closedSheet.current;
-    closedSheet.current = null;
-    const node = sheet && findNodeHandle(openers[sheet].current);
-    if (node) AccessibilityInfo.setAccessibilityFocus(node);
-  };
 
   const handleScanPress = () => {
     Keyboard.dismiss();
@@ -153,6 +132,12 @@ export function AddProductScreen({
               onCancel={() => setIsScanning(false)}
             />
           )}
+
+          <FavoriteField
+            barcode={values.barcode}
+            isChosen={isFavoriteChosen}
+            onToggle={toggleFavorite}
+          />
 
           <Text style={styles.requiredFieldsNote}>
             {addProductStrings.requiredFieldsNote}

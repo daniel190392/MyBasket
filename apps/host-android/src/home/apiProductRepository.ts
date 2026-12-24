@@ -1,6 +1,11 @@
 import { isApiError } from 'api-client';
 
-import { toBackendDraft, toProduct } from './productMapping';
+import {
+  toBackendDraft,
+  toBackendFavorite,
+  toFavorite,
+  toProduct,
+} from './productMapping';
 
 import type { ApiClient, ApiErrorCode } from 'api-client';
 import type {
@@ -9,12 +14,20 @@ import type {
   ProductRepository,
   ProductRepositoryError,
 } from 'feature-home';
-import type { BackendProduct } from './productMapping';
+import type { BackendFavorite, BackendProduct } from './productMapping';
 
 const PRODUCTS_PATH = '/products';
 const BATCH_DELETE_PATH = '/products/batch-delete';
 // The most entries the backend takes in one bulk call.
 const BULK_LIMIT = 25;
+const FAVORITES_PATH = '/favorites';
+
+const favoritePath = (barcode: string) =>
+  `${FAVORITES_PATH}/${encodeURIComponent(barcode)}`;
+
+type FavoritesResponse = {
+  favorites: BackendFavorite[];
+};
 
 type ProductsResponse = {
   products: BackendProduct[];
@@ -141,5 +154,25 @@ export function createApiProductRepository(
           });
         }
       }),
+    favorites: {
+      list: (today) =>
+        translatingErrors(async () => {
+          const { favorites } = await apiClient.request<FavoritesResponse>(
+            `${FAVORITES_PATH}?today=${encodeURIComponent(today)}`
+          );
+          return favorites.map(toFavorite);
+        }),
+      add: (favorite) =>
+        translatingErrors(async () => {
+          await apiClient.request(favoritePath(favorite.barcode), {
+            method: 'PUT',
+            body: toBackendFavorite(favorite),
+          });
+        }),
+      remove: (barcode) =>
+        translatingErrors(async () => {
+          await apiClient.request(favoritePath(barcode), { method: 'DELETE' });
+        }),
+    },
   };
 }

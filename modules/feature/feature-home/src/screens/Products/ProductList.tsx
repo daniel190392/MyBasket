@@ -1,5 +1,11 @@
 import React, { useMemo } from 'react';
-import { RefreshControl, SectionList, StyleSheet, View } from 'react-native';
+import {
+  AccessibilityInfo,
+  RefreshControl,
+  SectionList,
+  StyleSheet,
+  View,
+} from 'react-native';
 import { colors, spacing } from 'ui-components';
 
 import { ListSkeleton } from '../../components/ListSkeleton';
@@ -7,6 +13,7 @@ import { LoadMoreFooter } from '../../components/LoadMoreFooter';
 import { ProductRow } from '../../components/ProductRow';
 import { SectionHeader } from '../../components/SectionHeader';
 import { isFilterActive } from '../../domain/actions/productList';
+import { useFavorites } from '../../state/FavoritesProvider';
 import { useProducts } from '../../state/ProductsProvider';
 import { expirationBadge, quantityLabel } from '../productLabels';
 import { isSectionIncomplete, productSections } from '../productSections';
@@ -15,6 +22,8 @@ import { homeStrings, productCountLabel, productCountSpoken } from '../strings';
 import { ListError } from './ListError';
 import { ProductsEmptyState } from './ProductsEmptyState';
 import { useScrollToProduct } from './useScrollToProduct';
+
+import type { Product } from '../../domain/product/product';
 
 // The next page is requested when the end is this many screens away.
 const END_REACHED_THRESHOLD = 0.5;
@@ -54,9 +63,9 @@ export function ProductList({
     isRefreshing,
     refreshErrorCode,
     isReloading,
-    toggleFavorite,
     hasExpired,
   } = useProducts();
+  const favorites = useFavorites();
   const now = useNow(products);
   const sections = useMemo(
     () => productSections(products, now),
@@ -67,6 +76,25 @@ export function ProductList({
     highlightedId
   );
 
+  // Only a product with a barcode can be a favorite.
+  const starOf = ({ name, barcode, category, quantity }: Product) => {
+    if (!favorites.isLoaded || !barcode) return undefined;
+    const isFavorite = favorites.isFavorite(barcode);
+    return {
+      isFavorite,
+      accessibilityLabel: isFavorite
+        ? homeStrings.removeFavoriteLabel(name)
+        : homeStrings.addFavoriteLabel(name),
+      onPress: () => {
+        AccessibilityInfo.announceForAccessibility(
+          isFavorite ? homeStrings.favoriteRemoved : homeStrings.favoriteAdded
+        );
+        const { packaging, content } = quantity;
+        favorites.toggle({ barcode, name, category, packaging, content });
+      },
+    };
+  };
+
   if (status === 'loading' && !isReloading) return <ListSkeleton />;
 
   if (status !== 'ready') {
@@ -76,7 +104,10 @@ export function ProductList({
           code={errorCode}
           hasProducts={false}
           isRetrying={isReloading}
-          onRetryPress={retryLoad}
+          onRetryPress={() => {
+            void favorites.refresh();
+            retryLoad();
+          }}
         />
       </View>
     );
@@ -90,7 +121,10 @@ export function ProductList({
             code={refreshErrorCode}
             hasProducts
             isRetrying={isRefreshing}
-            onRetryPress={refresh}
+            onRetryPress={() => {
+              void favorites.refresh();
+              refresh();
+            }}
           />
         </View>
       )}
@@ -109,7 +143,10 @@ export function ProductList({
           <RefreshControl
             // The banner shows its own busy indicator while it retries.
             refreshing={isRefreshing && refreshErrorCode === null}
-            onRefresh={refresh}
+            onRefresh={() => {
+              void refresh();
+              void favorites.refresh();
+            }}
             colors={[colors.primaryText]}
             tintColor={colors.primaryText}
           />
@@ -156,15 +193,7 @@ export function ProductList({
             isHighlighted={item.id === highlightedId}
             quantityLabel={quantityLabel(item.quantity)}
             expiration={expirationBadge(item, now)}
-            favorite={
-              toggleFavorite && {
-                isFavorite: item.isFavorite,
-                accessibilityLabel: item.isFavorite
-                  ? homeStrings.removeFavoriteLabel
-                  : homeStrings.addFavoriteLabel,
-                onPress: () => toggleFavorite(item.id),
-              }
-            }
+            favorite={starOf(item)}
           />
         )}
       />

@@ -12,7 +12,7 @@ const failingRepository = (code: string): ProductRepository => {
     create: fail,
     updateQuantities: fail,
     remove: fail,
-    setFavorite: fail,
+    favorites: { list: fail, add: fail, remove: fail },
   };
 };
 
@@ -22,7 +22,9 @@ describe('notifyOnUnauthorized', () => {
     ['create', (r: ProductRepository) => r.create({} as never)],
     ['updateQuantities', (r: ProductRepository) => r.updateQuantities([])],
     ['remove', (r: ProductRepository) => r.remove([])],
-    ['setFavorite', (r: ProductRepository) => r.setFavorite!('a', true)],
+    ['favorites.list', (r: ProductRepository) => r.favorites!.list('x')],
+    ['favorites.add', (r: ProductRepository) => r.favorites!.add({} as never)],
+    ['favorites.remove', (r: ProductRepository) => r.favorites!.remove('a')],
   ])(
     'tells the owner when %s fails with an invalid session',
     async (_, run) => {
@@ -64,11 +66,11 @@ describe('notifyOnUnauthorized', () => {
   });
 
   it('offers no favorites when the repository has none', () => {
-    const { setFavorite, ...withoutFavorites } = failingRepository('x');
-    void setFavorite;
+    const { favorites, ...withoutFavorites } = failingRepository('x');
+    void favorites;
 
     expect(
-      notifyOnUnauthorized(withoutFavorites, jest.fn()).setFavorite
+      notifyOnUnauthorized(withoutFavorites, jest.fn()).favorites
     ).toBeUndefined();
   });
 });

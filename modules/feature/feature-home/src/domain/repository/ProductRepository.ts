@@ -1,3 +1,4 @@
+import type { Favorite, FavoriteDetail } from '../product/favorite';
 import type {
   Product,
   ProductCategory,
@@ -34,6 +35,17 @@ export interface ProductPage {
   nextCursor: string | null;
 }
 
+export interface FavoritesRepository {
+  // Every favorite (at most 50), already in the order to show them. `today` is
+  // the day on the device, as `YYYY-MM-DD`.
+  list(today: string): Promise<Favorite[]>;
+  // Also refreshes the detail of one already kept. Rejects with `conflict` for
+  // a new one over the limit.
+  add(favorite: FavoriteDetail): Promise<void>;
+  // Removing one that is not kept is not an error.
+  remove(barcode: string): Promise<void>;
+}
+
 export interface ProductRepository {
   // Products come sorted by expiration date, the closest first, across pages;
   // the expired scope goes the other way: the latest expired first.
@@ -46,5 +58,5 @@ export interface ProductRepository {
   remove(productIds: string[]): Promise<void>;
   // Implement it only if favorites can be stored: without it the feature hides
   // them (no star and no tab).
-  setFavorite?(productId: string, isFavorite: boolean): Promise<void>;
+  favorites?: FavoritesRepository;
 }

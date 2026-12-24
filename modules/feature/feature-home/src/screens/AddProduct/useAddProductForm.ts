@@ -8,9 +8,11 @@ import {
 } from '../../domain/actions/productForm';
 import { expirationStatus } from '../../domain/product/expiration';
 import { productErrorCode } from '../../domain/repository/ProductRepositoryError';
+import { useFavorites } from '../../state/FavoritesProvider';
 import { useProducts } from '../../state/ProductsProvider';
 import { addProductStrings, expiredStrings } from '../strings';
 
+import type { ProductDraft } from '../../domain/product/product';
 import type { ProductErrorCode } from '../../domain/repository/ProductRepositoryError';
 import type {
   ProductFormErrors,
@@ -42,6 +44,9 @@ export function useAddProductForm(
   onInvalid: (errors: ProductFormErrors) => void
 ) {
   const { addProduct, postNotice } = useProducts();
+  const { remember, showLimit } = useFavorites();
+  // The code the star was turned on for: another code starts with it off.
+  const [favoriteBarcode, setFavoriteBarcode] = useState<string | null>(null);
   const [{ values, errors }, setForm] = useState(INITIAL_STATE);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitErrorCode, setSubmitErrorCode] =
@@ -57,6 +62,27 @@ export function useAddProductForm(
 
   const leaveField = (field: ProductFormField) =>
     setForm((current) => leaveFormField(current, field));
+
+  const isFavoriteChosen =
+    values.barcode !== null && favoriteBarcode === values.barcode;
+
+  const toggleFavorite = () =>
+    setFavoriteBarcode(isFavoriteChosen ? null : values.barcode);
+
+  // The favorite is secondary: at the limit the product is saved without it.
+  const save = async (draft: ProductDraft) => {
+    if (!isFavoriteChosen) return addProduct(draft);
+    try {
+      const product = await addProduct({ ...draft, favorite: true });
+      if (product.barcode) remember(product.barcode);
+      return product;
+    } catch (error) {
+      if (productErrorCode(error) !== 'conflict') throw error;
+      const product = await addProduct(draft);
+      showLimit();
+      return product;
+    }
+  };
 
   const dismissSubmitError = () => setSubmitErrorCode(null);
 
@@ -74,7 +100,7 @@ export function useAddProductForm(
     setSubmitErrorCode(null);
     setIsSubmitting(true);
     try {
-      const product = await addProduct(result.draft);
+      const product = await save(result.draft);
       // Only after the repository answered: a failure shows no confirmation.
       // An expired product goes to the other tab: there is no row to bring
       // into view here, so the text says where it went.
@@ -103,5 +129,7 @@ export function useAddProductForm(
     setExpiration,
     leaveField,
     submit,
+    isFavoriteChosen,
+    toggleFavorite,
   };
 }

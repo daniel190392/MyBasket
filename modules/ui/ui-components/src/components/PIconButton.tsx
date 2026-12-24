@@ -25,6 +25,10 @@ export interface PIconButtonProps extends Omit<
   // Required because the button has no visible text for screen readers.
   accessibilityLabel: string;
   isDisabled?: boolean;
+  // For a button that turns something on and off, like a star: the icon is
+  // filled and tinted when on, only outlined when off, and the state is read
+  // by screen readers. It replaces the background of the variant.
+  isSelected?: boolean;
   // `destructive` is for an action that removes something, like the trash.
   // `plain` has no background: for a button that sits inside another control,
   // like the eye of a password field.
@@ -42,6 +46,7 @@ export function PIconButton({
   onPress,
   accessibilityLabel,
   isDisabled = false,
+  isSelected,
   variant = 'default',
   style,
   ...rest
@@ -53,17 +58,26 @@ export function PIconButton({
       accessibilityRole="button"
       {...rest}
       accessibilityLabel={accessibilityLabel}
-      accessibilityState={{ disabled: isDisabled }}
+      accessibilityState={{
+        disabled: isDisabled,
+        ...(isSelected !== undefined && { selected: isSelected }),
+      }}
       onPress={onPress}
       disabled={isDisabled}
       style={[
         styles.base,
         { backgroundColor: variantColors.background },
+        isSelected === false && styles.off,
         isDisabled && styles.disabledContainer,
         style,
       ]}
     >
-      <PIcon name={icon} size={iconSize.lg} color={variantColors.icon} />
+      <PIcon
+        name={icon}
+        size={iconSize.lg}
+        color={variantColors.icon}
+        filled={isSelected}
+      />
     </TouchableOpacity>
   );
 }
@@ -75,6 +89,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: borderRadius.md,
+  },
+  off: {
+    backgroundColor: 'transparent',
   },
   disabledContainer: {
     opacity: opacity.disabled,

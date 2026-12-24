@@ -1,14 +1,12 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import {
   PBadge,
   PCard,
-  PIcon,
   PIconButton,
   borderRadius,
   borderWidth,
   colors,
-  iconSize,
   spacing,
   textPresets,
   tileSize,
@@ -91,22 +89,12 @@ export function ProductRow({
           </View>
         </View>
         {favorite && (
-          <Pressable
-            accessibilityRole="button"
+          <PIconButton
+            icon="star"
+            isSelected={favorite.isFavorite}
             accessibilityLabel={favorite.accessibilityLabel}
-            accessibilityState={{ selected: favorite.isFavorite }}
-            hitSlop={spacing.md}
             onPress={favorite.onPress}
-          >
-            <PIcon
-              name="star"
-              size={iconSize.lg}
-              color={
-                favorite.isFavorite ? colors.primaryText : colors.textMuted
-              }
-              filled={favorite.isFavorite}
-            />
-          </Pressable>
+          />
         )}
         {removal && (
           <PIconButton

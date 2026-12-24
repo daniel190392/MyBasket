@@ -9,7 +9,6 @@ export function buildProduct(overrides: Partial<Product> = {}): Product {
     category: 'dairy',
     quantity: { count: 4 },
     expirationDate: '2026-10-16',
-    isFavorite: false,
     ...overrides,
   };
 }

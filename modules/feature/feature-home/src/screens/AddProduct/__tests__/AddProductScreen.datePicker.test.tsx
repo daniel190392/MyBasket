@@ -134,8 +134,10 @@ describe('AddProductScreen date picker', () => {
     );
     fireEvent.press(getByLabelText(CALENDAR_BUTTON_LABEL));
 
+    // A boolean: printing a found element on a failed try takes long enough
+    // to run out the time of `waitFor` on a busy machine.
     await waitFor(() =>
-      expect(queryByText('Escribe una fecha válida')).toBeNull()
+      expect(queryByText('Escribe una fecha válida') === null).toBe(true)
     );
   });
 });
