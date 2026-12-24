@@ -58,6 +58,11 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+    // The app is in Spanish only. Library translations for other languages or regions would beat
+    // the strings overridden in res/values and res/values-es, so they are not packaged.
+    androidResources {
+        localeFilters += "es"
+    }
     buildFeatures {
         compose = true
         buildConfig = true

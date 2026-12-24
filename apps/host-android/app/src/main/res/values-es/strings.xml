@@ -1,0 +1,5 @@
+<resources>
+    <!-- AppCompat ships its own Spanish text, which beats res/values on a Spanish phone. Other
+         languages and regions are left out by localeFilters in build.gradle.kts. -->
+    <string name="abc_action_bar_up_description">Volver</string>
+</resources>
