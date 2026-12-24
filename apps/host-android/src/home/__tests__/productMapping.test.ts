@@ -76,6 +76,12 @@ describe('toProduct', () => {
     ).toBe('drinks');
   });
 
+  it('reads the "other" category', () => {
+    expect(toProduct({ ...backendProduct, category: 'other' }).category).toBe(
+      'other'
+    );
+  });
+
   it.each([['pantry'], [undefined]])(
     'falls back to food for the category %s',
     (category) => {

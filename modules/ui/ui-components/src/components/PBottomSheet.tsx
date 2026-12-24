@@ -31,6 +31,8 @@ export interface PBottomSheetProps {
   closeLabel: string;
   /** The close link, a touch outside and the Android back. */
   onClose: () => void;
+  /** The panel is gone: safe to move the screen reader behind it. */
+  onClosed?: () => void;
   children: ReactNode;
 }
 
@@ -42,6 +44,7 @@ export function PBottomSheet({
   title,
   closeLabel,
   onClose,
+  onClosed,
   children,
 }: PBottomSheetProps) {
   // Outlives `isVisible`, so the panel stays on screen while it leaves.
@@ -67,6 +70,12 @@ export function PBottomSheet({
     });
     return () => animation.stop();
   }, [isVisible, progress]);
+
+  const wasMounted = useRef(isMounted);
+  useEffect(() => {
+    if (wasMounted.current && !isMounted) onClosed?.();
+    wasMounted.current = isMounted;
+  }, [isMounted, onClosed]);
 
   // The screen reader starts at the title (a heading), once the window is up.
   useEffect(() => {
@@ -98,9 +107,7 @@ export function PBottomSheet({
         style={styles.root}
       >
         {/* Not an element for the screen reader: the link closes it. */}
-        <Animated.View
-          style={[StyleSheet.absoluteFill, { opacity: progress }]}
-        >
+        <Animated.View style={[StyleSheet.absoluteFill, { opacity: progress }]}>
           <Pressable
             accessible={false}
             importantForAccessibility="no"

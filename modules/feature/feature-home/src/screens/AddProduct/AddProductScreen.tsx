@@ -1,7 +1,8 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AccessibilityInfo,
   Keyboard,
+  KeyboardAvoidingView,
   ScrollView,
   StyleSheet,
   Text,
@@ -42,7 +43,7 @@ import { ExpiryWarningBanner } from './ExpiryWarningBanner';
 import { CategorySheet, PackagingSheet } from './OptionSheets';
 import { useAddProductForm } from './useAddProductForm';
 import { useFieldPositions } from './useFieldPositions';
-import { useScrollToEndOnAppear } from './useScrollToEndOnAppear';
+import { useKeyboardRoom } from './useKeyboardRoom';
 
 import type { BarcodeScanner } from '../../ports/BarcodeScanner';
 import type { DatePicker } from '../../ports/DatePicker';
@@ -71,9 +72,9 @@ export function AddProductScreen({
     packaging: useRef<View>(null),
     content: useRef<View>(null),
   };
-  const scrollTarget = useRef<ScrollView>(null);
-  const { measureField, onScroll, onLayout, showFirstError } =
-    useFieldPositions(scrollTarget);
+  const scrollRef = useRef<ScrollView>(null);
+  const { measureField, onScroll, onLayout, showFirstError, revealOnResize } =
+    useFieldPositions(scrollRef);
   const {
     values,
     errors,
@@ -90,25 +91,30 @@ export function AddProductScreen({
     () => expiryWarning(values.expirationDate, new Date()),
     [values.expirationDate]
   );
-  const { scrollRef, onContentSizeChange } = useScrollToEndOnAppear(
-    warning !== null
-  );
-  // One scroll view, two hooks that drive it.
-  const attachScroll = (node: ScrollView | null) => {
-    scrollRef.current = node;
-    scrollTarget.current = node;
-  };
+  // The warning grows under the date, where the keyboard would cover it.
+  const hasWarning = warning !== null;
+  useEffect(() => {
+    if (hasWarning) revealOnResize('expirationDate');
+  }, [hasWarning, revealOnResize]);
+
+  const { screenRef, measureTop, keyboardProps } = useKeyboardRoom();
 
   const showSheet = (sheet: Sheet) => {
     Keyboard.dismiss();
     setOpenSheet(sheet);
   };
-  // The screen reader goes back to what opened the panel, which now reads the
-  // new value.
+  // The screen reader goes back to what opened the panel, which by then reads
+  // the new value. Not before the panel is gone: its window keeps the focus.
+  const closedSheet = useRef<Sheet | null>(null);
   const closeSheet = () => {
-    const node = openSheet && findNodeHandle(openers[openSheet].current);
-    if (node) AccessibilityInfo.setAccessibilityFocus(node);
+    closedSheet.current = openSheet;
     setOpenSheet(null);
+  };
+  const focusOpener = () => {
+    const sheet = closedSheet.current;
+    closedSheet.current = null;
+    const node = sheet && findNodeHandle(openers[sheet].current);
+    if (node) AccessibilityInfo.setAccessibilityFocus(node);
   };
 
   const handleScanPress = () => {
@@ -123,161 +129,167 @@ export function AddProductScreen({
   };
 
   return (
-    <View style={styles.screen}>
-      <ScrollView
-        ref={attachScroll}
-        onContentSizeChange={onContentSizeChange}
-        onScroll={onScroll}
-        onLayout={onLayout}
-        scrollEventThrottle={16}
-        contentContainerStyle={styles.content}
-        keyboardShouldPersistTaps="handled"
-      >
-        {barcodeScanner && (
-          <BarcodeField
-            barcode={values.barcode}
-            onScanPress={handleScanPress}
-            onRemovePress={() => setValue('barcode', null)}
-          />
-        )}
-        {barcodeScanner && isScanning && (
-          <BarcodeScannerModal
-            scanner={barcodeScanner}
-            onBarcodeScanned={handleBarcodeScanned}
-            onCancel={() => setIsScanning(false)}
-          />
-        )}
-
-        <Text style={styles.requiredFieldsNote}>
-          {addProductStrings.requiredFieldsNote}
-        </Text>
-
-        <View onLayout={measureField('name')}>
-          <PInput
-            label={addProductStrings.nameLabel}
-            accessibilityLabel={addProductStrings.nameAccessibilityLabel}
-            placeholder={addProductStrings.namePlaceholder}
-            value={values.name}
-            onChangeText={(text) => setValue('name', text)}
-            onBlur={() => leaveField('name')}
-            error={errors.name ? addProductStrings.nameError : undefined}
-            containerStyle={styles.field}
-          />
-        </View>
-
-        <View onLayout={measureField('count')}>
-          <PInput
-            label={addProductStrings.countLabel}
-            accessibilityLabel={addProductStrings.countAccessibilityLabel}
-            placeholder={addProductStrings.countPlaceholder}
-            keyboardType="number-pad"
-            value={values.countText}
-            onChangeText={(text) => setValue('countText', text)}
-            onBlur={() => leaveField('count')}
-            error={errors.count ? addProductStrings.countError : undefined}
-            containerStyle={styles.field}
-          />
-        </View>
-
-        <View onLayout={measureField('expirationDate')} style={styles.date}>
-          <PDateField
-            label={addProductStrings.expirationLabel}
-            inputAccessibilityLabel={
-              addProductStrings.expirationAccessibilityLabel
-            }
-            format="DD/MM/YYYY"
-            placeholder={addProductStrings.expirationPlaceholder}
-            maxDate={latestDate}
-            value={values.expirationText}
-            onChange={setExpiration}
-            onBlur={() => leaveField('expirationDate')}
-            {...expirationPickerProps(datePicker)}
-            error={
-              errors.expirationDate
-                ? addProductStrings.expirationError
-                : undefined
-            }
-            containerStyle={styles.field}
-          />
-          <ExpiryWarningBanner warning={warning} />
-        </View>
-
-        <PSelectField
-          ref={openers.category}
-          label={addProductStrings.categoryLabel}
-          accessibilityLabel={addProductStrings.categoryAccessibilityLabel(
-            categoryLabels[values.category]
+    <View ref={screenRef} onLayout={measureTop} style={styles.screen}>
+      <KeyboardAvoidingView {...keyboardProps} style={styles.avoiding}>
+        <ScrollView
+          ref={scrollRef}
+          onScroll={onScroll}
+          onLayout={onLayout}
+          scrollEventThrottle={16}
+          contentContainerStyle={styles.content}
+          keyboardShouldPersistTaps="handled"
+        >
+          {barcodeScanner && (
+            <BarcodeField
+              barcode={values.barcode}
+              onScanPress={handleScanPress}
+              onRemovePress={() => setValue('barcode', null)}
+            />
           )}
-          value={categoryLabels[values.category]}
-          icon={categoryIcons[values.category]}
-          onPress={() => showSheet('category')}
-        />
-
-        <View onLayout={measureField('content')}>
-          <DetailsTable>
-            <DetailRow
-              ref={openers.packaging}
-              isFirst
-              label={addProductStrings.packagingLabel}
-              value={values.packaging && packagingLabels[values.packaging].chip}
-              onPress={() => showSheet('packaging')}
+          {barcodeScanner && isScanning && (
+            <BarcodeScannerModal
+              scanner={barcodeScanner}
+              onBarcodeScanned={handleBarcodeScanned}
+              onCancel={() => setIsScanning(false)}
             />
-            <DetailRow
-              ref={openers.content}
-              label={addProductStrings.contentRowLabel}
-              value={
-                values.contentUnit &&
-                `${values.contentSizeText.replace('.', ',')} ${contentUnitLabels[values.contentUnit]}`
+          )}
+
+          <Text style={styles.requiredFieldsNote}>
+            {addProductStrings.requiredFieldsNote}
+          </Text>
+
+          <View onLayout={measureField('name')}>
+            <PInput
+              label={addProductStrings.nameLabel}
+              accessibilityLabel={addProductStrings.nameAccessibilityLabel}
+              placeholder={addProductStrings.namePlaceholder}
+              value={values.name}
+              onChangeText={(text) => setValue('name', text)}
+              onBlur={() => leaveField('name')}
+              error={errors.name ? addProductStrings.nameError : undefined}
+              containerStyle={styles.field}
+            />
+          </View>
+
+          <View onLayout={measureField('count')}>
+            <PInput
+              label={addProductStrings.countLabel}
+              accessibilityLabel={addProductStrings.countAccessibilityLabel}
+              placeholder={addProductStrings.countPlaceholder}
+              keyboardType="number-pad"
+              value={values.countText}
+              onChangeText={(text) => setValue('countText', text)}
+              onBlur={() => leaveField('count')}
+              error={errors.count ? addProductStrings.countError : undefined}
+              containerStyle={styles.field}
+            />
+          </View>
+
+          <View onLayout={measureField('expirationDate')} style={styles.date}>
+            <PDateField
+              label={addProductStrings.expirationLabel}
+              inputAccessibilityLabel={
+                addProductStrings.expirationAccessibilityLabel
               }
-              onPress={() => showSheet('content')}
+              format="DD/MM/YYYY"
+              placeholder={addProductStrings.expirationPlaceholder}
+              maxDate={latestDate}
+              value={values.expirationText}
+              onChange={setExpiration}
+              onBlur={() => leaveField('expirationDate')}
+              {...expirationPickerProps(datePicker)}
+              error={
+                errors.expirationDate
+                  ? addProductStrings.expirationError
+                  : undefined
+              }
+              containerStyle={styles.field}
             />
-          </DetailsTable>
-        </View>
-      </ScrollView>
+            <ExpiryWarningBanner warning={warning} />
+          </View>
 
-      <SafeAreaView edges={['bottom']} style={styles.submitBar}>
-        <PButton
-          title={addProductStrings.submit}
-          isLoading={isSubmitting}
-          onPress={submit}
+          <PSelectField
+            ref={openers.category}
+            label={addProductStrings.categoryLabel}
+            accessibilityLabel={addProductStrings.categoryAccessibilityLabel(
+              categoryLabels[values.category]
+            )}
+            value={categoryLabels[values.category]}
+            icon={categoryIcons[values.category]}
+            onPress={() => showSheet('category')}
+          />
+
+          <View onLayout={measureField('content')}>
+            <DetailsTable>
+              <DetailRow
+                ref={openers.packaging}
+                isFirst
+                label={addProductStrings.packagingLabel}
+                value={
+                  values.packaging && packagingLabels[values.packaging].chip
+                }
+                onPress={() => showSheet('packaging')}
+              />
+              <DetailRow
+                ref={openers.content}
+                label={addProductStrings.contentRowLabel}
+                value={
+                  values.contentUnit &&
+                  `${values.contentSizeText.replace('.', ',')} ${contentUnitLabels[values.contentUnit]}`
+                }
+                onPress={() => showSheet('content')}
+              />
+            </DetailsTable>
+          </View>
+        </ScrollView>
+
+        <SafeAreaView edges={['bottom']} style={styles.submitBar}>
+          <PButton
+            title={addProductStrings.submit}
+            isLoading={isSubmitting}
+            onPress={submit}
+          />
+        </SafeAreaView>
+
+        <CategorySheet
+          isVisible={openSheet === 'category'}
+          category={values.category}
+          onSelect={(category) => {
+            setValue('category', category);
+            closeSheet();
+          }}
+          onClose={closeSheet}
+          onClosed={focusOpener}
         />
-      </SafeAreaView>
-
-      <CategorySheet
-        isVisible={openSheet === 'category'}
-        category={values.category}
-        onSelect={(category) => {
-          setValue('category', category);
-          closeSheet();
-        }}
-        onClose={closeSheet}
-      />
-      <PackagingSheet
-        isVisible={openSheet === 'packaging'}
-        packaging={values.packaging}
-        onSelect={(packaging) => {
-          setValue('packaging', packaging);
-          closeSheet();
-        }}
-        onClose={closeSheet}
-      />
-      <ContentSheet
-        isVisible={openSheet === 'content'}
-        sizeText={values.contentSizeText}
-        unit={values.contentUnit}
-        onDone={(sizeText, unit) => {
-          setValue('contentSizeText', sizeText);
-          setValue('contentUnit', unit);
-          closeSheet();
-        }}
-        onClose={closeSheet}
-      />
-      <SubmitErrorDialog
-        errorCode={submitErrorCode}
-        detail={addProductStrings.submitErrorDetail}
-        onRetryPress={submit}
-        onCancelPress={dismissSubmitError}
-      />
+        <PackagingSheet
+          isVisible={openSheet === 'packaging'}
+          packaging={values.packaging}
+          onSelect={(packaging) => {
+            setValue('packaging', packaging);
+            closeSheet();
+          }}
+          onClose={closeSheet}
+          onClosed={focusOpener}
+        />
+        <ContentSheet
+          isVisible={openSheet === 'content'}
+          sizeText={values.contentSizeText}
+          unit={values.contentUnit}
+          onDone={(sizeText, unit) => {
+            setValue('contentSizeText', sizeText);
+            setValue('contentUnit', unit);
+            closeSheet();
+          }}
+          onClose={closeSheet}
+          onClosed={focusOpener}
+        />
+        <SubmitErrorDialog
+          errorCode={submitErrorCode}
+          detail={addProductStrings.submitErrorDetail}
+          onRetryPress={submit}
+          onCancelPress={dismissSubmitError}
+        />
+      </KeyboardAvoidingView>
     </View>
   );
 }
@@ -286,6 +298,9 @@ const styles = StyleSheet.create({
   screen: {
     flex: 1,
     backgroundColor: colors.background,
+  },
+  avoiding: {
+    flex: 1,
   },
   content: {
     padding: spacing.lg,

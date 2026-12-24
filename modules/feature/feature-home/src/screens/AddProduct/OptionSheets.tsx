@@ -22,6 +22,7 @@ type CategorySheetProps = {
   category: ProductCategory;
   onSelect: (category: ProductCategory) => void;
   onClose: () => void;
+  onClosed: () => void;
 };
 
 export function CategorySheet({
@@ -29,6 +30,7 @@ export function CategorySheet({
   category,
   onSelect,
   onClose,
+  onClosed,
 }: CategorySheetProps) {
   return (
     <PBottomSheet
@@ -36,6 +38,7 @@ export function CategorySheet({
       title={addProductStrings.categoryTitle}
       closeLabel={addProductStrings.sheetCancel}
       onClose={onClose}
+      onClosed={onClosed}
     >
       <POptionList
         options={CATEGORY_OPTIONS}
@@ -51,6 +54,7 @@ type PackagingSheetProps = {
   packaging: Packaging | null;
   onSelect: (packaging: Packaging | null) => void;
   onClose: () => void;
+  onClosed: () => void;
 };
 
 export function PackagingSheet({
@@ -58,6 +62,7 @@ export function PackagingSheet({
   packaging,
   onSelect,
   onClose,
+  onClosed,
 }: PackagingSheetProps) {
   return (
     <PBottomSheet
@@ -65,6 +70,7 @@ export function PackagingSheet({
       title={addProductStrings.packagingLabel}
       closeLabel={addProductStrings.sheetCancel}
       onClose={onClose}
+      onClosed={onClosed}
     >
       <POptionList
         options={PACKAGING_OPTIONS}

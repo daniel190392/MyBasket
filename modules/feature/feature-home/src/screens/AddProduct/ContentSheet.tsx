@@ -25,6 +25,7 @@ type ContentSheetProps = {
   // Only complete content, or none, ever leaves the panel.
   onDone: (sizeText: string, unit: MeasureUnit | null) => void;
   onClose: () => void;
+  onClosed: () => void;
 };
 
 export function ContentSheet({
@@ -33,6 +34,7 @@ export function ContentSheet({
   unit,
   onDone,
   onClose,
+  onClosed,
 }: ContentSheetProps) {
   const [draftSize, setDraftSize] = useState(sizeText);
   const [draftUnit, setDraftUnit] = useState(unit);
@@ -64,6 +66,7 @@ export function ContentSheet({
       title={addProductStrings.contentLabel}
       closeLabel={addProductStrings.sheetCancel}
       onClose={onClose}
+      onClosed={onClosed}
     >
       <PInput
         label={addProductStrings.contentSizeLabel}
