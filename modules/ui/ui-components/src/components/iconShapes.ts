@@ -1,5 +1,6 @@
 // Stroke icons on a 24x24 grid (Lucide, ISC license). Icons that Lucide
-// inherited from Feather (`lock`, `info`) are under the MIT license:
+// inherited from Feather (`lock`, `info`, `chevronDown`, `chevronRight`,
+// `check`) are under the MIT license:
 // Copyright (c) 2013-present Cole Bemis.
 export const ICON_SHAPES = {
   search: ['M21 21l-4.3-4.3', 'M19 11a8 8 0 1 1-16 0a8 8 0 0 1 16 0z'],
@@ -77,6 +78,30 @@ export const ICON_SHAPES = {
     'M17.774 10.31a1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.451 0 1.12 1.12 0 0 0-1.548 0 2.5 2.5 0 0 1-3.452 0 1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.77-3.248l2.889-4.184A2 2 0 0 1 7 2h10a2 2 0 0 1 1.653.873l2.895 4.192a2.5 2.5 0 0 1-3.774 3.244',
     'M4 10.95V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8.05',
   ],
+  // The categories of a product.
+  apple: [
+    'M12 6.528V3a1 1 0 0 1 1-1',
+    'M18.237 21A15 15 0 0 0 22 11a6 6 0 0 0-10-4.472A6 6 0 0 0 2 11a15.1 15.1 0 0 0 3.763 10 3 3 0 0 0 3.648.648 5.5 5.5 0 0 1 5.178 0A3 3 0 0 0 18.237 21',
+  ],
+  cupSoda: [
+    'm6 8 1.75 12.28a2 2 0 0 0 2 1.72h4.54a2 2 0 0 0 2-1.72L18 8',
+    'M5 8h14',
+    'M7 15a6.47 6.47 0 0 1 5 0 6.47 6.47 0 0 0 5 0',
+    'm12 8 1-6h2',
+  ],
+  milk: [
+    'M8 2h8',
+    'M9 2v2.789a4 4 0 0 1-.672 2.219l-.656.984A4 4 0 0 0 7 10.212V20a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-9.789a4 4 0 0 0-.672-2.219l-.656-.984A4 4 0 0 1 15 4.788V2',
+    'M7 15a6.47 6.47 0 0 1 5 0 6.47 6.47 0 0 0 5 0',
+  ],
+  shapes: [
+    'M8.3 10a.7.7 0 0 1-.626-1.079L11.4 3a.7.7 0 0 1 1.198-.043L16.3 8.9a.7.7 0 0 1-.572 1.1Z',
+    'M4 14h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1z',
+    'M14 17.5a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0',
+  ],
+  chevronDown: ['m6 9 6 6 6-6'],
+  chevronRight: ['m9 18 6-6-6-6'],
+  check: ['M20 6 9 17l-5-5'],
 } as const;
 
 export type IconName = keyof typeof ICON_SHAPES;

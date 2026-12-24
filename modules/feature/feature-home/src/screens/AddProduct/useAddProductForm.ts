@@ -13,6 +13,7 @@ import { addProductStrings, expiredStrings } from '../strings';
 
 import type { ProductErrorCode } from '../../domain/repository/ProductRepositoryError';
 import type {
+  ProductFormErrors,
   ProductFormField,
   ProductFormState,
   ProductFormValues,
@@ -21,7 +22,7 @@ import type {
 const INITIAL_VALUES: ProductFormValues = {
   barcode: null,
   name: '',
-  category: 'food',
+  category: 'other',
   countText: '',
   packaging: null,
   contentSizeText: '',
@@ -36,7 +37,10 @@ const INITIAL_STATE: ProductFormState = {
   editedFields: {},
 };
 
-export function useAddProductForm(onProductAdded: () => void) {
+export function useAddProductForm(
+  onProductAdded: () => void,
+  onInvalid: (errors: ProductFormErrors) => void
+) {
   const { addProduct, postNotice } = useProducts();
   const [{ values, errors }, setForm] = useState(INITIAL_STATE);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -62,7 +66,10 @@ export function useAddProductForm(onProductAdded: () => void) {
       ...current,
       errors: result.isValid ? {} : result.errors,
     }));
-    if (!result.isValid) return;
+    if (!result.isValid) {
+      onInvalid(result.errors);
+      return;
+    }
 
     setSubmitErrorCode(null);
     setIsSubmitting(true);

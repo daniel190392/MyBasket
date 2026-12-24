@@ -110,4 +110,12 @@ export const CATALOG_ITEMS = [
       'Centered notice for content that could not load, and the shared "no connection" identity.',
     status: 'Ready',
   },
+  {
+    id: 'selection',
+    screenName: 'SelectionScreen',
+    title: 'PSelectField, PBottomSheet and POptionList',
+    description:
+      'A field that opens a panel to choose one value from a closed list.',
+    status: 'Ready',
+  },
 ] as const;

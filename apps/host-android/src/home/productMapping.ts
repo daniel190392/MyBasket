@@ -19,7 +19,7 @@ type Quantity = Product['quantity'];
 type Packaging = NonNullable<Quantity['packaging']>;
 type Content = NonNullable<Quantity['content']>;
 
-const CATEGORIES: readonly Category[] = ['food', 'drinks', 'dairy'];
+const CATEGORIES: readonly Category[] = ['food', 'drinks', 'dairy', 'other'];
 const PACKAGINGS: readonly Packaging[] = [
   'bottle',
   'box',

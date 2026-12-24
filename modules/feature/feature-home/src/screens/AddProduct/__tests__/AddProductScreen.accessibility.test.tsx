@@ -26,10 +26,17 @@ describe('AddProductScreen field labels for screen readers', () => {
     expect(getByLabelText('Cantidad, obligatorio')).toBeTruthy();
   });
 
-  it('names the content field after its visible label', () => {
+  it('names the category field with its value and says it is required', () => {
     const { getByLabelText } = renderForm();
 
-    expect(getByLabelText('Contenido de cada envase')).toBeTruthy();
+    expect(getByLabelText('Categoría, obligatorio, Otros')).toBeTruthy();
+  });
+
+  it('names each empty detail row', () => {
+    const { getByLabelText } = renderForm();
+
+    expect(getByLabelText('Envase, sin añadir')).toBeTruthy();
+    expect(getByLabelText('Contenido, sin añadir')).toBeTruthy();
   });
 
   it('does not read an asterisk in any field name', () => {

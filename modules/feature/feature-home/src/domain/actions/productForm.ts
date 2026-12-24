@@ -56,7 +56,7 @@ export function parseContentSize(text: string): number | null {
 
 // `undefined` means no content was entered; `null` means it is incomplete or
 // invalid, because the backend takes the size and its unit as a pair.
-function parseContent(
+export function parseContent(
   sizeText: string,
   unit: MeasureUnit | null
 ): PackageContent | undefined | null {
