@@ -1,5 +1,11 @@
-import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import React, { useRef } from 'react';
+import {
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+  findNodeHandle,
+} from 'react-native';
 import {
   PBadge,
   PCard,
@@ -22,6 +28,15 @@ type ProductRowProps = {
   // The product that has just been added: tinted and outlined, so the cue is
   // not the color alone.
   isHighlighted?: boolean;
+  // Makes the row a button. It gets the node of the row, to give the screen
+  // reader back to it.
+  onPress?: (node: number | null) => void;
+  // What the press does, for the screen reader.
+  accessibilityHint?: string;
+  // What the screen reader says instead of name, quantity and expiry.
+  accessibilityLabel?: string;
+  // A line of help under the badge.
+  note?: string;
   // Without it the row has no star.
   favorite?: {
     isFavorite: boolean;
@@ -54,9 +69,15 @@ export function ProductRow({
   quantityLabel,
   expiration,
   isHighlighted = false,
+  onPress,
+  accessibilityHint,
+  accessibilityLabel,
+  note,
   favorite,
   removal,
 }: ProductRowProps) {
+  const infoRef = useRef<View>(null);
+
   return (
     // The key makes the card a new native view when the highlight starts or
     // ends. Observed on Android: changing the background and border of an
@@ -70,13 +91,17 @@ export function ProductRow({
         {/* A single stop for the screen reader: the initial, name, quantity and
             expiry are read together. The star and the trash stay outside so
             they remain reachable on their own. */}
-        <View
+        <Pressable
+          ref={infoRef}
           accessible
-          accessibilityLabel={productRowAccessibilityLabel(
-            name,
-            quantityLabel,
-            expiration.title
-          )}
+          accessibilityRole={onPress ? 'button' : undefined}
+          accessibilityHint={accessibilityHint}
+          accessibilityLabel={
+            accessibilityLabel ??
+            productRowAccessibilityLabel(name, quantityLabel, expiration.title)
+          }
+          disabled={!onPress}
+          onPress={() => onPress?.(findNodeHandle(infoRef.current))}
           style={styles.info}
         >
           <View style={styles.initialTile}>
@@ -86,8 +111,9 @@ export function ProductRow({
             <Text style={styles.name}>{name}</Text>
             <Text style={styles.quantity}>{quantityLabel}</Text>
             <PBadge {...expiration} />
+            {note && <Text style={styles.quantity}>{note}</Text>}
           </View>
-        </View>
+        </Pressable>
         {favorite && (
           <PIconButton
             icon="star"

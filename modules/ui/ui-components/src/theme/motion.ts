@@ -9,6 +9,8 @@ export const motion = {
     spin: 800,
     // How long a self-hiding message stays readable.
     toast: 4000,
+    // The same, when the message carries an action to reach.
+    toastAction: 5000,
   },
   easing: {
     standard: Easing.bezier(0.4, 0, 0.2, 1),

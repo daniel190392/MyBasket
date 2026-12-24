@@ -77,7 +77,6 @@ function HomeTabs({ onMenuPress, hasFavorites }: HomeTabsProps) {
       {hasFavorites && (
         <Tab.Screen
           name="Favorites"
-          component={FavoritesScreen}
           options={{
             title: homeStrings.favoritesTab,
             tabBarIcon: ({ color, focused }) => (
@@ -89,7 +88,17 @@ function HomeTabs({ onMenuPress, hasFavorites }: HomeTabsProps) {
               />
             ),
           }}
-        />
+        >
+          {({ navigation }) => (
+            <FavoritesScreen
+              onAddLot={(prefill) =>
+                navigation.getParent()?.navigate('AddProduct', { prefill })
+              }
+              onViewPantryPress={() => navigation.navigate('Products')}
+              onMenuPress={onMenuPress}
+            />
+          )}
+        </Tab.Screen>
       )}
       <Tab.Screen
         name="Expired"
@@ -175,8 +184,9 @@ export function HomeNavigator({
               name="AddProduct"
               options={{ title: homeStrings.addProductTitle }}
             >
-              {({ navigation }) => (
+              {({ navigation, route }) => (
                 <AddProductScreen
+                  prefill={route.params?.prefill}
                   onProductAdded={navigation.goBack}
                   barcodeScanner={barcodeScanner}
                   datePicker={datePicker}

@@ -1,5 +1,7 @@
 import type { Product } from './product';
 
+type Expiring = Pick<Product, 'expirationDate'>;
+
 const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1000;
 
 export const EXPIRING_SOON_DAYS = 10;
@@ -22,14 +24,14 @@ function parseCalendarDate(isoDate: string): number {
 
 // Both dates are reduced to a calendar day first, so the result does not
 // depend on the time of day or the time zone of the device.
-export function daysUntilExpiration(product: Product, now: Date): number {
+export function daysUntilExpiration(product: Expiring, now: Date): number {
   const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
   const expiration = parseCalendarDate(product.expirationDate);
   return Math.round((expiration - today) / MILLISECONDS_PER_DAY);
 }
 
 export function expirationStatus(
-  product: Product,
+  product: Expiring,
   now: Date
 ): ExpirationStatus {
   const daysLeft = daysUntilExpiration(product, now);

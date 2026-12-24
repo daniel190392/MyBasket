@@ -5,6 +5,8 @@ import type { ExpirationLevel } from '../domain/product/expiration';
 import type { Product, Quantity } from '../domain/product/product';
 import type { PBadgeProps } from 'ui-components';
 
+type Expiring = Pick<Product, 'expirationDate'>;
+
 export type ExpirationBadge = Pick<PBadgeProps, 'title' | 'variant' | 'icon'>;
 
 const DAYS_PER_MONTH = 30;
@@ -36,7 +38,7 @@ export function quantityLabel(quantity: Quantity): string {
   return `${quantity.count} ${quantityUnitLabel(quantity, quantity.count)}`;
 }
 
-export function expirationLabel(product: Product, now: Date): string {
+export function expirationLabel(product: Expiring, now: Date): string {
   const { daysLeft } = expirationStatus(product, now);
 
   if (daysLeft <= -LONG_EXPIRED_DAYS) return expirationLabels.expired;
@@ -51,7 +53,7 @@ export function expirationLabel(product: Product, now: Date): string {
 
 // What the badge of a product shows: its state is told by the icon, the weight
 // of the fill and the text, not only by the color.
-export function expirationBadge(product: Product, now: Date): ExpirationBadge {
+export function expirationBadge(product: Expiring, now: Date): ExpirationBadge {
   const { level } = expirationStatus(product, now);
   return { title: expirationLabel(product, now), ...BADGE_LOOKS[level] };
 }
