@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import {
   AccessibilityInfo,
   Keyboard,
@@ -6,12 +6,15 @@ import {
   StyleSheet,
   Text,
   View,
+  findNodeHandle,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   PButton,
-  PChip,
   PDateField,
   PInput,
+  PSelectField,
+  borderWidth,
   colors,
   spacing,
   textPresets,
@@ -31,18 +34,18 @@ import {
   packagingLabels,
 } from '../strings';
 import { barcodeStrings } from './Barcode/strings';
+import { categoryIcons } from './categoryIcons';
+import { ContentSheet } from './ContentSheet';
+import { DetailRow, DetailsTable } from './DetailsTable';
 import { expirationPickerProps } from './expirationPickerProps';
 import { ExpiryWarningBanner } from './ExpiryWarningBanner';
+import { CategorySheet, PackagingSheet } from './OptionSheets';
 import { useAddProductForm } from './useAddProductForm';
+import { useFieldPositions } from './useFieldPositions';
 import { useScrollToEndOnAppear } from './useScrollToEndOnAppear';
 
 import type { BarcodeScanner } from '../../ports/BarcodeScanner';
 import type { DatePicker } from '../../ports/DatePicker';
-import type {
-  MeasureUnit,
-  Packaging,
-  ProductCategory,
-} from '../../domain/product/product';
 
 type AddProductScreenProps = {
   onProductAdded: () => void;
@@ -52,17 +55,25 @@ type AddProductScreenProps = {
   datePicker?: DatePicker;
 };
 
-const CATEGORIES = Object.keys(categoryLabels) as ProductCategory[];
-const PACKAGINGS = Object.keys(packagingLabels) as Packaging[];
-const CONTENT_UNITS = Object.keys(contentUnitLabels) as MeasureUnit[];
-// Keeps the submit button clear of the screen edge when the form scrolls.
-const BOTTOM_CLEARANCE = spacing.xxl * 2;
+type Sheet = 'category' | 'packaging' | 'content';
 
 export function AddProductScreen({
   onProductAdded,
   barcodeScanner,
   datePicker,
 }: AddProductScreenProps) {
+  const [isScanning, setIsScanning] = useState(false);
+  const [openSheet, setOpenSheet] = useState<Sheet | null>(null);
+  // Read once per visit: the form is not open across midnight in practice.
+  const latestDate = useMemo(() => latestExpirationDate(new Date()), []);
+  const openers = {
+    category: useRef<View>(null),
+    packaging: useRef<View>(null),
+    content: useRef<View>(null),
+  };
+  const scrollTarget = useRef<ScrollView>(null);
+  const { measureField, onScroll, onLayout, showFirstError } =
+    useFieldPositions(scrollTarget);
   const {
     values,
     errors,
@@ -73,10 +84,7 @@ export function AddProductScreen({
     setExpiration,
     leaveField,
     submit,
-  } = useAddProductForm(onProductAdded);
-  const [isScanning, setIsScanning] = useState(false);
-  // Read once per visit: the form is not open across midnight in practice.
-  const latestDate = useMemo(() => latestExpirationDate(new Date()), []);
+  } = useAddProductForm(onProductAdded, showFirstError);
   // Read again only when the date changes, so the box does not flip by itself.
   const warning = useMemo(
     () => expiryWarning(values.expirationDate, new Date()),
@@ -85,6 +93,23 @@ export function AddProductScreen({
   const { scrollRef, onContentSizeChange } = useScrollToEndOnAppear(
     warning !== null
   );
+  // One scroll view, two hooks that drive it.
+  const attachScroll = (node: ScrollView | null) => {
+    scrollRef.current = node;
+    scrollTarget.current = node;
+  };
+
+  const showSheet = (sheet: Sheet) => {
+    Keyboard.dismiss();
+    setOpenSheet(sheet);
+  };
+  // The screen reader goes back to what opened the panel, which now reads the
+  // new value.
+  const closeSheet = () => {
+    const node = openSheet && findNodeHandle(openers[openSheet].current);
+    if (node) AccessibilityInfo.setAccessibilityFocus(node);
+    setOpenSheet(null);
+  };
 
   const handleScanPress = () => {
     Keyboard.dismiss();
@@ -98,11 +123,13 @@ export function AddProductScreen({
   };
 
   return (
-    <>
+    <View style={styles.screen}>
       <ScrollView
-        ref={scrollRef}
+        ref={attachScroll}
         onContentSizeChange={onContentSizeChange}
-        style={styles.screen}
+        onScroll={onScroll}
+        onLayout={onLayout}
+        scrollEventThrottle={16}
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
       >
@@ -121,121 +148,137 @@ export function AddProductScreen({
           />
         )}
 
-        <Text style={styles.sectionLabel}>
-          {addProductStrings.categoryLabel}
+        <Text style={styles.requiredFieldsNote}>
+          {addProductStrings.requiredFieldsNote}
         </Text>
-        <View style={styles.chips}>
-          {CATEGORIES.map((category) => (
-            <PChip
-              key={category}
-              label={categoryLabels[category]}
-              isSelected={values.category === category}
-              onPress={() => setValue('category', category)}
-            />
-          ))}
+
+        <View onLayout={measureField('name')}>
+          <PInput
+            label={addProductStrings.nameLabel}
+            accessibilityLabel={addProductStrings.nameAccessibilityLabel}
+            placeholder={addProductStrings.namePlaceholder}
+            value={values.name}
+            onChangeText={(text) => setValue('name', text)}
+            onBlur={() => leaveField('name')}
+            error={errors.name ? addProductStrings.nameError : undefined}
+            containerStyle={styles.field}
+          />
         </View>
 
-        <PInput
-          label={addProductStrings.nameLabel}
-          accessibilityLabel={addProductStrings.nameAccessibilityLabel}
-          placeholder={addProductStrings.namePlaceholder}
-          value={values.name}
-          onChangeText={(text) => setValue('name', text)}
-          onBlur={() => leaveField('name')}
-          error={errors.name ? addProductStrings.nameError : undefined}
+        <View onLayout={measureField('count')}>
+          <PInput
+            label={addProductStrings.countLabel}
+            accessibilityLabel={addProductStrings.countAccessibilityLabel}
+            placeholder={addProductStrings.countPlaceholder}
+            keyboardType="number-pad"
+            value={values.countText}
+            onChangeText={(text) => setValue('countText', text)}
+            onBlur={() => leaveField('count')}
+            error={errors.count ? addProductStrings.countError : undefined}
+            containerStyle={styles.field}
+          />
+        </View>
+
+        <View onLayout={measureField('expirationDate')} style={styles.date}>
+          <PDateField
+            label={addProductStrings.expirationLabel}
+            inputAccessibilityLabel={
+              addProductStrings.expirationAccessibilityLabel
+            }
+            format="DD/MM/YYYY"
+            placeholder={addProductStrings.expirationPlaceholder}
+            maxDate={latestDate}
+            value={values.expirationText}
+            onChange={setExpiration}
+            onBlur={() => leaveField('expirationDate')}
+            {...expirationPickerProps(datePicker)}
+            error={
+              errors.expirationDate
+                ? addProductStrings.expirationError
+                : undefined
+            }
+            containerStyle={styles.field}
+          />
+          <ExpiryWarningBanner warning={warning} />
+        </View>
+
+        <PSelectField
+          ref={openers.category}
+          label={addProductStrings.categoryLabel}
+          accessibilityLabel={addProductStrings.categoryAccessibilityLabel(
+            categoryLabels[values.category]
+          )}
+          value={categoryLabels[values.category]}
+          icon={categoryIcons[values.category]}
+          onPress={() => showSheet('category')}
         />
 
-        <PInput
-          label={addProductStrings.countLabel}
-          accessibilityLabel={addProductStrings.countAccessibilityLabel}
-          placeholder={addProductStrings.countPlaceholder}
-          keyboardType="number-pad"
-          value={values.countText}
-          onChangeText={(text) => setValue('countText', text)}
-          onBlur={() => leaveField('count')}
-          error={errors.count ? addProductStrings.countError : undefined}
-        />
-
-        <Text style={styles.sectionLabel}>
-          {addProductStrings.packagingLabel}
-        </Text>
-        <View style={styles.chips}>
-          {PACKAGINGS.map((packaging) => (
-            <PChip
-              key={packaging}
-              label={packagingLabels[packaging].chip}
-              isSelected={values.packaging === packaging}
-              onPress={() =>
-                setValue(
-                  'packaging',
-                  values.packaging === packaging ? null : packaging
-                )
+        <View onLayout={measureField('content')}>
+          <DetailsTable>
+            <DetailRow
+              ref={openers.packaging}
+              isFirst
+              label={addProductStrings.packagingLabel}
+              value={values.packaging && packagingLabels[values.packaging].chip}
+              onPress={() => showSheet('packaging')}
+            />
+            <DetailRow
+              ref={openers.content}
+              label={addProductStrings.contentRowLabel}
+              value={
+                values.contentUnit &&
+                `${values.contentSizeText.replace('.', ',')} ${contentUnitLabels[values.contentUnit]}`
               }
+              onPress={() => showSheet('content')}
             />
-          ))}
+          </DetailsTable>
         </View>
+      </ScrollView>
 
-        <PInput
-          label={addProductStrings.contentLabel}
-          placeholder={addProductStrings.contentPlaceholder}
-          keyboardType="decimal-pad"
-          value={values.contentSizeText}
-          onChangeText={(text) => setValue('contentSizeText', text)}
-          onBlur={() => leaveField('content')}
-          error={errors.content ? addProductStrings.contentError : undefined}
-        />
-        <View style={styles.chips}>
-          {CONTENT_UNITS.map((unit) => (
-            <PChip
-              key={unit}
-              label={contentUnitLabels[unit]}
-              isSelected={values.contentUnit === unit}
-              onPress={() =>
-                setValue(
-                  'contentUnit',
-                  values.contentUnit === unit ? null : unit
-                )
-              }
-            />
-          ))}
-        </View>
-
-        <PDateField
-          label={addProductStrings.expirationLabel}
-          inputAccessibilityLabel={
-            addProductStrings.expirationAccessibilityLabel
-          }
-          format="DD/MM/YYYY"
-          placeholder={addProductStrings.expirationPlaceholder}
-          maxDate={latestDate}
-          value={values.expirationText}
-          onChange={setExpiration}
-          onBlur={() => leaveField('expirationDate')}
-          {...expirationPickerProps(datePicker)}
-          error={
-            errors.expirationDate
-              ? addProductStrings.expirationError
-              : undefined
-          }
-        />
-        <ExpiryWarningBanner warning={warning} />
-
+      <SafeAreaView edges={['bottom']} style={styles.submitBar}>
         <PButton
           title={addProductStrings.submit}
           isLoading={isSubmitting}
           onPress={submit}
         />
-        <Text style={styles.requiredFieldsNote}>
-          {addProductStrings.requiredFieldsNote}
-        </Text>
-      </ScrollView>
+      </SafeAreaView>
+
+      <CategorySheet
+        isVisible={openSheet === 'category'}
+        category={values.category}
+        onSelect={(category) => {
+          setValue('category', category);
+          closeSheet();
+        }}
+        onClose={closeSheet}
+      />
+      <PackagingSheet
+        isVisible={openSheet === 'packaging'}
+        packaging={values.packaging}
+        onSelect={(packaging) => {
+          setValue('packaging', packaging);
+          closeSheet();
+        }}
+        onClose={closeSheet}
+      />
+      <ContentSheet
+        isVisible={openSheet === 'content'}
+        sizeText={values.contentSizeText}
+        unit={values.contentUnit}
+        onDone={(sizeText, unit) => {
+          setValue('contentSizeText', sizeText);
+          setValue('contentUnit', unit);
+          closeSheet();
+        }}
+        onClose={closeSheet}
+      />
       <SubmitErrorDialog
         errorCode={submitErrorCode}
         detail={addProductStrings.submitErrorDetail}
         onRetryPress={submit}
         onCancelPress={dismissSubmitError}
       />
-    </>
+    </View>
   );
 }
 
@@ -246,19 +289,23 @@ const styles = StyleSheet.create({
   },
   content: {
     padding: spacing.lg,
-    paddingBottom: BOTTOM_CLEARANCE,
     gap: spacing.lg,
   },
-  sectionLabel: {
-    ...textPresets.subtitle,
+  // The gap of the form separates the fields.
+  field: {
+    marginBottom: 0,
   },
-  chips: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
+  date: {
     gap: spacing.sm,
+  },
+  submitBar: {
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.lg,
+    borderTopWidth: borderWidth.thin,
+    borderTopColor: colors.border,
+    backgroundColor: colors.background,
   },
   requiredFieldsNote: {
     ...textPresets.captionSmall,
-    textAlign: 'center',
   },
 });

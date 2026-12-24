@@ -42,7 +42,19 @@ export const homeStrings = {
 } as const;
 
 export const addProductStrings = {
-  categoryLabel: 'Categoría',
+  categoryLabel: 'Categoría *',
+  categoryAccessibilityLabel: (category: string) =>
+    `Categoría, obligatorio, ${category}`,
+  categoryTitle: 'Categoría',
+  detailsTitle: 'Detalles del producto',
+  detailAdd: 'Añadir',
+  detailEmpty: 'sin añadir',
+  sheetCancel: 'Cancelar',
+  sheetDone: 'Listo',
+  sheetRemove: 'Quitar',
+  contentRowLabel: 'Contenido',
+  contentSizeLabel: 'Cantidad',
+  contentUnitLabel: 'Unidad',
   nameLabel: 'Nombre del producto *',
   // Read by the screen reader instead of the label, which carries an asterisk.
   nameAccessibilityLabel: 'Nombre del producto, obligatorio',
@@ -217,6 +229,7 @@ export const categoryLabels: Record<ProductCategory, string> = {
   food: 'Alimentos',
   drinks: 'Bebidas',
   dairy: 'Lácteos',
+  other: 'Otros',
 };
 
 // An incomplete count ("12+ productos") is a lower bound: more pages remain.

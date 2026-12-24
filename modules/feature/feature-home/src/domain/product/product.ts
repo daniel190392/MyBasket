@@ -1,4 +1,4 @@
-export type ProductCategory = 'food' | 'drinks' | 'dairy';
+export type ProductCategory = 'food' | 'drinks' | 'dairy' | 'other';
 
 export type MeasureUnit = 'g' | 'kg' | 'ml' | 'l';
 
