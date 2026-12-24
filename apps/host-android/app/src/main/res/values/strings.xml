@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">MyBasket</string>
+    <!-- Overrides the AppCompat label of the native header back button: the app is in Spanish. -->
+    <string name="abc_action_bar_up_description">Volver</string>
 </resources>
