@@ -8,6 +8,7 @@ import {
   borderRadius,
   borderWidth,
   colors,
+  iconButtonSize,
   iconSize,
   spacing,
   textPresets,
@@ -95,15 +96,13 @@ export function ProductRow({
             accessibilityRole="button"
             accessibilityLabel={favorite.accessibilityLabel}
             accessibilityState={{ selected: favorite.isFavorite }}
-            hitSlop={spacing.md}
+            style={[styles.star, favorite.isFavorite && styles.starOn]}
             onPress={favorite.onPress}
           >
             <PIcon
               name="star"
               size={iconSize.lg}
-              color={
-                favorite.isFavorite ? colors.primaryText : colors.textMuted
-              }
+              color={colors.primaryText}
               filled={favorite.isFavorite}
             />
           </Pressable>
@@ -126,6 +125,17 @@ const styles = StyleSheet.create({
     backgroundColor: colors.softHighlight,
     borderWidth: borderWidth.thick,
     borderColor: colors.primaryText,
+  },
+  // Filled and on a tint, or only outlined: not the color alone.
+  star: {
+    width: iconButtonSize,
+    height: iconButtonSize,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: borderRadius.md,
+  },
+  starOn: {
+    backgroundColor: colors.softHighlight,
   },
   row: {
     width: '100%',

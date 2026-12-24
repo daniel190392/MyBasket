@@ -1,15 +1,9 @@
 import { act, waitFor } from '@testing-library/react-native';
 
-import {
-  NOW,
-  buildProduct,
-} from '../../domain/product/__tests__/fixtures';
+import { NOW, buildProduct } from '../../domain/product/__tests__/fixtures';
 import { InMemoryProductRepository } from '../../testing/InMemoryProductRepository';
 import { pinTodayTo } from '../../testing/fixedToday';
-import {
-  renderProducts,
-  repositoryError,
-} from '../../testing/renderProducts';
+import { renderProducts, repositoryError } from '../../testing/renderProducts';
 
 import type { ProductDraft } from '../../domain/product/product';
 
@@ -122,61 +116,11 @@ describe('removeProducts', () => {
     repository.failNext('remove', repositoryError('offline'));
 
     await act(async () => {
-      await expect(result.current.removeProducts(['a'])).rejects.toMatchObject(
-        { code: 'offline' }
-      );
+      await expect(result.current.removeProducts(['a'])).rejects.toMatchObject({
+        code: 'offline',
+      });
     });
 
     expect(ids(result.current.products)).toEqual(['a', 'b']);
-  });
-});
-
-describe('toggleFavorite', () => {
-  const favoriteOf = (
-    list: { id: string; isFavorite: boolean }[],
-    id: string
-  ) => list.find((product) => product.id === id)?.isFavorite;
-
-  it('flips the star before the repository answers', async () => {
-    const repository = createRepository();
-    const { result } = await renderReady(repository);
-    const answer = repository.holdNext('setFavorite');
-
-    act(() => result.current.toggleFavorite?.('a'));
-
-    expect(favoriteOf(result.current.products, 'a')).toBe(true);
-
-    await act(async () => {
-      answer.resolve();
-    });
-    expect(favoriteOf(result.current.products, 'a')).toBe(true);
-  });
-
-  it('loads the list again when the repository rejects the change', async () => {
-    const repository = createRepository();
-    const { result } = await renderReady(repository);
-    repository.failNext('setFavorite', repositoryError('offline'));
-
-    act(() => result.current.toggleFavorite?.('a'));
-
-    await waitFor(() =>
-      expect(favoriteOf(result.current.products, 'a')).toBe(false)
-    );
-  });
-
-  it('is missing when the repository cannot store favorites', async () => {
-    const repository = createRepository();
-    const withoutFavorites = {
-      list: repository.list.bind(repository),
-      create: repository.create.bind(repository),
-      updateQuantities: repository.updateQuantities.bind(repository),
-      remove: repository.remove.bind(repository),
-    };
-
-    const { result } = await renderReady(
-      withoutFavorites as unknown as InMemoryProductRepository
-    );
-
-    expect(result.current.toggleFavorite).toBeUndefined();
   });
 });

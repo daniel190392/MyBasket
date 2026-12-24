@@ -8,6 +8,7 @@ import React, {
 } from 'react';
 import { AppState } from 'react-native';
 
+import { FavoritesProvider } from './FavoritesProvider';
 import { useProductChanges } from './useProductChanges';
 import { useProductList } from './useProductList';
 import { useToday } from './useToday';
@@ -90,8 +91,6 @@ interface ProductsContextValue {
     productIds: string[],
     onProgress: (removed: number) => void
   ) => Promise<void>;
-  // Missing when favorites are not supported: screens offer no star then.
-  toggleFavorite?: (productId: string) => void;
   // Leaves a confirmation for the list. It is not shown at once: the screen
   // that posts it is still on top, and the list takes it when it comes back.
   postNotice: (notice: ListNotice) => void;
@@ -137,10 +136,9 @@ export function ProductsProvider({
     removeProducts,
     removeExpiredProduct,
     removeExpiredProducts,
-    toggleFavorite,
   } = useProductChanges(
     repository,
-    { products, setProducts, refresh, reload },
+    { setProducts, refresh },
     { setProducts: expiredList.setProducts, refresh: expiredList.refresh },
     today
   );
@@ -238,7 +236,6 @@ export function ProductsProvider({
       hasExpired,
       removeExpiredProduct,
       removeExpiredProducts,
-      toggleFavorite,
       postNotice,
       takeNotice,
     }),
@@ -266,7 +263,6 @@ export function ProductsProvider({
       hasExpired,
       removeExpiredProduct,
       removeExpiredProducts,
-      toggleFavorite,
       postNotice,
       takeNotice,
     ]
@@ -274,7 +270,7 @@ export function ProductsProvider({
 
   return (
     <ProductsContext.Provider value={value}>
-      {children}
+      <FavoritesProvider repository={repository}>{children}</FavoritesProvider>
     </ProductsContext.Provider>
   );
 }

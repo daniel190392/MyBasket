@@ -1,4 +1,9 @@
-import type { Product, ProductDraft } from 'feature-home';
+import type {
+  Favorite,
+  FavoriteDetail,
+  Product,
+  ProductDraft,
+} from 'feature-home';
 
 // The product as the backend sends it. `packaging`, `category` and
 // `sizeUnit` are free text there, while the home works with closed sets.
@@ -66,7 +71,9 @@ function toQuantity(backendProduct: BackendProduct): Quantity {
 }
 
 // What the backend takes to create a product.
-export type BackendProductDraft = Omit<BackendProduct, 'productId'>;
+export type BackendProductDraft = Omit<BackendProduct, 'productId'> & {
+  favorite?: boolean;
+};
 
 export function toBackendDraft(draft: ProductDraft): BackendProductDraft {
   const { count, packaging, content } = draft.quantity;
@@ -78,10 +85,10 @@ export function toBackendDraft(draft: ProductDraft): BackendProductDraft {
     ...(draft.barcode && { barcode: draft.barcode }),
     ...(packaging && { packaging }),
     ...(content && { size: content.size, sizeUnit: content.unit }),
+    ...(draft.favorite && { favorite: true }),
   };
 }
 
-// The backend has no favorites yet, so no product comes back as one.
 export function toProduct(backendProduct: BackendProduct): Product {
   return {
     id: backendProduct.productId,
@@ -89,7 +96,51 @@ export function toProduct(backendProduct: BackendProduct): Product {
     category: toCategory(backendProduct.category),
     quantity: toQuantity(backendProduct),
     expirationDate: backendProduct.expirationDate,
-    isFavorite: false,
     ...(backendProduct.barcode && { barcode: backendProduct.barcode }),
+  };
+}
+
+// A favorite as the backend lists it: the detail it was saved with plus the
+// stock computed from the items that share its barcode.
+export type BackendFavorite = {
+  barcode: string;
+  name: string;
+  packaging?: string;
+  size?: number;
+  sizeUnit?: string;
+  category?: string;
+  totalStock: number;
+  nearestExpiration?: string;
+  expired: boolean;
+};
+
+export function toFavorite(favorite: BackendFavorite): Favorite {
+  const packaging = toPackaging(favorite.packaging);
+  const content = toContent(favorite.size, favorite.sizeUnit);
+  return {
+    barcode: favorite.barcode,
+    name: favorite.name,
+    ...(favorite.category && { category: toCategory(favorite.category) }),
+    ...(packaging && { packaging }),
+    ...(content && { content }),
+    totalStock: favorite.totalStock,
+    ...(favorite.nearestExpiration && {
+      nearestExpiration: favorite.nearestExpiration,
+    }),
+    isExpired: favorite.expired,
+  };
+}
+
+export function toBackendFavorite({
+  name,
+  category,
+  packaging,
+  content,
+}: FavoriteDetail) {
+  return {
+    name,
+    ...(category && { category }),
+    ...(packaging && { packaging }),
+    ...(content && { size: content.size, sizeUnit: content.unit }),
   };
 }

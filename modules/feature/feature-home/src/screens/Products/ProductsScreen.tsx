@@ -6,6 +6,7 @@ import { PFab, PToast, controlHeight, colors, spacing } from 'ui-components';
 import { useProducts } from '../../state/ProductsProvider';
 import { homeStrings } from '../strings';
 import { CategoryFilter } from './CategoryFilter';
+import { FavoritesNoticeBanner } from './FavoritesNoticeBanner';
 import { ProductList } from './ProductList';
 import { ProductSearchField } from './ProductSearchField';
 import { ProductsHeader } from './ProductsHeader';
@@ -56,6 +57,7 @@ export function ProductsScreen({
           category={filter.category}
           onCategoryPress={(category) => changeFilter({ category })}
         />
+        <FavoritesNoticeBanner />
         <ProductList
           searchedTerm={searchedTerm}
           highlightedId={highlightedId}

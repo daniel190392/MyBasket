@@ -44,7 +44,6 @@ describe('createApiProductRepository', () => {
           content: { size: 1, unit: 'l' },
         },
         expirationDate: '2026-12-01',
-        isFavorite: false,
       },
     ]);
   });
@@ -121,7 +120,7 @@ describe('createApiProductRepository', () => {
       },
     });
     expect(product).toEqual(
-      expect.objectContaining({ id: 'b2', name: 'Rice', isFavorite: false })
+      expect.objectContaining({ id: 'b2', name: 'Rice' })
     );
   });
 
@@ -266,9 +265,56 @@ describe('createApiProductRepository', () => {
     );
   });
 
-  it('offers no favorites because the backend cannot store them', () => {
-    const { apiClient } = createApiClientReturning({ products: [] });
+  it('lists the favorites of the day with their stock', async () => {
+    const { apiClient, request } = createApiClientReturning({
+      favorites: [
+        {
+          barcode: '08410000000013',
+          name: 'Milk',
+          packaging: 'Bottle',
+          size: 1,
+          sizeUnit: 'L',
+          totalStock: 5,
+          nearestExpiration: '2027-01-01',
+          expired: false,
+        },
+      ],
+    });
 
-    expect(createApiProductRepository(apiClient).setFavorite).toBeUndefined();
+    const favorites =
+      await createApiProductRepository(apiClient).favorites!.list('2026-12-24');
+
+    expect(request).toHaveBeenCalledWith('/favorites?today=2026-12-24');
+    expect(favorites).toEqual([
+      {
+        barcode: '08410000000013',
+        name: 'Milk',
+        packaging: 'bottle',
+        content: { size: 1, unit: 'l' },
+        totalStock: 5,
+        nearestExpiration: '2027-01-01',
+        isExpired: false,
+      },
+    ]);
+  });
+
+  it('adds and removes a favorite by its barcode', async () => {
+    const { apiClient, request } = createApiClientReturning(undefined);
+    const { favorites } = createApiProductRepository(apiClient);
+
+    await favorites!.add({
+      barcode: '08410000000013',
+      name: 'Milk',
+      content: { size: 1, unit: 'l' },
+    });
+    await favorites!.remove('08410000000013');
+
+    expect(request.mock.calls).toEqual([
+      [
+        '/favorites/08410000000013',
+        { method: 'PUT', body: { name: 'Milk', size: 1, sizeUnit: 'l' } },
+      ],
+      ['/favorites/08410000000013', { method: 'DELETE' }],
+    ]);
   });
 });

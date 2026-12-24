@@ -21,8 +21,10 @@ export const homeStrings = {
   expiringSoonSection: 'Por caducar',
   restSection: 'Resto de la despensa',
   addProductButton: 'Añadir',
-  addFavoriteLabel: 'Marcar como favorito',
-  removeFavoriteLabel: 'Quitar de favoritos',
+  addFavoriteLabel: (name: string) => `Marcar como favorito, ${name}`,
+  removeFavoriteLabel: (name: string) => `Quitar de favoritos, ${name}`,
+  favoriteAdded: 'Marcado como favorito',
+  favoriteRemoved: 'Quitado de favoritos',
   noResults: 'No hay productos que coincidan',
   noSearchResults: (term: string) =>
     `No hay productos que coincidan con «${term}»`,
@@ -265,4 +267,19 @@ export const expirationLabels = {
   inDays: (days: number) => `Caduca en ${days} días`,
   inMonths: (months: number) =>
     `Caduca en ${months} ${months === 1 ? 'mes' : 'meses'}`,
+};
+
+export const favoriteStrings = {
+  field: 'Marcar como favorito',
+  fieldHint: 'Se verá en Favoritos',
+  fieldWithoutBarcode: 'Escanea el código para poder marcarlo como favorito',
+  fieldAlreadyKept: 'Ya está en Favoritos',
+  limit:
+    'Has llegado al límite de 50 favoritos. Quita alguno para marcar otro.',
+  failed: (action: 'add' | 'remove', code: string) => {
+    const what = `No se pudo ${action === 'add' ? 'marcar' : 'quitar'} el favorito.`;
+    if (code === 'offline') return `Sin conexión. ${what}`;
+    if (code === 'server') return `El servidor no responde. ${what}`;
+    return `${what} Inténtalo de nuevo.`;
+  },
 };

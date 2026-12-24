@@ -24,10 +24,6 @@ describe('toProduct', () => {
     );
   });
 
-  it('never marks a product as favorite', () => {
-    expect(toProduct(backendProduct).isFavorite).toBe(false);
-  });
-
   it('reads the barcode of a product that has one', () => {
     expect(
       toProduct({ ...backendProduct, barcode: '04006381333931' }).barcode

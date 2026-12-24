@@ -167,7 +167,7 @@ export function HomeNavigator({
               {() => (
                 <HomeTabs
                   onMenuPress={onMenuPress}
-                  hasFavorites={productRepository.setFavorite !== undefined}
+                  hasFavorites={productRepository.favorites !== undefined}
                 />
               )}
             </Stack.Screen>
