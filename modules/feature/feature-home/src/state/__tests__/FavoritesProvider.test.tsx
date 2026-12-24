@@ -100,4 +100,29 @@ describe('FavoritesProvider', () => {
     );
     expect(result.current.isFavorite(RICE.barcode)).toBe(true);
   });
+
+  it('ignores a read that answers after a newer one', async () => {
+    const repository = new InMemoryProductRepository({
+      delayMs: 0,
+      favorites: [],
+    });
+    const kept = { ...RICE, totalStock: 1, isExpired: false };
+    const list = jest.spyOn(repository.favorites, 'list');
+    const { result } = await renderFavorites(repository);
+    let answerOld = (_: (typeof kept)[]) => {};
+    list
+      .mockImplementationOnce(
+        () => new Promise((resolve) => (answerOld = resolve))
+      )
+      .mockResolvedValueOnce([kept]);
+
+    await act(async () => {
+      const old = result.current.refresh();
+      await result.current.refresh();
+      answerOld([]);
+      await old;
+    });
+
+    expect(result.current.items).toEqual([kept]);
+  });
 });

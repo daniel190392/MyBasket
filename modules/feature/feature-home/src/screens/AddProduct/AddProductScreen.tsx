@@ -47,6 +47,7 @@ import { useFormSheets } from './useFormSheets';
 import { useKeyboardRoom } from './useKeyboardRoom';
 
 import type { BarcodeScanner } from '../../ports/BarcodeScanner';
+import type { FavoriteDetail } from '../../domain/product/favorite';
 import type { DatePicker } from '../../ports/DatePicker';
 
 type AddProductScreenProps = {
@@ -55,12 +56,15 @@ type AddProductScreenProps = {
   barcodeScanner?: BarcodeScanner;
   // Without one (no calendar on this host) the date is only typed.
   datePicker?: DatePicker;
+  // The detail of a product already known, to add another item of it.
+  prefill?: FavoriteDetail;
 };
 
 export function AddProductScreen({
   onProductAdded,
   barcodeScanner,
   datePicker,
+  prefill,
 }: AddProductScreenProps) {
   const [isScanning, setIsScanning] = useState(false);
   // Read once per visit: the form is not open across midnight in practice.
@@ -82,7 +86,7 @@ export function AddProductScreen({
     submit,
     isFavoriteChosen,
     toggleFavorite,
-  } = useAddProductForm(onProductAdded, showFirstError);
+  } = useAddProductForm(onProductAdded, showFirstError, prefill);
   // Read again only when the date changes, so the box does not flip by itself.
   const warning = useMemo(
     () => expiryWarning(values.expirationDate, new Date()),

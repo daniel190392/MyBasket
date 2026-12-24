@@ -105,3 +105,31 @@ describe('AddProductScreen favorite', () => {
     ).toMatchObject({ selected: false });
   });
 });
+
+describe('AddProductScreen for a product already known', () => {
+  it('opens filled with its detail, already a favorite', async () => {
+    const barcode = '08410000000020';
+    const screen = render(
+      <ProductsProvider
+        repository={
+          new InMemoryProductRepository({
+            delayMs: 0,
+            favorites: [{ barcode, name: 'Leche' }],
+          })
+        }
+      >
+        <AddProductScreen
+          onProductAdded={() => {}}
+          prefill={{ barcode, name: 'Leche', packaging: 'bottle' }}
+        />
+      </ProductsProvider>
+    );
+
+    await waitFor(() =>
+      screen.getByLabelText('Marcar como favorito, Ya está en Favoritos')
+    );
+    expect(
+      screen.getByLabelText('Nombre del producto, obligatorio').props.value
+    ).toBe('Leche');
+  });
+});

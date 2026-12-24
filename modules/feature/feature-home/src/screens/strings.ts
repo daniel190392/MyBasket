@@ -11,7 +11,6 @@ export const homeStrings = {
   productsTab: 'Despensa',
   favoritesTab: 'Favoritos',
   addProductTitle: 'Añadir producto',
-  placeholderCaption: 'Pantalla en construcción',
   productsTitle: 'Mi Despensa',
   searchPlaceholder: 'Buscar producto',
   // The field has no visible label: the screen reader must not depend on the hint.

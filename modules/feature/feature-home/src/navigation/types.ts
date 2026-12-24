@@ -1,5 +1,7 @@
 import type { NavigatorScreenParams } from '@react-navigation/native';
 
+import type { FavoriteDetail } from '../domain/product/favorite';
+
 export type HomeTabParamList = {
   Products: undefined;
   Favorites: undefined;
@@ -8,6 +10,7 @@ export type HomeTabParamList = {
 
 export type HomeStackParamList = {
   Tabs: NavigatorScreenParams<HomeTabParamList>;
-  AddProduct: undefined;
+  // With a favorite, the form opens filled with its detail.
+  AddProduct: { prefill?: FavoriteDetail } | undefined;
   EditProducts: undefined;
 };

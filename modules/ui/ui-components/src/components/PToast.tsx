@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   AccessibilityInfo,
   Animated,
+  Pressable,
   StyleSheet,
   Text,
   ViewProps,
@@ -10,11 +11,13 @@ import {
 import {
   borderRadius,
   colors,
+  controlHeight,
   iconSize,
   motion,
   shadows,
   spacing,
   textPresets,
+  typography,
 } from '../theme';
 import { IconName } from './iconShapes';
 import { PIcon } from './PIcon';
@@ -35,21 +38,28 @@ type PToastOwnProps = Omit<ViewProps, 'children'> & {
   messageId?: string | number;
   /** Called when the time is up, so the owner clears `message`. */
   onHide: () => void;
+  /** An action such as "Deshacer". It goes with `onActionPress`. */
+  actionLabel?: string;
+  onActionPress?: () => void;
 };
 
 export type PToastProps = PToastOwnProps & PToastVariantProps;
 
 const SUCCESS_ICON: IconName = 'checkCircle';
 const INFO_ICON: IconName = 'info';
+// A screen reader user has to hear the message and then reach the action.
+const SCREEN_READER_TIME_FACTOR = 3;
 
-// Success confirmation that hides itself. It never takes touches or focus, and
-// placing it is left to the consumer through `style`.
+// Success confirmation that hides itself. Without an action it never takes
+// touches or focus. Placing it is left to the consumer through `style`.
 export function PToast({
   message,
   messageId,
   onHide,
   variant = 'success',
   icon,
+  actionLabel,
+  onActionPress,
   style,
   ...rest
 }: PToastProps) {
@@ -81,7 +91,9 @@ export function PToast({
     }
 
     setShownMessage(message);
-    AccessibilityInfo.announceForAccessibility(message);
+    AccessibilityInfo.announceForAccessibility(
+      actionLabel ? `${message}. ${actionLabel} disponible` : message
+    );
 
     opacity.setValue(motion.opacity.hidden);
     offset.setValue(reduceMotion.current ? 0 : motion.distance.enter);
@@ -108,17 +120,30 @@ export function PToast({
       }
     };
     // Android users can ask for more time to read; iOS returns the same value.
-    AccessibilityInfo.getRecommendedTimeoutMillis(motion.duration.toast).then(
-      scheduleHide,
-      () => scheduleHide(motion.duration.toast)
-    );
+    const readFor = (duration: number) =>
+      AccessibilityInfo.getRecommendedTimeoutMillis(duration).then(
+        scheduleHide,
+        () => scheduleHide(duration)
+      );
+    if (actionLabel) {
+      AccessibilityInfo.isScreenReaderEnabled().then(
+        (isEnabled) =>
+          readFor(
+            motion.duration.toastAction *
+              (isEnabled ? SCREEN_READER_TIME_FACTOR : 1)
+          ),
+        () => readFor(motion.duration.toastAction)
+      );
+    } else {
+      readFor(motion.duration.toast);
+    }
 
     return () => {
       isStale = true;
       if (timer !== undefined) clearTimeout(timer);
       enter.stop();
     };
-  }, [message, messageId, opacity, offset, reduceMotion]);
+  }, [message, messageId, actionLabel, opacity, offset, reduceMotion]);
 
   if (shownMessage === null) {
     return null;
@@ -127,10 +152,11 @@ export function PToast({
   return (
     <Animated.View
       {...rest}
-      pointerEvents="none"
-      // Announced once above; hidden so it is not read or focused again.
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
+      pointerEvents={actionLabel ? 'box-none' : 'none'}
+      // Announced once above; hidden so it is not read or focused again, unless
+      // there is an action to reach.
+      accessibilityElementsHidden={!actionLabel}
+      importantForAccessibility={actionLabel ? 'auto' : 'no-hide-descendants'}
       style={[
         styles.container,
         style,
@@ -142,7 +168,18 @@ export function PToast({
         size={iconSize.md}
         color={colors.toastText}
       />
-      <Text style={styles.text}>{shownMessage}</Text>
+      <Text style={[styles.text, actionLabel && styles.textWithAction]}>
+        {shownMessage}
+      </Text>
+      {actionLabel && (
+        <Pressable
+          accessibilityRole="button"
+          onPress={onActionPress}
+          style={styles.action}
+        >
+          <Text style={styles.actionText}>{actionLabel}</Text>
+        </Pressable>
+      )}
     </Animated.View>
   );
 }
@@ -182,6 +219,21 @@ const styles = StyleSheet.create({
   text: {
     ...textPresets.body,
     flexShrink: 1,
+    color: colors.toastText,
+  },
+  textWithAction: {
+    flex: 1,
+  },
+  action: {
+    minWidth: controlHeight.md,
+    minHeight: controlHeight.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  actionText: {
+    ...textPresets.body,
+    fontWeight: typography.weights.bold,
+    textDecorationLine: 'underline',
     color: colors.toastText,
   },
 });

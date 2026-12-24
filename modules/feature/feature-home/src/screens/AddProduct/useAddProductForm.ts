@@ -12,6 +12,7 @@ import { useFavorites } from '../../state/FavoritesProvider';
 import { useProducts } from '../../state/ProductsProvider';
 import { addProductStrings, expiredStrings } from '../strings';
 
+import type { FavoriteDetail } from '../../domain/product/favorite';
 import type { ProductDraft } from '../../domain/product/product';
 import type { ProductErrorCode } from '../../domain/repository/ProductRepositoryError';
 import type {
@@ -39,15 +40,34 @@ const INITIAL_STATE: ProductFormState = {
   editedFields: {},
 };
 
+// The form for another item of a product already known.
+function initialState(prefill?: FavoriteDetail): ProductFormState {
+  if (!prefill) return INITIAL_STATE;
+  const { barcode, name, category, packaging, content } = prefill;
+  return {
+    ...INITIAL_STATE,
+    values: {
+      ...INITIAL_VALUES,
+      barcode,
+      name,
+      category: category ?? INITIAL_VALUES.category,
+      packaging: packaging ?? null,
+      contentSizeText: content ? String(content.size) : '',
+      contentUnit: content?.unit ?? null,
+    },
+  };
+}
+
 export function useAddProductForm(
   onProductAdded: () => void,
-  onInvalid: (errors: ProductFormErrors) => void
+  onInvalid: (errors: ProductFormErrors) => void,
+  prefill?: FavoriteDetail
 ) {
   const { addProduct, postNotice } = useProducts();
   const { remember, showLimit } = useFavorites();
   // The code the star was turned on for: another code starts with it off.
   const [favoriteBarcode, setFavoriteBarcode] = useState<string | null>(null);
-  const [{ values, errors }, setForm] = useState(INITIAL_STATE);
+  const [{ values, errors }, setForm] = useState(() => initialState(prefill));
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitErrorCode, setSubmitErrorCode] =
     useState<ProductErrorCode | null>(null);
