@@ -1,5 +1,6 @@
 import React from 'react';
-import { fireEvent, render, waitFor } from '@testing-library/react-native';
+import { FlatList } from 'react-native';
+import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { NOW, buildProduct } from '../../../domain/product/__tests__/fixtures';
@@ -93,7 +94,9 @@ describe('FavoritesScreen', () => {
 
     await waitFor(() => screen.getByText('Yogur'));
 
-    expect(screen.getByLabelText('Yogur, caducado, favorito')).toBeTruthy();
+    expect(
+      screen.getByLabelText(/^Yogur, caducado, favorito, Todo su stock caducó/)
+    ).toBeTruthy();
     expect(screen.getByLabelText('Arroz, sin stock, favorito')).toBeTruthy();
     expect(
       screen.getByLabelText(/^Leche, Botella 1 l, 5 unidades, .*, favorito$/)
@@ -174,5 +177,36 @@ describe('FavoritesScreen', () => {
     await waitFor(() => screen.getByText('Añadir lote'));
     await waitFor(() => screen.getByText(/^\d+ /));
     expect(screen.onAddLot).not.toHaveBeenCalled();
+  });
+
+  it('does not claim there are none when a later read fails', async () => {
+    const repository = createRepository([]);
+    const screen = renderScreen(repository);
+    await waitFor(() => screen.getByText('Aún no tienes favoritos'));
+    repository.failNext('listFavorites', repositoryError('offline'));
+
+    await act(async () => {
+      screen.UNSAFE_getByType(FlatList).props.refreshControl.props.onRefresh();
+    });
+
+    expect(screen.queryByText('Aún no tienes favoritos')).toBeNull();
+    expect(
+      screen.getByText('Sin conexión. No se pudieron cargar tus favoritos.')
+    ).toBeTruthy();
+  });
+
+  it('adds an item from the panel once it is gone', async () => {
+    const screen = renderScreen(createRepository([MILK]));
+    await waitFor(() => screen.getByLabelText(REMOVE_MILK));
+    fireEvent.press(screen.getByLabelText(/^Leche, Botella/));
+    await waitFor(() => screen.getByText('Añadir lote'));
+
+    fireEvent.press(screen.getByText('Añadir lote'));
+
+    await waitFor(() =>
+      expect(screen.onAddLot).toHaveBeenCalledWith(
+        expect.objectContaining({ barcode: MILK.barcode })
+      )
+    );
   });
 });

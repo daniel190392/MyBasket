@@ -16,6 +16,7 @@ export const favoritesTabStrings = {
   removed: 'Quitado de favoritos',
   undo: 'Deshacer',
   retry: 'Reintentar',
+  offlineWithData: 'Sin conexión. Mostrando los últimos datos.',
   close: 'Cerrar',
   addLot: 'Añadir lote',
   loadingLots: 'Cargando lotes',

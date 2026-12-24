@@ -15,6 +15,7 @@ import {
   PIconButton,
   PToast,
   colors,
+  connectionErrorCopy,
   iconSize,
   spacing,
   textPresets,
@@ -54,6 +55,8 @@ export function FavoritesScreen({
     useFavoritesScreen();
   const { items, loadError } = favorites;
   const now = useNow(items);
+  // A failed read with nothing to show is an error, never "no favorites".
+  const hasNothing = items === null || items.length === 0;
   const [openFavorite, setOpenFavorite] = useState<Favorite | null>(null);
   const [isPulling, setIsPulling] = useState(false);
   // Where the screen reader goes back to, and the form to open, once the panel
@@ -104,7 +107,7 @@ export function FavoritesScreen({
         {items === null && loadError === null && <ListSkeleton />}
 
         {/* Never "no favorites": nothing is known yet. */}
-        {items === null && loadError !== null && (
+        {hasNothing && loadError !== null && (
           <View style={styles.centered}>
             <PBanner
               variant="danger"
@@ -119,18 +122,29 @@ export function FavoritesScreen({
           </View>
         )}
 
-        {items !== null && loadError !== null && (
+        {!hasNothing && loadError !== null && (
           <View style={styles.refreshBanner}>
-            <ListError
-              code={loadError}
-              hasProducts
-              isRetrying={isReloading}
-              onRetryPress={reload}
-            />
+            {loadError === 'offline' ? (
+              <PBanner
+                variant="warning"
+                icon={connectionErrorCopy.icon}
+                message={favoritesTabStrings.offlineWithData}
+                actionLabel={favoritesTabStrings.retry}
+                onActionPress={reload}
+                isActionLoading={isReloading}
+              />
+            ) : (
+              <ListError
+                code={loadError}
+                hasProducts
+                isRetrying={isReloading}
+                onRetryPress={reload}
+              />
+            )}
           </View>
         )}
 
-        {items !== null && (
+        {items !== null && !(hasNothing && loadError !== null) && (
           <FlatList
             data={items}
             keyExtractor={(favorite) => favorite.barcode}

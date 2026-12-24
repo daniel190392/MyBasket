@@ -72,6 +72,9 @@ export function FavoritesProvider({
   const [pending, setPending] = useState<Record<string, Pending>>({});
   const [notice, setNotice] = useState<FavoritesNotice | null>(null);
   const writes = useRef(0);
+  // Only the latest read counts: an older one may answer after it, with
+  // another day or with less than what is saved now.
+  const reads = useRef(0);
   // The last tap of each barcode, to drop the failure of one already undone.
   const taps = useRef(new Map<string, number>());
   // The writes of one barcode go one after another, in the order tapped.
@@ -82,19 +85,22 @@ export function FavoritesProvider({
     setSaved((current) => current && new Set(current).add(barcode));
   }, []);
 
-  const refresh = useCallback(async () => {
+  const refresh = useCallback(async (): Promise<void> => {
     if (!favorites) return;
+    reads.current += 1;
+    const readNumber = reads.current;
     const writesBefore = writes.current;
     try {
       const read = await favorites.list(today);
-      // A write during the read may not be in this answer.
-      if (writes.current !== writesBefore) return;
+      if (readNumber !== reads.current) return;
+      // A write during the read may not be in this answer: ask again.
+      if (writes.current !== writesBefore) return await refresh();
       setList(read);
       setSaved(new Set(read.map(({ barcode }) => barcode)));
       setLoadError(null);
     } catch (error) {
       // What was read stays.
-      setLoadError(productErrorCode(error));
+      if (readNumber === reads.current) setLoadError(productErrorCode(error));
     }
   }, [favorites, today]);
 

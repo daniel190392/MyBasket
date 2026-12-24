@@ -4,10 +4,11 @@ import { useFavorites } from '../../state/FavoritesProvider';
 
 import type { Product } from '../../domain/product/product';
 
-type Lots =
+type Lots = { barcode?: string } & (
   | { status: 'loading' }
   | { status: 'error' }
-  | { status: 'ready'; lots: Product[] };
+  | { status: 'ready'; lots: Product[] }
+);
 
 // The items of the product whose panel is open. Read each time it opens.
 export function useLots(barcode: string | null) {
@@ -18,10 +19,10 @@ export function useLots(barcode: string | null) {
   useEffect(() => {
     if (barcode === null) return;
     let isStale = false;
-    setState({ status: 'loading' });
+    setState({ status: 'loading', barcode });
     listLots(barcode).then(
-      (lots) => !isStale && setState({ status: 'ready', lots }),
-      () => !isStale && setState({ status: 'error' })
+      (lots) => !isStale && setState({ status: 'ready', lots, barcode }),
+      () => !isStale && setState({ status: 'error', barcode })
     );
     return () => {
       isStale = true;
@@ -30,5 +31,9 @@ export function useLots(barcode: string | null) {
 
   const retry = useCallback(() => setAttempt((count) => count + 1), []);
 
-  return { ...state, retry };
+  // What was read for another product is never shown under this one.
+  const current: Lots =
+    state.barcode === barcode ? state : { status: 'loading' };
+
+  return { ...current, retry };
 }

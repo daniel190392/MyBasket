@@ -96,10 +96,17 @@ export function ProductRow({
           accessible
           accessibilityRole={onPress ? 'button' : undefined}
           accessibilityHint={accessibilityHint}
-          accessibilityLabel={
+          accessibilityLabel={[
             accessibilityLabel ??
-            productRowAccessibilityLabel(name, quantityLabel, expiration.title)
-          }
+              productRowAccessibilityLabel(
+                name,
+                quantityLabel,
+                expiration.title
+              ),
+            note,
+          ]
+            .filter(Boolean)
+            .join(', ')}
           disabled={!onPress}
           onPress={() => onPress?.(findNodeHandle(infoRef.current))}
           style={styles.info}

@@ -55,5 +55,17 @@ export function useFavoritesScreen() {
 
   const hideToast = useCallback(() => setToast(null), []);
 
-  return { favorites, toast, hideToast, remove, undo, reload, isReloading };
+  // A removal that failed, or was undone elsewhere, is no longer news.
+  const isOutdated =
+    toast?.undo !== undefined && favorites.isFavorite(toast.undo.barcode);
+
+  return {
+    favorites,
+    toast: isOutdated ? null : toast,
+    hideToast,
+    remove,
+    undo,
+    reload,
+    isReloading,
+  };
 }
