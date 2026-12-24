@@ -104,7 +104,10 @@ export function ProductList({
           code={errorCode}
           hasProducts={false}
           isRetrying={isReloading}
-          onRetryPress={retryLoad}
+          onRetryPress={() => {
+            void favorites.refresh();
+            retryLoad();
+          }}
         />
       </View>
     );
@@ -118,7 +121,10 @@ export function ProductList({
             code={refreshErrorCode}
             hasProducts
             isRetrying={isRefreshing}
-            onRetryPress={refresh}
+            onRetryPress={() => {
+              void favorites.refresh();
+              refresh();
+            }}
           />
         </View>
       )}

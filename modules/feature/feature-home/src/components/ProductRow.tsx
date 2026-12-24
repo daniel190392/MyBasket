@@ -1,15 +1,12 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import {
   PBadge,
   PCard,
-  PIcon,
   PIconButton,
   borderRadius,
   borderWidth,
   colors,
-  iconButtonSize,
-  iconSize,
   spacing,
   textPresets,
   tileSize,
@@ -92,20 +89,12 @@ export function ProductRow({
           </View>
         </View>
         {favorite && (
-          <Pressable
-            accessibilityRole="button"
+          <PIconButton
+            icon="star"
+            isSelected={favorite.isFavorite}
             accessibilityLabel={favorite.accessibilityLabel}
-            accessibilityState={{ selected: favorite.isFavorite }}
-            style={[styles.star, favorite.isFavorite && styles.starOn]}
             onPress={favorite.onPress}
-          >
-            <PIcon
-              name="star"
-              size={iconSize.lg}
-              color={colors.primaryText}
-              filled={favorite.isFavorite}
-            />
-          </Pressable>
+          />
         )}
         {removal && (
           <PIconButton
@@ -125,17 +114,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.softHighlight,
     borderWidth: borderWidth.thick,
     borderColor: colors.primaryText,
-  },
-  // Filled and on a tint, or only outlined: not the color alone.
-  star: {
-    width: iconButtonSize,
-    height: iconButtonSize,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: borderRadius.md,
-  },
-  starOn: {
-    backgroundColor: colors.softHighlight,
   },
   row: {
     width: '100%',

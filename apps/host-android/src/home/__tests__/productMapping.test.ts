@@ -93,6 +93,13 @@ describe('toBackendDraft', () => {
     expirationDate: '2026-12-01',
   };
 
+  it('asks to keep the product as a favorite only when chosen', () => {
+    const body = { ...draft, quantity: { count: 1 } };
+
+    expect(toBackendDraft({ ...body, favorite: true }).favorite).toBe(true);
+    expect(toBackendDraft(body)).not.toHaveProperty('favorite');
+  });
+
   it('sends the barcode when the product has one', () => {
     const body = toBackendDraft({
       ...draft,

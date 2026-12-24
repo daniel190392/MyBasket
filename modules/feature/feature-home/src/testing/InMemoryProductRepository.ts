@@ -1,3 +1,5 @@
+import { MAX_FAVORITES } from '../domain/product/favorite';
+
 import type { Favorite, FavoriteDetail } from '../domain/product/favorite';
 import type { Product, ProductDraft } from '../domain/product/product';
 import {
@@ -81,8 +83,6 @@ export const SAMPLE_FAVORITES: FavoriteDetail[] = [
   { barcode: '08410000000020', name: 'Leche entera', category: 'drinks' },
   { barcode: '08410000000037', name: 'Pasta integral', category: 'food' },
 ];
-
-const FAVORITES_LIMIT = 50;
 
 type RepositoryMethod =
   | 'list'
@@ -201,7 +201,7 @@ export class InMemoryProductRepository implements ProductRepository {
   };
 
   private keep(favorite: FavoriteDetail): void {
-    if (!this.kept.has(favorite.barcode) && this.kept.size >= FAVORITES_LIMIT) {
+    if (!this.kept.has(favorite.barcode) && this.kept.size >= MAX_FAVORITES) {
       throw Object.assign(new Error('conflict'), { code: 'conflict' });
     }
     this.kept.set(favorite.barcode, favorite);

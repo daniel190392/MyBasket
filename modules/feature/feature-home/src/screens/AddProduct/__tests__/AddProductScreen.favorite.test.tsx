@@ -12,10 +12,10 @@ const WITHOUT_CODE =
   'Marcar como favorito, Escanea el código para poder marcarlo como favorito';
 const WITH_CODE = 'Marcar como favorito, Se verá en Favoritos';
 
-async function renderForm() {
+async function renderForm(favorites: { barcode: string; name: string }[] = []) {
   const repository = new InMemoryProductRepository({
     delayMs: 0,
-    favorites: [],
+    favorites,
   });
   const create = jest.spyOn(repository, 'create');
   const screen = render(
@@ -82,5 +82,26 @@ describe('AddProductScreen favorite', () => {
 
     await waitFor(() => expect(screen.create).toHaveBeenCalledTimes(2));
     expect(screen.create.mock.calls[1][0].favorite).toBeUndefined();
+  });
+
+  it('keeps the row off and says why with 50 favorites', async () => {
+    const screen = await renderForm(
+      Array.from({ length: 50 }, (_, index) => ({
+        barcode: `0840000000${String(index).padStart(4, '0')}`,
+        name: 'Kept',
+      }))
+    );
+    await scanAndFill(screen);
+
+    fireEvent.press(screen.getByLabelText(WITH_CODE));
+
+    expect(
+      screen.getByText(
+        'Has llegado al límite de 50 favoritos. Quita alguno para marcar otro.'
+      )
+    ).toBeTruthy();
+    expect(
+      screen.getByLabelText(WITH_CODE).props.accessibilityState
+    ).toMatchObject({ selected: false });
   });
 });

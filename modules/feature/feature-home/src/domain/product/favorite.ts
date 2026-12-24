@@ -2,6 +2,9 @@ import type { PackageContent, Packaging, ProductCategory } from './product';
 
 // A favorite is a product the user keeps by its barcode, whether or not there
 // is stock of it. The detail is a copy taken when it was marked.
+// The most a user can keep; the backend refuses one more.
+export const MAX_FAVORITES = 50;
+
 export interface FavoriteDetail {
   // 14-digit GTIN.
   barcode: string;

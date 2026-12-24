@@ -74,4 +74,30 @@ describe('FavoritesProvider', () => {
     );
     expect(result.current.isFavorite(RICE.barcode)).toBe(false);
   });
+
+  it('stays quiet about a failed tap that a later one undid', async () => {
+    const { result, repository } = await renderFavorites();
+    const first = repository.holdNext('addFavorite');
+
+    act(() => result.current.toggle(RICE));
+    act(() => result.current.toggle(RICE));
+    await act(async () => first.reject(repositoryError('offline')));
+
+    expect(result.current.notice).toBeNull();
+    expect(result.current.isFavorite(RICE.barcode)).toBe(false);
+  });
+
+  it('brings the star back when the removal is not saved', async () => {
+    const { result, repository } = await renderFavorites(
+      new InMemoryProductRepository({ delayMs: 0, favorites: [RICE] })
+    );
+    repository.failNext('removeFavorite', repositoryError('server'));
+
+    await act(async () => result.current.toggle(RICE));
+
+    await waitFor(() =>
+      expect(result.current.notice).toMatchObject({ action: 'remove' })
+    );
+    expect(result.current.isFavorite(RICE.barcode)).toBe(true);
+  });
 });

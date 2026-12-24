@@ -110,12 +110,12 @@ Home feature in React Native + TypeScript, built with `react-native-builder-bob`
 
 **Folders (`src/`)**
 - `screens/<Screen>/`: one folder per screen. `domain/`: `product/`, `repository/` and `actions/` (pure functions with Jest tests, `npm test` inside the module). `ports/`: device capabilities the host provides.
-- `state/`: `ProductsProvider` shares the state through context; `useProductList` reads (load, filter, refresh, pages) and `useProductChanges` writes (add, update, remove, favorite).
+- `state/`: `ProductsProvider` shares the state through context; `useProductList` reads (load, filter, refresh, pages) and `useProductChanges` writes (add, update, remove), and `FavoritesProvider` keeps and writes the favorites.
 
 **Data**
-- It comes through a `ProductRepository` port (in `domain/repository/`) that the host passes to `HomeNavigator` as a prop. The in-memory mock lives in `src/testing/` and the host adapts the backend products in `src/home/` (`ApiProductRepository` over `api-client`; favorites are not stored by the backend, so it does not implement the optional `setFavorite`).
+- It comes through a `ProductRepository` port (in `domain/repository/`) that the host passes to `HomeNavigator` as a prop. The in-memory mock lives in `src/testing/` and the host adapts the backend products in `src/home/` (`ApiProductRepository` over `api-client`; including the optional `favorites` over `/favorites`).
 - The list is paginated and filtered by the backend (`GET /products` with `cursor`, `q` and `category`; the end is `nextCursor == null`, never a short page), with infinite scroll and a debounced search.
-- A failed repository call rejects with an error that carries a `code` (`offline`, `unauthorized`, `server`, `not-found`, `conflict`, `unknown`; the `ProductRepositoryError` shape; `conflict` is read as `unknown` until the favorites tasks), which the screens turn into a message; the host adapter maps the `api-client` errors to those codes.
+- A failed repository call rejects with an error that carries a `code` (`offline`, `unauthorized`, `server`, `not-found`, `conflict`, `unknown`; the `ProductRepositoryError` shape; `conflict` is the favorites limit), which the screens turn into a message; the host adapter maps the `api-client` errors to those codes.
 
 - A call that fails with `unauthorized` (an expired session) is seen in one place, `notifyOnUnauthorized`, which wraps the repository inside `HomeNavigator`. If the host passes `onSessionExpired`, the feature shows a `PDialog` `notify` ("Tu sesión caducó", one button, "Iniciar sesión"; outside taps and back do nothing) and the button emits that event. The host answers by signing out (`auth.signOut`), which reuses the `signedOut` host event and takes the user to the login; what was typed is lost.
 

@@ -9,6 +9,7 @@ import React, {
 } from 'react';
 import { AppState } from 'react-native';
 
+import { MAX_FAVORITES } from '../domain/product/favorite';
 import { productErrorCode } from '../domain/repository/ProductRepositoryError';
 import { useToday } from './useToday';
 
@@ -28,6 +29,8 @@ interface FavoritesContextValue {
   // star drawn before that could say the opposite of the truth.
   isLoaded: boolean;
   isFavorite: (barcode: string) => boolean;
+  // No room for one more.
+  isFull: boolean;
   toggle: (favorite: FavoriteDetail) => void;
   // For a favorite saved by another operation (adding a product).
   remember: (barcode: string) => void;
@@ -58,6 +61,8 @@ export function FavoritesProvider({
   const [pending, setPending] = useState<Record<string, Pending>>({});
   const [notice, setNotice] = useState<FavoritesNotice | null>(null);
   const writes = useRef(0);
+  // The last tap of each barcode, to drop the failure of one already undone.
+  const taps = useRef(new Map<string, number>());
   // The writes of one barcode go one after another, in the order tapped.
   const queues = useRef(new Map<string, Promise<void>>());
 
@@ -100,6 +105,7 @@ export function FavoritesProvider({
       const next = !isFavorite(barcode);
       writes.current += 1;
       const version = writes.current;
+      taps.current.set(barcode, version);
       setNotice(null);
       setPending((current) => ({
         ...current,
@@ -126,11 +132,13 @@ export function FavoritesProvider({
           });
         } catch (error) {
           const code = productErrorCode(error);
-          setNotice(
-            next && code === 'conflict'
-              ? { kind: 'limit' }
-              : { kind: 'failed', action: next ? 'add' : 'remove', code }
-          );
+          if (taps.current.get(barcode) === version) {
+            setNotice(
+              next && code === 'conflict'
+                ? { kind: 'limit' }
+                : { kind: 'failed', action: next ? 'add' : 'remove', code }
+            );
+          }
         }
         settle();
       };
@@ -143,11 +151,13 @@ export function FavoritesProvider({
   const showLimit = useCallback(() => setNotice({ kind: 'limit' }), []);
   const clearNotice = useCallback(() => setNotice(null), []);
   const isLoaded = favorites !== undefined && saved !== null;
+  const isFull = (saved?.size ?? 0) >= MAX_FAVORITES;
 
   const value = useMemo(
     () => ({
       isLoaded,
       isFavorite,
+      isFull,
       toggle,
       remember,
       notice,
@@ -158,6 +168,7 @@ export function FavoritesProvider({
     [
       isLoaded,
       isFavorite,
+      isFull,
       toggle,
       remember,
       notice,

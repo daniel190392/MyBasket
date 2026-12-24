@@ -1,5 +1,11 @@
-import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import React, { useState } from 'react';
+import {
+  AccessibilityInfo,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import {
   PIcon,
   borderRadius,
@@ -28,7 +34,9 @@ export function FavoriteField({
   isChosen,
   onToggle,
 }: FavoriteFieldProps) {
-  const { isLoaded, isFavorite } = useFavorites();
+  const { isLoaded, isFavorite, isFull } = useFavorites();
+  // Set by a tap with no room left: the reason shows under the row.
+  const [wasRefused, setWasRefused] = useState(false);
   if (!isLoaded) return null;
 
   const isKept = barcode !== null && isFavorite(barcode);
@@ -43,28 +51,46 @@ export function FavoriteField({
   const color = barcode === null ? colors.textDisabled : colors.primaryText;
 
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`${favoriteStrings.field}, ${hint}`}
-      accessibilityState={{ selected: isOn, disabled: isDisabled }}
-      disabled={isDisabled}
-      onPress={onToggle}
-      style={[styles.row, isOn && styles.rowOn]}
-    >
-      <View style={styles.star}>
-        <PIcon name="star" size={iconSize.lg} color={color} filled={isOn} />
-      </View>
-      <View style={styles.texts}>
-        <Text style={[styles.title, barcode === null && styles.titleOff]}>
-          {favoriteStrings.field}
-        </Text>
-        <Text style={styles.hint}>{hint}</Text>
-      </View>
-    </Pressable>
+    <View style={styles.field}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${favoriteStrings.field}, ${hint}`}
+        accessibilityState={{ selected: isOn, disabled: isDisabled }}
+        disabled={isDisabled}
+        onPress={() => {
+          if (isFull && !isChosen) {
+            setWasRefused(true);
+            AccessibilityInfo.announceForAccessibility(favoriteStrings.limit);
+            return;
+          }
+          onToggle();
+        }}
+        style={[styles.row, isOn && styles.rowOn]}
+      >
+        <View style={styles.star}>
+          <PIcon name="star" size={iconSize.lg} color={color} filled={isOn} />
+        </View>
+        <View style={styles.texts}>
+          <Text style={[styles.title, barcode === null && styles.titleOff]}>
+            {favoriteStrings.field}
+          </Text>
+          <Text style={styles.hint}>{hint}</Text>
+        </View>
+      </Pressable>
+      {wasRefused && isFull && !isDisabled && (
+        <Text style={styles.limit}>{favoriteStrings.limit}</Text>
+      )}
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  field: {
+    gap: spacing.xs,
+  },
+  limit: {
+    ...textPresets.caption,
+  },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
