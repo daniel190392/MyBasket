@@ -22,8 +22,9 @@ export interface POption<Value extends string = string> {
   icon?: IconName;
 }
 
-export interface POptionListProps<Value extends string = string>
-  extends ViewProps {
+export interface POptionListProps<
+  Value extends string = string,
+> extends ViewProps {
   options: readonly POption<Value>[];
   /** `null`: none is marked. */
   selectedValue: Value | null;
@@ -44,36 +45,38 @@ export function POptionList<Value extends string = string>({
       {options.map(({ value, label, icon }, index) => {
         const isSelected = value === selectedValue;
         return (
-          <Pressable
-            key={value}
-            accessibilityRole="radio"
-            accessibilityLabel={label}
-            accessibilityState={{ checked: isSelected }}
-            onPress={() => onSelect(value)}
-            style={({ pressed }) => [
-              styles.row,
-              index > 0 && styles.separated,
-              (pressed || isSelected) && styles.highlighted,
-            ]}
-          >
-            {icon && (
-              <PIcon
-                name={icon}
-                size={iconSize.md}
-                color={colors.primaryText}
-              />
-            )}
-            <Text style={[styles.label, isSelected && styles.selectedLabel]}>
-              {label}
-            </Text>
-            {isSelected && (
-              <PIcon
-                name="check"
-                size={iconSize.md}
-                color={colors.primaryText}
-              />
-            )}
-          </Pressable>
+          <React.Fragment key={value}>
+            {/* A line of its own: a border on the rounded row would curl. */}
+            {index > 0 && <View style={styles.separator} />}
+            <Pressable
+              accessibilityRole="radio"
+              accessibilityLabel={label}
+              accessibilityState={{ checked: isSelected }}
+              onPress={() => onSelect(value)}
+              style={({ pressed }) => [
+                styles.row,
+                (pressed || isSelected) && styles.highlighted,
+              ]}
+            >
+              {icon && (
+                <PIcon
+                  name={icon}
+                  size={iconSize.md}
+                  color={colors.primaryText}
+                />
+              )}
+              <Text style={[styles.label, isSelected && styles.selectedLabel]}>
+                {label}
+              </Text>
+              {isSelected && (
+                <PIcon
+                  name="check"
+                  size={iconSize.md}
+                  color={colors.primaryText}
+                />
+              )}
+            </Pressable>
+          </React.Fragment>
         );
       })}
     </View>
@@ -90,9 +93,9 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
     borderRadius: borderRadius.sm,
   },
-  separated: {
-    borderTopWidth: borderWidth.thin,
-    borderTopColor: colors.border,
+  separator: {
+    height: borderWidth.thin,
+    backgroundColor: colors.border,
   },
   highlighted: {
     backgroundColor: colors.softHighlight,
