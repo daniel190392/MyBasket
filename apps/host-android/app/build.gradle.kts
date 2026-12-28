@@ -118,6 +118,12 @@ tasks.matching { it.name == "preReleaseBuild" }.configureEach {
     }
 }
 
+// The bundle task only watches the JavaScript inside this project, not the module libs it packages from
+// modules/, so it would reuse an old bundle after a module change.
+tasks.matching { it.name == "createBundleReleaseJsAndAssets" }.configureEach {
+    outputs.upToDateWhen { false }
+}
+
 // React Native requires Java 17. AGP 8 does not align Kotlin with compileOptions (AGP 9 does), so the target must match Java's explicitly.
 kotlin {
     compilerOptions {
