@@ -180,3 +180,18 @@ Copy `apps/host-android/local.properties.example` to `local.properties` and fill
 cd modules/feature/feature-home/example
 npm start
 ```
+
+### Release APK
+
+A release APK carries the JavaScript inside, so it runs without Metro. It is signed with your own key, which is never versioned:
+
+1. Create the keystore once, outside the repository (`keytool` comes with the JDK; it asks for the password):
+
+   ```bash
+   keytool -genkeypair -v -keystore <path>/mybasket-release.jks -alias mybasket -keyalg RSA -keysize 4096 -validity 10000
+   ```
+
+2. Copy `apps/host-android/keystore.properties.example` to `apps/host-android/keystore.properties` and fill it in.
+3. Run `npm run host:release`. It rebuilds the stale module libs and writes `apps/host-android/app/build/outputs/apk/release/app-release.apk`.
+
+Back up the keystore and its password: an update signed with another key cannot be installed over the app. The APK points to the backend set in `local.properties`. Use the script rather than `gradlew assembleRelease`: React Native 0.82 fails to bundle with the Gradle configuration cache, which the script turns off.

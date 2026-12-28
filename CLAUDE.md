@@ -136,7 +136,7 @@ Native Android app organized as a brownfield host: native destinations that each
 
 The host applies the React Native Gradle plugin, so `react-android` and `hermes-android` take their version from `package.json`, and it runs on the New Architecture. The plugin needs a JDK 17 installed (for example in `~/.jdks`); the toolchain is Gradle 9.0.0 and AGP 8.12.0.
 
-To run the host, use the scripts in `scripts/host/` (skill `run-host`), never the steps by hand: `npm run host:prepare` rebuilds the module `lib/` folders that are stale (the host serves them, not `src/`), installs and launches the app, `npm run host:metro` starts Metro with a clean cache and `npm run host:metro:stop` stops it. Stop only what you started.
+To run the host, use the scripts in `scripts/host/` (skill `run-host`), never the steps by hand: `npm run host:prepare` rebuilds the module `lib/` folders that are stale (the host serves them, not `src/`), installs and launches the app, `npm run host:release` builds the signed release APK (signing comes from the git-ignored `keystore.properties`; see the root `README.md`), `npm run host:metro` starts Metro with a clean cache and `npm run host:metro:stop` stops it. Stop only what you started.
 
 ## Stack
 

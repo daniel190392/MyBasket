@@ -15,6 +15,8 @@ react {
     codegenDir.set(rootDir.resolve("../../node_modules/@react-native/codegen"))
     cliFile.set(rootDir.resolve("../../node_modules/react-native/cli.js"))
     hermesCommand.set(rootDir.resolve("../../node_modules/react-native/sdks/hermesc/%OS-BIN%/hermesc").path)
+    // The release bundle must use the monorepo Metro config, two levels above this project.
+    bundleConfig.set(rootDir.resolve("../../metro.config.js"))
     autolinkLibrariesWithApp()
 }
 
@@ -26,6 +28,26 @@ val localProperties = Properties().apply {
 
 fun buildConfigString(propertyName: String): String =
     "\"${localProperties.getProperty(propertyName, "")}\""
+
+// Release signing comes from the git-ignored keystore.properties (see keystore.properties.example).
+val keystoreProperties = Properties().apply {
+    val file = rootProject.file("keystore.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
+}
+
+val missingSigningKeys = listOf("storeFile", "storePassword", "keyAlias", "keyPassword")
+    .filter { keystoreProperties.getProperty(it).isNullOrBlank() }
+
+val keystoreFile = keystoreProperties.getProperty("storeFile")?.let { rootProject.file(it) }
+
+// Null when a release build can be signed.
+val signingProblem: String? = when {
+    missingSigningKeys.isNotEmpty() ->
+        "Release signing is not configured: keystore.properties lacks ${missingSigningKeys.joinToString()}. " +
+            "See keystore.properties.example."
+    keystoreFile?.isFile != true -> "Release signing: there is no keystore at $keystoreFile (storeFile)."
+    else -> null
+}
 
 android {
     namespace = "io.github.daniel190392.mybasket"
@@ -49,8 +71,26 @@ android {
         }
     }
 
+    // Native build output at the repository root: under app/.cxx the release paths exceed the 260 characters
+    // Windows allows, because CMake can no longer shorten the object file names.
+    externalNativeBuild {
+        cmake {
+            buildStagingDirectory = rootDir.resolve("../../.cxx")
+        }
+    }
+    signingConfigs {
+        if (signingProblem == null) {
+            create("release") {
+                storeFile = keystoreFile
+                storePassword = keystoreProperties.getProperty("storePassword")
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+            }
+        }
+    }
     buildTypes {
         release {
+            signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = false
         }
     }
@@ -67,6 +107,21 @@ android {
         compose = true
         buildConfig = true
     }
+}
+
+// Without this check AGP would build an unsigned APK, which cannot be installed. Debug builds are not affected.
+tasks.matching { it.name == "preReleaseBuild" }.configureEach {
+    // Local copy: the configuration cache cannot serialize a reference to the script.
+    val problem = signingProblem
+    doFirst {
+        if (problem != null) throw GradleException(problem)
+    }
+}
+
+// The bundle task only watches the JavaScript inside this project, not the module libs it packages from
+// modules/, so it would reuse an old bundle after a module change.
+tasks.matching { it.name == "createBundleReleaseJsAndAssets" }.configureEach {
+    outputs.upToDateWhen { false }
 }
 
 // React Native requires Java 17. AGP 8 does not align Kotlin with compileOptions (AGP 9 does), so the target must match Java's explicitly.
