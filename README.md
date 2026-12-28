@@ -29,7 +29,7 @@ MyBasket is a **personal engineering project** built to explore how a mobile pro
   - expired products have their own tab, where they can only be removed, one by one or all the ones on screen at once;
   - an add form with validation (required fields, whole-number counts, real calendar dates), where each product has a number of packages, an optional packaging and the optional content of each package ("2 bottles · 1 l"); the date can be typed or picked in the system calendar;
   - an optional barcode scan in the add form, stored with the product as a normalized GTIN (it does not fill in the product data);
-  - favorites, kept by barcode: a star on each product with a code and a tab that shows their stock and expiration;
+  - favorites, kept by barcode: a star on each pantry product with a code and a tab that shows their stock and expiration;
   - an edit mode, opened from a menu in the header, to change the number of packages of several products and remove others, applied with one save;
   - pull to refresh, empty states, and dialogs or banners that say why a call failed (no connection, server failure, expired session) and offer to retry when it makes sense.
 - **Side menu** with the signed-in user and sign out.
@@ -141,14 +141,14 @@ The native host owns navigation: `AuthActivity` shows the React Native login and
 AI is treated as a team member that has to follow the project's engineering standards, not as an autocomplete. The setup is versioned in `.claude/`, so anyone cloning the repository gets the same behavior.
 
 - **Project instructions** (`CLAUDE.md`): the product, the structure, the stack and the conventions the assistant must respect.
-- **Architecture and quality rules** (`.claude/rules/`): clean code, auth-module architecture, feature-module architecture, design-system architecture, Kotlin/Android, React Native/TypeScript, Swift/iOS, security and git. Rules are scoped to the paths they apply to, so each one only loads when relevant.
+- **Architecture and quality rules** (`.claude/rules/`): clean code, auth-module architecture, feature-module architecture, design-system architecture, Kotlin/Android, React Native/TypeScript, the host boundary, Swift/iOS, security and git. Rules are scoped to the paths they apply to, so each one only loads when relevant.
 - **Reusable skills** (`.claude/skills/`): repeatable workflows packaged as instructions.
   - `create-auth-module` scaffolds a new auth module that follows the architecture.
   - `create-design-system-module` scaffolds a new UI library.
   - `upgrade-react-native` bumps React Native across the monorepo and verifies the Android host with a script.
   - `run-host` prepares and runs the Android host with the `host:*` scripts.
 - **Specialized subagent**: an independent, read-only security auditor that checks the whole repository against the project's security rules and OWASP MASVS and reports unmet controls with `path:line` evidence. It never edits files; its findings drive the hardening commits. It is kept outside this repository.
-- **Guardrails.** The assistant works on branches and opens pull requests; merging or pushing to `main` needs explicit authorization, and git hooks block the riskiest commands. It scans every commit for secrets and never writes credentials into code or configuration.
+- **Guardrails.** The assistant works on branches and opens pull requests; merging or pushing to `main` needs explicit authorization, and a command guard hook plus git hooks block the riskiest commands. It scans every commit for secrets and never writes credentials into code or configuration.
 
 The result is that the assistant accelerates the work while architecture, security and review decisions remain deliberate and verifiable. Using it well for a multi-module, multi-language codebase is part of what this project is meant to practice.
 
@@ -174,7 +174,7 @@ npm run host:metro:stop           # stops that Metro by its PID
 
 `host:prepare` rebuilds only the modules whose sources changed since their last build, and the modules that consume them, so the host never runs a stale `lib/`. It finds the JDK (`JAVA_HOME`, Android Studio's bundled one or `~/.jdks`) and `adb` on its own and fails with a message that says what is missing. It needs `apps/host-android/local.properties` and never writes it. The scripts live in `scripts/host/`; their tests run with `npm run test:scripts`. You can still start Metro by hand with `npm start` in `apps/host-android` and build from Android Studio.
 
-Copy `apps/host-android/local.properties.example` to `local.properties` and fill in the authentication client and endpoint and the API base URL of your backend; that file is git-ignored. Each module has its own `example/` showcase app (Expo) that can be run independently, for example the home feature on an in-memory repository:
+Copy `apps/host-android/local.properties.example` to `local.properties` and fill in the authentication client and endpoint and the API base URL of your backend; that file is git-ignored. The UI, auth and feature modules each have an `example/` showcase app (Expo) that can be run independently, for example the home feature on an in-memory repository:
 
 ```bash
 cd modules/feature/feature-home/example
