@@ -36,7 +36,7 @@
     "type": "modules",
     "jsSrcsDir": "src/native",
     "android": {
-      "javaPackageName": "com.example.androidhostapp"
+      "javaPackageName": "io.github.daniel190392.mybasket"
     }
   }
 }

@@ -1,4 +1,4 @@
-package com.example.androidhostapp.ui.theme
+package io.github.daniel190392.mybasket.ui.theme
 
 import android.app.Activity
 import android.os.Build

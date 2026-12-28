@@ -28,12 +28,12 @@ fun buildConfigString(propertyName: String): String =
     "\"${localProperties.getProperty(propertyName, "")}\""
 
 android {
-    namespace = "com.example.androidhostapp"
+    namespace = "io.github.daniel190392.mybasket"
     compileSdk = rootProject.extra["compileSdkVersion"] as Int
     ndkVersion = "27.1.12297006"
 
     defaultConfig {
-        applicationId = "com.example.androidhostapp"
+        applicationId = "io.github.daniel190392.mybasket"
         minSdk = rootProject.extra["minSdkVersion"] as Int
         targetSdk = rootProject.extra["targetSdkVersion"] as Int
         versionCode = 1
