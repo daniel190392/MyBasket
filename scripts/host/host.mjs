@@ -19,6 +19,7 @@ const REPOSITORY_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '
 const HOST_DIRECTORY = join(REPOSITORY_ROOT, 'apps', 'host-android');
 const STATE_DIRECTORY = join(REPOSITORY_ROOT, 'scripts', 'host');
 const LAUNCH_ACTIVITY = 'io.github.daniel190392.mybasket/.AuthActivity';
+const RELEASE_APK = join(HOST_DIRECTORY, 'app', 'build', 'outputs', 'apk', 'release', 'app-release.apk');
 const EXIT_FAILURE = 1;
 const EXIT_USAGE = 2;
 const EXIT_SETUP = 3;
@@ -81,6 +82,18 @@ async function prepare() {
   }
 }
 
+function release() {
+  readLocalProperties(HOST_DIRECTORY);
+  const javaHome = findJdk();
+
+  rebuildStaleModules();
+
+  log('Building the signed release app.');
+  // React Native 0.82 bundles with a task that the configuration cache rejects (it reads `project` while running).
+  run(GRADLE_WRAPPER, ['assembleRelease', '--no-configuration-cache'], { cwd: HOST_DIRECTORY, env: { JAVA_HOME: javaHome } });
+  log(`APK: ${RELEASE_APK}`);
+}
+
 async function metro() {
   const { pid, logPath } = await startMetro({
     hostDirectory: HOST_DIRECTORY,
@@ -104,7 +117,7 @@ async function metroStop() {
   log(stopped.alreadyStopped ? `Metro (PID ${stopped.pid}) was already stopped.` : `Metro (PID ${stopped.pid}) stopped.`);
 }
 
-const COMMANDS = { prepare, metro, 'metro-stop': metroStop };
+const COMMANDS = { prepare, release, metro, 'metro-stop': metroStop };
 
 const commandName = process.argv[2];
 const command = COMMANDS[commandName];

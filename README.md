@@ -174,6 +174,21 @@ npm run host:metro:stop           # stops that Metro by its PID
 
 `host:prepare` rebuilds only the modules whose sources changed since their last build, and the modules that consume them, so the host never runs a stale `lib/`. It finds the JDK (`JAVA_HOME`, Android Studio's bundled one or `~/.jdks`) and `adb` on its own and fails with a message that says what is missing. It needs `apps/host-android/local.properties` and never writes it. The scripts live in `scripts/host/`; their tests run with `npm run test:scripts`. You can still start Metro by hand with `npm start` in `apps/host-android` and build from Android Studio.
 
+### Release APK
+
+A release APK carries the JavaScript inside, so it runs without Metro. It is signed with your own key, which is never versioned:
+
+1. Create the keystore once, outside the repository (`keytool` comes with the JDK; it asks for the password):
+
+   ```bash
+   keytool -genkeypair -v -keystore <path>/mybasket-release.jks -alias mybasket -keyalg RSA -keysize 4096 -validity 10000
+   ```
+
+2. Copy `apps/host-android/keystore.properties.example` to `keystore.properties` and fill it in.
+3. Run `npm run host:release`. It rebuilds the stale module libs and writes `apps/host-android/app/build/outputs/apk/release/app-release.apk`.
+
+Back up the keystore and its password: an update signed with another key cannot be installed over the app. The APK points to the backend set in `local.properties`. Use the script rather than `gradlew assembleRelease`: React Native 0.82 fails to bundle with the Gradle configuration cache, which the script turns off.
+
 Copy `apps/host-android/local.properties.example` to `local.properties` and fill in the authentication client and endpoint and the API base URL of your backend; that file is git-ignored. The UI, auth and feature modules each have an `example/` showcase app (Expo) that can be run independently, for example the home feature on an in-memory repository:
 
 ```bash

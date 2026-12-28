@@ -1,4 +1,7 @@
 node_modules/
+
+# Native build output of the Android host
+.cxx/
 apps/host-android/.idea/
 
 # State of the host helper scripts (Metro PID and log)
@@ -14,5 +17,6 @@ docs/diagrams-local/
 *.p12
 *.pem
 *.key
+keystore.properties
 google-services.json
 GoogleService-Info.plist
