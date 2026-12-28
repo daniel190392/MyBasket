@@ -1,4 +1,4 @@
-package com.example.androidhostapp
+package io.github.daniel190392.mybasket
 
 import android.app.Application
 import com.facebook.react.PackageList

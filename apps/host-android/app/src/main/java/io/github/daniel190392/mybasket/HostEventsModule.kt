@@ -1,4 +1,4 @@
-package com.example.androidhostapp
+package io.github.daniel190392.mybasket
 
 import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.ReactApplicationContext

@@ -73,7 +73,7 @@ There is no example app, because the module needs the native runtime. The adapte
 2. To check recovery from a bad value, overwrite the stored value on a debuggable build and reopen the auth screen. It must show the login and the stored value must be gone:
 
 ```
-adb exec-in run-as com.example.androidhostapp sh -c "cat > shared_prefs/com.mybasket.securestorage.xml" < file.xml
+adb exec-in run-as io.github.daniel190392.mybasket sh -c "cat > shared_prefs/com.mybasket.securestorage.xml" < file.xml
 ```
 
 where `file.xml` is a SharedPreferences file with `<string name="auth.session">VALUE</string>` and `VALUE` is not valid Base64, is too short, or is valid Base64 that was never encrypted with the key.

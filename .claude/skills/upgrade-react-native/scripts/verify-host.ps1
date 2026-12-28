@@ -13,7 +13,7 @@ param(
     # Windows PowerShell reads a script without BOM as ANSI and would break the accent.
     [string[]] $ExpectedTexts = @("Iniciar sesi$([char]0x00F3)n", 'Mi Despensa'),
     [string[]] $RootComponents = @('AuthRoot', 'HomeRoot'),
-    [string] $PackageName = 'com.example.androidhostapp',
+    [string] $PackageName = 'io.github.daniel190392.mybasket',
     [int] $MetroPort = 8081,
     [int] $RenderTimeoutSeconds = 90,
     [switch] $SkipEmulator

@@ -18,7 +18,7 @@ import { run } from './run.mjs';
 const REPOSITORY_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const HOST_DIRECTORY = join(REPOSITORY_ROOT, 'apps', 'host-android');
 const STATE_DIRECTORY = join(REPOSITORY_ROOT, 'scripts', 'host');
-const LAUNCH_ACTIVITY = 'com.example.androidhostapp/.AuthActivity';
+const LAUNCH_ACTIVITY = 'io.github.daniel190392.mybasket/.AuthActivity';
 const EXIT_FAILURE = 1;
 const EXIT_USAGE = 2;
 const EXIT_SETUP = 3;

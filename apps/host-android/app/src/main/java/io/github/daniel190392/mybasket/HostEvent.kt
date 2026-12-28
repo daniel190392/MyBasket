@@ -1,4 +1,4 @@
-package com.example.androidhostapp
+package io.github.daniel190392.mybasket
 
 // What a React Native root can report to the host. The wire names are the strings the JS side sends
 // (src/native/hostEvents.ts): change both together.
