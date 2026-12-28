@@ -83,68 +83,80 @@ export function EditProductsScreen({ onSaved }: EditProductsScreenProps) {
 
   return (
     <View style={styles.screen}>
-      <SectionList
-        sections={sections}
-        keyExtractor={(product) => product.id}
-        contentContainerStyle={styles.list}
-        ItemSeparatorComponent={ItemSeparator}
-        stickySectionHeadersEnabled={false}
-        onEndReached={hasLoadMoreFailed ? undefined : loadMore}
-        onEndReachedThreshold={END_REACHED_THRESHOLD}
-        ListFooterComponent={
-          <LoadMoreFooter
-            isLoading={isLoadingMore}
-            errorCode={loadMoreErrorCode}
-            onRetryPress={loadMore}
-          />
-        }
-        renderSectionHeader={({ section }) => {
-          const count = section.data.length;
-          const isIncomplete = isSectionIncomplete(
-            sections,
-            sections.indexOf(section),
-            hasMorePages
-          );
-          return (
-            <SectionHeader
-              title={section.title}
-              countLabel={productCountLabel(count, isIncomplete)}
-              spokenCount={productCountSpoken(count, isIncomplete)}
+      {/* The toast floats over the list, so it sits right above the save
+          bar whatever its height, without moving it. */}
+      <View style={styles.content}>
+        <SectionList
+          sections={sections}
+          keyExtractor={(product) => product.id}
+          contentContainerStyle={styles.list}
+          ItemSeparatorComponent={ItemSeparator}
+          stickySectionHeadersEnabled={false}
+          onEndReached={hasLoadMoreFailed ? undefined : loadMore}
+          onEndReachedThreshold={END_REACHED_THRESHOLD}
+          ListFooterComponent={
+            <LoadMoreFooter
+              isLoading={isLoadingMore}
+              errorCode={loadMoreErrorCode}
+              onRetryPress={loadMore}
             />
-          );
-        }}
-        renderItem={({ item }) => {
-          const count = currentCount(edit.changes, item);
-          return (
-            <EditableProductRow
-              name={item.name}
-              count={count}
-              unitLabel={quantityUnitLabel(item.quantity, count)}
-              isCountChanged={isCountChanged(edit.changes, item.id)}
-              changedCountAccessibilityLabel={editProductsStrings.changedCount(
-                count
-              )}
-              isRemoved={isRemoved(edit.changes, item.id)}
-              removedQuantityLabel={quantityLabel(item.quantity)}
-              expiration={expirationBadge(item, now)}
-              removedBadgeLabel={editProductsStrings.willBeRemoved}
-              undoRemovalLabel={editProductsStrings.undoRemoval}
-              decreaseAccessibilityLabel={editProductsStrings.decreaseLabel(
-                item.name
-              )}
-              increaseAccessibilityLabel={editProductsStrings.increaseLabel(
-                item.name
-              )}
-              removeAccessibilityLabel={editProductsStrings.removeLabel(
-                item.name
-              )}
-              onDecreasePress={() => edit.changeProductCount(item, count - 1)}
-              onIncreasePress={() => edit.changeProductCount(item, count + 1)}
-              onRemovalTogglePress={() => edit.toggleProductRemoval(item.id)}
-            />
-          );
-        }}
-      />
+          }
+          renderSectionHeader={({ section }) => {
+            const count = section.data.length;
+            const isIncomplete = isSectionIncomplete(
+              sections,
+              sections.indexOf(section),
+              hasMorePages
+            );
+            return (
+              <SectionHeader
+                title={section.title}
+                countLabel={productCountLabel(count, isIncomplete)}
+                spokenCount={productCountSpoken(count, isIncomplete)}
+              />
+            );
+          }}
+          renderItem={({ item }) => {
+            const count = currentCount(edit.changes, item);
+            return (
+              <EditableProductRow
+                name={item.name}
+                count={count}
+                unitLabel={quantityUnitLabel(item.quantity, count)}
+                isCountChanged={isCountChanged(edit.changes, item.id)}
+                changedCountAccessibilityLabel={editProductsStrings.changedCount(
+                  count
+                )}
+                isRemoved={isRemoved(edit.changes, item.id)}
+                removedQuantityLabel={quantityLabel(item.quantity)}
+                expiration={expirationBadge(item, now)}
+                removedBadgeLabel={editProductsStrings.willBeRemoved}
+                undoRemovalLabel={editProductsStrings.undoRemoval}
+                decreaseAccessibilityLabel={editProductsStrings.decreaseLabel(
+                  item.name
+                )}
+                increaseAccessibilityLabel={editProductsStrings.increaseLabel(
+                  item.name
+                )}
+                removeAccessibilityLabel={editProductsStrings.removeLabel(
+                  item.name
+                )}
+                onDecreasePress={() => edit.changeProductCount(item, count - 1)}
+                onIncreasePress={() => edit.changeProductCount(item, count + 1)}
+                onRemovalTogglePress={() => edit.toggleProductRemoval(item.id)}
+              />
+            );
+          }}
+        />
+
+        <PToast
+          variant="info"
+          message={edit.toast?.message ?? null}
+          messageId={edit.toast?.id}
+          onHide={edit.hideToast}
+          style={styles.toast}
+        />
+      </View>
 
       <SafeAreaView edges={['bottom']} style={styles.saveBar}>
         {edit.changeCount > 0 && (
@@ -159,13 +171,6 @@ export function EditProductsScreen({ onSaved }: EditProductsScreenProps) {
           onPress={edit.save}
         />
       </SafeAreaView>
-
-      <PToast
-        variant="info"
-        message={edit.toast?.message ?? null}
-        messageId={edit.toast?.id}
-        onHide={edit.hideToast}
-      />
 
       <SubmitErrorDialog
         errorCode={edit.saveErrorCode}
@@ -196,6 +201,15 @@ const styles = StyleSheet.create({
   screen: {
     flex: 1,
     backgroundColor: colors.background,
+  },
+  content: {
+    flex: 1,
+  },
+  toast: {
+    position: 'absolute',
+    left: spacing.lg,
+    right: spacing.lg,
+    bottom: spacing.lg,
   },
   list: {
     paddingHorizontal: spacing.lg,
