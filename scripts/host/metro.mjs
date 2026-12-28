@@ -3,6 +3,7 @@ import { closeSync, existsSync, openSync, readFileSync, rmSync, writeFileSync } 
 import { createRequire } from 'node:module';
 import net from 'node:net';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import { run } from './run.mjs';
 
@@ -10,6 +11,7 @@ export const METRO_PORT = 8081;
 const STARTUP_TIMEOUT_MS = 90_000;
 const POLL_INTERVAL_MS = 500;
 const IS_WINDOWS = process.platform === 'win32';
+const LAUNCHER = fileURLToPath(new URL('./metro-launcher.mjs', import.meta.url));
 
 function sleep(milliseconds) {
   return new Promise((resolve) => setTimeout(resolve, milliseconds));
@@ -59,7 +61,8 @@ export async function startMetro({ hostDirectory, stateDirectory }) {
   const cli = createRequire(join(hostDirectory, 'package.json')).resolve('react-native/cli.js');
   const logPath = join(stateDirectory, '.metro.log');
   const logDescriptor = openSync(logPath, 'w');
-  const child = spawn(process.execPath, [cli, 'start', '--reset-cache', '--port', String(METRO_PORT)], {
+  const metroArguments = [cli, 'start', '--reset-cache', '--port', String(METRO_PORT)];
+  const child = spawn(process.execPath, IS_WINDOWS ? [LAUNCHER, ...metroArguments] : metroArguments, {
     cwd: hostDirectory,
     detached: true,
     stdio: ['ignore', logDescriptor, logDescriptor],
